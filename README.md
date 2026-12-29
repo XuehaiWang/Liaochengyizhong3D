@@ -2,9 +2,9 @@
 
 这座三维校园由校友一起复原。沿栋梁大道走进教学楼，或飞到操场上空看看。哪怕只记得一块匾上的几个字，也能帮我们补上模型里缺失的细节。
 
-**[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md) · [打开校园](#打开校园) · [浏览十张大图](docs/gallery.md)
+**[进入在线漫游](https://xuehaiwang.github.io/Liaochengyizhong3D/)** · [浏览十张大图](docs/gallery.md) · **[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md) · [操作与本地预览](#打开校园)
 
-<img src="docs/assets/preview/campus.gif" width="100%" alt="三维漫游动图，从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和双廊石池">
+<a href="https://xuehaiwang.github.io/Liaochengyizhong3D/"><img src="docs/assets/preview/campus.gif" width="100%" alt="点击进入在线漫游。从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和双廊石池"></a>
 
 ## 一起复原老校区
 
@@ -44,15 +44,21 @@
 
 ## 打开校园
 
-在项目根目录启动本地预览。已有预览运行时直接打开下方链接即可。网页所需的 Three.js 和模型已经放在仓库中，无需安装 npm 依赖。
+[从全校鸟瞰开始漫游](https://xuehaiwang.github.io/Liaochengyizhong3D/)，或点下面的地点直接走进场景。用手机或电脑浏览器打开即可，无需下载项目。
+
+**动图机位**　[西门](https://xuehaiwang.github.io/Liaochengyizhong3D/#gate) → [栋梁大道](https://xuehaiwang.github.io/Liaochengyizhong3D/#avenue) → [追梦楼南廊](https://xuehaiwang.github.io/Liaochengyizhong3D/#chasecorridor) → [二层教室](https://xuehaiwang.github.io/Liaochengyizhong3D/#chaseclass) → [田径场](https://xuehaiwang.github.io/Liaochengyizhong3D/#aerial) → [双廊石池](https://xuehaiwang.github.io/Liaochengyizhong3D/#pool)
+
+可切换步行、鸟瞰和自由飞行。拖动看向四周，用 WASD、方向键或触屏摇杆移动。按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。
+
+### 本地预览与发布
+
+修改模型时，在项目根目录执行下方命令，再打开[本地预览](http://127.0.0.1:4178/)。Three.js 和模型已包含在仓库中，无需安装 npm 依赖。
 
 ```sh
 node tools/preview.mjs
 ```
 
-打开[全校鸟瞰](http://127.0.0.1:4178/)，可切换步行、鸟瞰和自由飞行。拖动看向四周，用 WASD、方向键或触屏摇杆移动。按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。
-
-**动图机位**　[西门](http://127.0.0.1:4178/#gate) → [栋梁大道](http://127.0.0.1:4178/#avenue) → [追梦楼南廊](http://127.0.0.1:4178/#chasecorridor) → [二层教室](http://127.0.0.1:4178/#chaseclass) → [田径场](http://127.0.0.1:4178/#aerial) → [双廊石池](http://127.0.0.1:4178/#pool)
+当 `main` 分支的 `web/` 或发布工作流有变动时，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 会自动检查并将 `web/` 发布到 GitHub Pages。修改 Blender 模型后，请一并提交重新导出的网页模型。
 
 [全部机位、楼层与离线使用说明](docs/tour.md)
 
