@@ -17,7 +17,7 @@ jobs:
           node-version: 22
       - name: 检查静态站脚本
         run: |
-          for file in web/*.js web/indoor/*.js tools/*.mjs; do
+          for file in web/*.js web/indoor/*.js web/outdoor/*.js tools/*.mjs; do
             node --check "$file"
           done
       - name: 校验导出文件与步行路线

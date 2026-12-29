@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | 追梦楼与圆梦楼的楼内衔接 | [分区](../modeling/wings/layout.py)和[构件](../modeling/wings/shapes.py) | 两个门厅均能进出，分层地图、门洞和碰撞吻合 |
 | 行知楼与折廊 | [影像记录](evidence/xingzhi.md)、[南廊](../web/indoor/south-corridors.js) | 先对照屋面转折、廊板和窗框。室内连通楼层、楼梯和教室数量待核 |
-| 东翼场馆 | [场馆主体和红楼](../web/architecture.js) | 对照 03:37 与 05:09 两个航拍机位，另从地面检查平台、外梯与栏杆 |
-| 停车棚 | [车棚及沿街面](../web/parking.js) | 对照 02:02 远景，分别从两处柱间进出，检查檐口、支架、红墙和绿带 |
-| 运动区与园景 | [球场](../web/sports.js)、[园景](../web/gardens.js)、[种植](../web/planting.js) | 八道分别双向绕圈，地理园可绕行，双廊可穿至池畔，检查树冠与构件 |
+| 东翼场馆 | [场馆主体和红楼](../web/outdoor/architecture.js) | 对照 03:37 与 05:09 两个航拍机位，另从地面检查平台、外梯与栏杆 |
+| 停车棚 | [车棚及沿街面](../web/outdoor/parking.js) | 对照 02:02 远景，分别从两处柱间进出，检查檐口、支架、红墙和绿带 |
+| 运动区与园景 | [球场](../web/outdoor/sports.js)、[园景](../web/outdoor/gardens.js)、[种植](../web/outdoor/planting.js) | 八道分别双向绕圈，地理园可绕行，双廊可穿至池畔，检查树冠与构件 |
 | 漫游与测试 | [室外检查](../tests/outdoor.mjs)、[室内检查](../tests/wings.mjs) | 同时覆盖简模和三栋楼都已载入的离线版，分别试宽屏和窄屏 |
 
 ## 并行导出

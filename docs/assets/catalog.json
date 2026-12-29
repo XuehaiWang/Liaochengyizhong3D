@@ -5,7 +5,7 @@
       "id": "campus-code",
       "kind": "authored",
       "title": "校园漫游代码与程序材质",
-      "paths": ["web/*.js", "web/indoor/*.js", "tests/*.mjs", "web/index.html", "web/style.css", "build.mjs", "tools/*.mjs"],
+      "paths": ["web/*.js", "web/outdoor/*.js", "web/indoor/*.js", "tests/*.mjs", "web/index.html", "web/style.css", "build.mjs", "tools/*.mjs"],
       "usage": "场景、操作、程序绘制的材质与工具。边界数据、依赖与参考影像另列。",
       "status": "pending",
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
@@ -23,7 +23,7 @@
     {
       "id": "campus-preview",
       "kind": "generated",
-      "title": "校园漫游动图与相册",
+      "title": "校园漫游动图、相册与勘误对照图",
       "paths": [
         "docs/assets/preview/campus.gif",
         "docs/assets/preview/campus.jpg",
@@ -35,10 +35,14 @@
         "docs/assets/preview/classroom.jpg",
         "docs/assets/preview/pool.jpg",
         "docs/assets/preview/track.jpg",
-        "docs/assets/preview/gate.jpg"
+        "docs/assets/preview/gate.jpg",
+        "polish/未修复/筑梦楼东门匾额题字/媒体/东门现状.jpg",
+        "polish/未修复/行知楼南廊是否封窗/媒体/南廊现状.jpg",
+        "polish/已修复/栋梁大道两侧门厅朝向/媒体/追梦楼西北角.jpg",
+        "polish/已修复/栋梁大道两侧门厅朝向/媒体/圆梦楼东北角.jpg"
       ],
       "build": "node build.mjs && node tools/readme-media.mjs",
-      "usage": "从离线漫游的三维场景渲染，仅在 README 和校园相册中展示。未嵌入参考照片或视频截图。",
+      "usage": "取自项目三维场景。脚本更新动图和相册，勘误记录用各条目注明的机位单独截图留档。均未嵌入参考照片或视频截图。",
       "status": "pending",
       "review": "随校园模型确认渲染图的再使用范围与署名方式。"
     },
@@ -61,7 +65,7 @@
       "id": "osm-outline",
       "kind": "derived",
       "title": "OpenStreetMap 校区轮廓",
-      "paths": ["web/campus.js"],
+      "paths": ["web/outdoor/campus.js"],
       "sources": ["https://www.openstreetmap.org/way/604218730", "https://www.openstreetmap.org/copyright"],
       "usage": "简化外缘并转入校园坐标，范围限于 campus 轮廓数据。",
       "attribution": "© OpenStreetMap contributors",

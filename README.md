@@ -1,10 +1,23 @@
 # 聊城一中双街老校区漫游
 
-从西门进校，沿栋梁大道走进追梦楼，穿过南廊去看二层的教室。再飞到田径场上空，最后在双廊石池边看夕照。
+这座三维校园由校友一起复原。沿栋梁大道走进教学楼，或飞到操场上空看看。哪怕只记得一块匾上的几个字，也能帮我们补上模型里缺失的细节。
 
-[如何开始漫游](#打开校园) · [浏览十张大图](docs/gallery.md) · [查看复原依据](#复原到哪一步了)
+**[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md) · [打开校园](#打开校园) · [浏览十张大图](docs/gallery.md)
 
 <img src="docs/assets/preview/campus.gif" width="100%" alt="三维漫游动图，从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和双廊石池">
+
+## 一起复原老校区
+
+先看看[未修复](polish/README.md#未修复)和[已修复](polish/README.md#已修复)的记录。如果[已有相同 Issue](https://github.com/XuehaiWang/Liaochengyizhong3D/issues?q=is%3Aissue)，直接在原帖补充即可。没有记录时，点[新建勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)，一次写一处。
+
+1. **用文字讲清差异。** 写出地点、楼层、观察方向、模型现在的样子和应该改成什么样。能记得大致年份更好，不确定的部分标明“待核”。
+2. **有照片或视频就附上。** 可以上传允许公开的附件，或贴公开链接并标出视频时间点。只有回忆也欢迎提交。
+
+> **示例**　站在筑梦楼东门台阶下，向西看门上方。模型里横匾是空白的。我记得上面可能写着“春风沐雨”，准确题字和颜色待核。[查看东门校对依据](docs/evidence/east-entry.md)
+
+视频不便上传，或没有 GitHub 账号，可以把**文字说明和视频**一起发到 **[2629486060@qq.com](mailto:2629486060@qq.com)**。标题写地点和问题，有 Issue 编号请带上。请说明资料能否公开、如何署名。公开投稿前请遮去人脸、姓名和联系方式。
+
+提交线索后，维护者负责[整理到修复清单](polish/README.md)。愿意动手的同学可以[认领改动](CONTRIBUTING.md)，也可以[只补充资料](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=material.yml)。
 
 ## 校园相册
 
@@ -41,44 +54,20 @@ node tools/preview.mjs
 
 **动图机位**　[西门](http://127.0.0.1:4178/#gate) → [栋梁大道](http://127.0.0.1:4178/#avenue) → [追梦楼南廊](http://127.0.0.1:4178/#chasecorridor) → [二层教室](http://127.0.0.1:4178/#chaseclass) → [田径场](http://127.0.0.1:4178/#aerial) → [双廊石池](http://127.0.0.1:4178/#pool)
 
-| 从这里出发 | 可以看什么 |
-| --- | --- |
-| [栋梁大道双门厅](http://127.0.0.1:4178/#entries) | 向南看，左边是[追梦楼西北角](http://127.0.0.1:4178/#chase)，右边是[圆梦楼东北角](http://127.0.0.1:4178/#yuan)。两栋门厅均有朝北和朝街的玻璃门。 |
-| [追梦楼西北门厅](http://127.0.0.1:4178/#chaseinside) · [南走廊](http://127.0.0.1:4178/#chasecorridor) · [教室](http://127.0.0.1:4178/#chaseclass) | 每层开放中段五间。沿南廊向东，左手边依次是教室、电梯、卫生间。 |
-| [圆梦楼东北门厅](http://127.0.0.1:4178/#yuaninside) · [北翼](http://127.0.0.1:4178/#yuannorth) · [南翼](http://127.0.0.1:4178/#yuansouth) | 一层沿北翼南廊向西，绕过[天井](http://127.0.0.1:4178/#yuancourt)，由西侧到南翼。每层开放北翼两间、南翼四间[教室](http://127.0.0.1:4178/#yuanclass)。 |
-| [筑梦楼东门](http://127.0.0.1:4178/#east) | 沿台阶向西，穿过[东西走廊](http://127.0.0.1:4178/#corridor)可以走出西门。走廊两侧都有房间。 |
-| [楼梯间](http://127.0.0.1:4178/#stairs) | 面向楼梯时走右手一段，到半层后向左折返。也可用 1F 至 4F 快速到达该层走廊。 |
-| [教室](http://127.0.0.1:4178/#classroom) · [卫生间](http://127.0.0.1:4178/#washroom) | 这两个机位会打开陈设示意。关闭后只保留建筑结构和固定构件。 |
-| [行知楼南廊](http://127.0.0.1:4178/#xingzhihall) · [追梦楼南廊](http://127.0.0.1:4178/#chasehall) · [圆梦楼南廊](http://127.0.0.1:4178/#yuanhall) | 可看南侧外廊和北侧教室门窗。行知楼目前仅开放室外。 |
-| [东侧停车棚](http://127.0.0.1:4178/#parking) · [教学区俯视](http://127.0.0.1:4178/#courts) · [操场](http://127.0.0.1:4178/#aerial) | 地点导航中的视频机位对应相关画面，可继续自由移动。 |
-
-**分层漫游**　三栋教学楼可点 1F 至 4F 换层。展开左上角的「本层平面」可点选教室或走廊，筑梦楼可定位楼梯口，追梦楼和圆梦楼可定位电梯、卫生间门前。金色箭头代表位置和朝向。门厅与通道的具体走法为示意。走进楼内默认隐藏家具，教室机位会开启「陈设示意」。
-
-**离线使用**　用 Node.js 在根目录运行 `node build.mjs`，双击生成的 `聊城一中老校区漫游.html`。它包含模型、代码和依赖许可。直接通过文件管理器打开 `web/index.html` 时，浏览器可能拦截相对路径的模型请求。
+[全部机位、楼层与离线使用说明](docs/tour.md)
 
 ## 复原到哪一步了
 
-项目由校友发起，以 2019 年改造后的校园记忆为主，结合 2020、2021 年影像与 2025 年校方示意图。不同年份的场景会有出入，尺寸未经实测。
+模型以 2019 年改造后的校园记忆为主，参考 2020、2021 年影像和 2025 年校方示意图。追梦楼、圆梦楼、筑梦楼支持分层漫游。不同年份的场景会有差异，建筑尺寸未经实测。可按地点查看[影像依据和待核细节](docs/README.md)。
 
-- [大道门厅](docs/evidence/avenue.md)的方位来自校方相册、入口近照与视频反向对照。可核对转角和台阶，外挑距离、柱距与徽章图案采用示意。
-- [追梦楼](docs/evidence/zhuimeng.md)与[圆梦楼](docs/evidence/yuanmeng.md)交叉核对 2025 年两版考场图、[视频及校方照片](docs/evidence/indoor-media.md)。44 间考场按普通教室呈现。门位、尺寸和具体陈设为示意，暂不开放楼梯、跨楼连廊、轿厢与卫生间内部。
-- [筑梦楼东门](docs/evidence/east-entry.md)与长廊方向来自校友回忆。匾额留空，等待同向近照。西门“创培学院”和南门“筑梦楼”有分开的参考图。
-- [楼梯与盥洗区](docs/evidence/hall.md)及[教室排布](docs/evidence/classroom.md)参考两版考场图。图能说明三、四层的相对位置。低层隔墙、每间尺寸、楼梯走法和设施布置有推定成分。未确认用途的房间不分配班级。办公室只作为 Blender 里的独立样件。
+## 想改模型，从哪里开始
 
-## 改一处细节
-
-| 内容 | 入口文件 |
+| 想做什么 | 从这里进入 |
 | --- | --- |
-| 校园总图、入口与外墙 | [平面](web/plan.js) · [转角门厅](web/corner-entries.js) · [教学楼](web/buildings.js) · [南廊](web/indoor/south-corridors.js) |
-| 筑梦楼 Blender 源码 | [建模说明](modeling/README.md) · [整楼装配](modeling/build.py) · [构件](modeling/zhumeng/) |
-| 追梦楼与圆梦楼 | [装配](modeling/wing_build.py) · [分区](modeling/wings/layout.py) · [构件](modeling/wings/shapes.py) · [室内地图](web/indoor/wing-map.js) · [导览牌](web/indoor/wing-signs.js) |
-| 加载、碰撞、机位 | [模型导入](web/indoor/model.js) · [步行](web/indoor/walk.js) · [分层漫游](web/indoor/tour.js) · [校园导航](web/viewer.js) |
-| 核查资料与素材 | [证据记录](docs/evidence/) · [素材登记](docs/assets/README.md) · [第三方说明](THIRD_PARTY_NOTICES.md) |
+| 认领问题、补充证据、查看复查结果 | [修复清单](polish/) · [共创指南](CONTRIBUTING.md) |
+| 调整位置、建筑外观、树木和操场 | [共用总图](web/plan.js) · [室外场景](web/outdoor/) |
+| 修改教室、门窗、楼梯或楼层 | [Blender 建模源码](modeling/) · [室内交互](web/indoor/) · [网页模型](web/assets/) |
+| 改进操作、地图或页面 | [相机与导航](web/viewer.js) · [页面](web/index.html) · [样式](web/style.css) |
+| 导出模型、预览和验证 | [工具](tools/) · [测试](tests/) · [并行分工](docs/parallel.md) |
 
-用 Node.js 运行 `node --test tests/*.mjs` 校验文件和路径，再执行 `node tools/check-assets.mjs` 核对素材。修改模型时先运行 `node tools/model.mjs`。推荐 Node.js 22 或更高版本，Blender 5.3.1 已验证。
-
-## 共创与公开准备
-
-发现某扇门开错方向，也欢迎只提供一段文字或一张手绘图。见[共创指南](CONTRIBUTING.md)。参考照片、视频截图、本机工程、旧版和私人笔记分别留在被忽略的目录中。静态站只需提供 `web/`。
-
-代码和模型许可仍待维护者选定。公开分发前执行 `node tools/check-assets.mjs --release`，逐项处理[素材清单](docs/assets/catalog.json)中的待核记录。
+代码与模型的许可仍待选定，第三方内容适用各自条款。见[素材清单](docs/assets/README.md)和[第三方说明](THIRD_PARTY_NOTICES.md)。

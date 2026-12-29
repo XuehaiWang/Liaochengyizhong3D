@@ -1,17 +1,24 @@
-name: 素材线索
-description: 提供可供参考的资料或原创模型
-title: "[素材] "
+name: 补充校园资料
+description: 提供校区影像、手绘图、口述记忆或原创模型
+title: "[资料] "
 body:
   - type: markdown
     attributes:
-      value: 请先提供描述或公开链接。这里的附件可能公开，请勿上传未获授权的原件、带个人信息的材料或私密空间内的人物照片。
+      value: |
+        如果发现具体的模型差异，请用[校园细节勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)。
+        Issue 和附件会公开。视频不便上传时，可将说明和视频一起发到 2629486060@qq.com。
   - type: textarea
     id: purpose
     attributes:
-      label: 资料对应哪个场景，能帮助确认什么？
-      placeholder: 大致年份、楼层、观察方向、可辨认的细节
+      label: 这份资料能确认什么？
+      placeholder: 地点、年份、楼层、观察方向、可辨认的细节
     validations:
       required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: 图片、视频与来源
+      description: 可附允许公开的图片或视频、原始链接和时间点。请先去掉人脸、名单、联系方式和定位信息。非本人作品优先提供公开出处。
   - type: dropdown
     id: scope
     attributes:
@@ -22,7 +29,7 @@ body:
         - 已有公开授权，见下方记录
         - 权利范围不确定
   - type: textarea
-    id: reference
+    id: credit
     attributes:
-      label: 来源、署名或许可
-      description: 可填写公开链接、视频时间点和许可范围。原创素材可说明期望署名，无需留下真实身份或联系方式。
+      label: 署名与使用范围
+      description: 原创资料可留昵称。授权情况不明时只保留文字线索，不收录文件。

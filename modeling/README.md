@@ -20,7 +20,7 @@ node build.mjs
 | `web/assets/zhumeng/zhumeng.glb` | 网页模型，包含顶点色、法线和重复实例。主材质由网页按网格名赋予。 |
 | `web/assets/zhumeng/manifest.json` | 米制标高、房间相对位置、构件实例、碰撞盒和 GLB 摘要。与 GLB 一同更新。 |
 
-修改 .blend 的结果不会自动写回 Python 或清单。提交可复用的改动时同步修改生成脚本并重建。西门、南门的室外台阶与绿瓦檐仍由 [buildings.js](../web/buildings.js) 绘制。近距离开门、陈设开关、板书与光照也在网页端完成。单独查看 Blender 时可在大纲视图关掉上层和屋面检查室内，打开隐藏的 90 集合可检查位置未定的办公室。
+修改 .blend 的结果不会自动写回 Python 或清单。提交可复用的改动时同步修改生成脚本并重建。西门、南门的室外台阶与绿瓦檐仍由 [buildings.js](../web/outdoor/buildings.js) 绘制。近距离开门、陈设开关、板书与光照也在网页端完成。单独查看 Blender 时可在大纲视图关掉上层和屋面检查室内，打开隐藏的 90 集合可检查位置未定的办公室。
 
 ## 筑梦楼的坐标与构件
 
@@ -52,7 +52,7 @@ node build.mjs
 
 [装配脚本](wing_build.py) 与 [分区定义](wings/layout.py) 生成 `zhuimeng`（追梦楼）和 `yuanmeng`（圆梦楼）。注意区分 `zhumeng`（筑梦楼）和 `zhuimeng`（追梦楼）。
 
-- 两楼的原点都是楼体西北角，分别取 [sitePlan](../web/plan.js) 的 `chase` 与 `yuanN`。估计外轮廓为 72.15 × 14.4 米和 58.25 × 33.7 米。估计首层标高 0.53 米，层高 3.82 米。门厅的挑檐、台阶、标识由网页 [corner-entries.js](../web/corner-entries.js) 绘制。
+- 两楼的原点都是楼体西北角，分别取 [sitePlan](../web/plan.js) 的 `chase` 与 `yuanN`。估计外轮廓为 72.15 × 14.4 米和 58.25 × 33.7 米。估计首层标高 0.53 米，层高 3.82 米。门厅的挑檐、台阶、标识由网页 [corner-entries.js](../web/outdoor/corner-entries.js) 绘制。
 - [分区](wings/layout.py) 里的 `zones` 同时驱动网格装配、室内地图和可走区域。`rect` 为西、北、东、南四条边，楼层从 0 开始计数。对齐 [追梦楼分区](../docs/evidence/zhuimeng.md) 和 [圆梦楼分区](../docs/evidence/yuanmeng.md) 后再调整通道。把考场作普通教室只用于示意。
 - [门厅和栏板构件](wings/shapes.py) 与筑梦楼共用教室模板。清单的每个实例先记 `[x,y,z,朝向]`，可选尾部三项为 X、Y、Z 方向缩放量。改变尺寸时，网页里的门洞碰撞、桌椅和板书必须一起变换。
 - 校方考场图只确认电梯和卫生间的相对位置。门套、按钮、百叶、把手和材质均为示意。模型只做到门外，按钮没有运行状态。换层用平面图上方的楼层按钮。

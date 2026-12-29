@@ -1,31 +1,46 @@
-name: 校园勘误
-description: 补充某个年代的外观、室内布局或漫游问题
+name: 校园细节勘误
+description: 说清位置、模型当前的样子和实际应有的细节。照片和视频选填。
 title: "[勘误] "
 body:
   - type: markdown
     attributes:
-      value: 欢迎直接写下记忆。公开提交前请去掉个人信息，只引用获准公开的资料。
+      value: |
+        感谢你帮忙复原双街老校区。先看[修复清单](https://github.com/XuehaiWang/Liaochengyizhong3D/tree/main/polish)，已有同一问题可直接补充评论。
+        一次只报一处，标题写成「地点 + 具体差异」。只写文字也可以，**不用改仓库文件**。
   - type: input
     id: place
     attributes:
-      label: 在哪里看到的？
-      placeholder: 筑梦楼 · 二层 · 沿走廊向东
+      label: 位置与观察方向
+      description: "写明楼名、楼层、附近参照物和朝向。也可以贴漫游机位，例如 #east。"
+      placeholder: 筑梦楼一层，站在东侧台阶下，面向西看门上方
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 模型现状
+      description: 画面里哪处不对或漏了什么？如果走不通，请写明起点、路线和遇到的问题。
+      placeholder: 东门入口上方的匾额没有字。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 应有细节
+      description: 具体应该怎样改？可写方向、颜色、数量、相对位置或原文。记不准的部分标注待核。
+      placeholder: 记得门上方有横匾，题字可能是“春风沐雨”。颜色和准确字样待核。
     validations:
       required: true
   - type: input
     id: period
     attributes:
-      label: 哪一年的样子？
-      placeholder: 2021 年秋季，或年份不详
-  - type: textarea
-    id: difference
-    attributes:
-      label: 模型与实际有什么差异？
-      description: 如果是操作问题，请写走过的路线、设备和浏览器。
-    validations:
-      required: true
+      label: 对应年份
+      placeholder: 2020 年秋季、改造前、年份不详等
   - type: textarea
     id: evidence
     attributes:
-      label: 你是怎样确认的？
-      description: 个人回忆、实地观察、公开链接及视频时间点都可以。不确定的地方请单独说明。
+      label: 图片、视频或其他依据
+      description: |
+        可拖入允许公开的图片或短视频，也可以写个人回忆、提供公开链接和时间点。请标出画面中要看的位置、资料来源和是否允许收录到仓库。
+        这里的内容会公开。请去掉人脸、姓名、名单、联系方式和定位信息。视频不便上传时，把文字、视频和问题标题或编号发至 2629486060@qq.com。
+      placeholder: 例如视频 01:23，画面右上方。本人拍摄，仅作比对。
