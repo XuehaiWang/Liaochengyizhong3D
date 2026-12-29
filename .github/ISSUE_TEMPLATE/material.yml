@@ -1,0 +1,28 @@
+name: 素材线索
+description: 提供可供参考的资料或原创模型
+title: "[素材] "
+body:
+  - type: markdown
+    attributes:
+      value: 请先提供描述或公开链接。这里的附件可能公开，请勿上传未获授权的原件、带个人信息的材料或私密空间内的人物照片。
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 资料对应哪个场景，能帮助确认什么？
+      placeholder: 大致年份、楼层、观察方向、可辨认的细节
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 希望如何使用？
+      options:
+        - 仅作比对线索
+        - 原创素材，希望讨论纳入项目
+        - 已有公开授权，见下方记录
+        - 权利范围不确定
+  - type: textarea
+    id: reference
+    attributes:
+      label: 来源、署名或许可
+      description: 可填写公开链接、视频时间点和许可范围。原创素材可说明期望署名，无需留下真实身份或联系方式。

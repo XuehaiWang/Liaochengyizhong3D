@@ -1,0 +1,28 @@
+name: 检查校园模型和站点
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  campus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 检查静态站脚本
+        run: |
+          for file in web/*.js web/indoor/*.js tools/*.mjs; do
+            node --check "$file"
+          done
+      - name: 校验导出文件与步行路线
+        run: node --test tests/*.mjs
+      - name: 打包离线网页
+        run: node build.mjs
+      - name: 检查素材与署名
+        run: node tools/check-assets.mjs

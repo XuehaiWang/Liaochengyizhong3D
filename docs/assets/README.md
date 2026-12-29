@@ -1,0 +1,17 @@
+# 素材登记
+
+[catalog.json](catalog.json) 记录每组素材的来历和去向。[第三方说明](../../THIRD_PARTY_NOTICES.md) 汇总网页中的署名。
+
+| 字段 | 填写方法 |
+| --- | --- |
+| `id`、`title`、`usage` | 唯一短名、可读名称、用途及不确定之处。 |
+| `kind` | `authored` 项目创作，`generated` 可重新生成，`dependency` 第三方依赖，`derived` 改编数据，`reference` 仅参考。 |
+| `paths` | 项目根目录下的相对路径。支持 `*.glb` 这类单层后缀匹配。参考原件不填路径。 |
+| `sources` | 第三方来源的公开 HTTPS 链接。不要填私人分享地址、临时凭证或个人联系方式。 |
+| `build`、`sha256` | 生成资源记录重建命令。依赖按文件记录 SHA-256，便于检查本地副本及许可。 |
+| `status` | `pending` 尚未确定许可，`review` 需要复核用途，`local-only` 原件仅供本地参考，`documented` 已记录许可与署名。 |
+| `review`、`license`、`attribution` | 前两种待核状态写清待办。已记录许可的条目填写许可标识与署名。 |
+
+从根目录执行 `node tools/check-assets.mjs`，离线检查清单、网页署名、依赖副本、Git 已选及未忽略文件和网页目录。日常检查会列出授权待办，仍可继续开发。`node tools/check-assets.mjs --release` 还检查发行文件是否存在，并在待办未结时返回非零状态。两条命令均只读。
+
+检查范围限于当前工作副本。脚本不能判断上传者是否有授权，也不能辨认图片中的个人信息或检查历史提交。公开前请逐项确认。已有的公开链接足以说明问题时，提交链接和观察记录即可。

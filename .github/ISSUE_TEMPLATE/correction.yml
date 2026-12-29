@@ -1,0 +1,31 @@
+name: 校园勘误
+description: 补充某个年代的外观、室内布局或漫游问题
+title: "[勘误] "
+body:
+  - type: markdown
+    attributes:
+      value: 欢迎直接写下记忆。公开提交前请去掉个人信息，只引用获准公开的资料。
+  - type: input
+    id: place
+    attributes:
+      label: 在哪里看到的？
+      placeholder: 筑梦楼 · 二层 · 沿走廊向东
+    validations:
+      required: true
+  - type: input
+    id: period
+    attributes:
+      label: 哪一年的样子？
+      placeholder: 2021 年秋季，或年份不详
+  - type: textarea
+    id: difference
+    attributes:
+      label: 模型与实际有什么差异？
+      description: 如果是操作问题，请写走过的路线、设备和浏览器。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 你是怎样确认的？
+      description: 个人回忆、实地观察、公开链接及视频时间点都可以。不确定的地方请单独说明。

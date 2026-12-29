@@ -1,0 +1,30 @@
+# 私人参考、对照页面、预览、旧版及本机生成的离线页面
+/output/
+/private/
+/白模说明与影像索引.md
+/室外复原执行清单.md
+/聊城一中老校区漫游.html
+
+# Blender 工程中间件与自动备份。web/assets/ 下的 GLB 和清单随网页提交。
+/modeling/build/
+*.blend[0-9]*
+*.blend@
+*.blend~
+*.blend.tmp
+__pycache__/
+*.py[cod]
+.venv/
+
+# 本机工具和编辑器
+node_modules/
+*.log
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.local
+.env
+.env.*
+!.env.example
