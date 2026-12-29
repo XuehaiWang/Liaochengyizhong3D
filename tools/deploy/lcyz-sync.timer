@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for a new campus release every minute
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=60s
+AccuracySec=4s
+
+[Install]
+WantedBy=timers.target

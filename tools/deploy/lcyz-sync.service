@@ -1,0 +1,23 @@
+[Unit]
+Description=Sync the published campus website from GitHub Pages
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+RuntimeDirectory=lcyz-sync
+RuntimeDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I /usr/local/lib/lcyz-campus/campus.py fetch
+ExecStartPost=+/bin/bash /usr/local/lib/lcyz-campus/activate.sh
+TimeoutStartSec=150
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=384M
