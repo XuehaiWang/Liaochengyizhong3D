@@ -2,7 +2,7 @@
 
 推送到 `main` 后，[发布工作流](../../.github/workflows/pages.yml) 测试网页，将 `web/` 和一份相同内容的 ZIP 包一起发布到 GitHub Pages。只有网页目录会进入压缩包。构建时还会生成 `version.json`，记录提交、工作流运行序号和压缩包的 SHA-256 摘要。
 
-国内站的 `lcyz-sync.timer` 每分钟检查一次新版本。`lcyz-sync.service` 用临时账户通过 HTTPS 下载并校验压缩包，在临时目录展开和预压缩网页。下载失败时，线上版本保持不变，下次会重试。
+国内站的 `lcyz-sync.timer` 每分钟检查一次新版本。网页内容相同时，只更新版本清单，无需重新下载模型或重启网站。网页有变化时，`lcyz-sync.service` 用临时账户通过 HTTPS 下载并校验压缩包，在临时目录展开和预压缩网页。下载失败时，线上版本保持不变，下次会重试。
 
 本机安装的 `activate.sh` 切换 `/srv/lcyz-campus/current` 并重启 `lcyz-campus.service`。如果本机首页或版本清单与新文件不符，脚本会切回上一版。成功后上一个版本由 `/srv/lcyz-campus/previous` 指向。
 

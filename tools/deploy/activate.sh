@@ -3,6 +3,12 @@
 set -euo pipefail
 umask 022
 cd /srv/lcyz-campus
+if [[ -f /run/lcyz-sync/version-only.json ]]; then
+  systemctl is-active --quiet lcyz-campus.service
+  install -m 0644 /run/lcyz-sync/version-only.json current/.next-version
+  mv -Tf current/.next-version current/version.json
+  exit 0
+fi
 source_dir=/run/lcyz-sync/site
 [[ -f "$source_dir/version.json" ]] || exit 0
 [[ -d "$source_dir" && ! -L "$source_dir" ]]

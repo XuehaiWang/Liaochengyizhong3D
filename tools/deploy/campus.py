@@ -76,6 +76,11 @@ def stage(current, target):
         previous = json.loads(current.read_bytes())
         if meta["run"] <= previous["run"]:
             return
+        if meta["sha256"] == previous["sha256"]:
+            # The existing package already passed validation and the HTTP check.
+            (target.parent / "version-only.json").write_bytes(manifest)
+            print("Reusing unchanged campus files for", meta["commit"], flush=True)
+            return
     bundle = download("campus-" + meta["commit"] + ".zip", MAX_BYTES)
     if hashlib.sha256(bundle).hexdigest() != meta["sha256"]:
         raise ValueError("Release checksum mismatch")

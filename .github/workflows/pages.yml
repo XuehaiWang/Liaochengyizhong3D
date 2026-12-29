@@ -63,14 +63,14 @@ jobs:
     if: github.repository == 'XuehaiWang/Liaochengyizhong3D'
     needs: [check, deploy]
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - name: 等待国内站同步并比对版本清单
         env:
           MANIFEST: ${{ needs.check.outputs.manifest }}
         run: |
-          for attempt in {1..20}; do
-            if curl -fsS --connect-timeout 4 --max-time 8 --max-filesize 4096 \
+          for attempt in {1..45}; do
+            if curl -fsS --connect-timeout 4 --max-time 5 --max-filesize 4096 \
               "http://39.106.255.92/version.json?run=$GITHUB_RUN_ID&attempt=$attempt" -o version.json &&
               echo "$MANIFEST  version.json" | sha256sum --check --status; then
               echo "国内站已发布 $GITHUB_SHA"
