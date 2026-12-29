@@ -15,3 +15,16 @@
 从根目录执行 `node tools/check-assets.mjs`，离线检查清单、网页署名、依赖副本、Git 已选及未忽略文件和网页目录。日常检查会列出授权待办，仍可继续开发。`node tools/check-assets.mjs --release` 还检查发行文件是否存在，并在待办未结时返回非零状态。两条命令均只读。
 
 检查范围限于当前工作副本。脚本不能判断上传者是否有授权，也不能辨认图片中的个人信息或检查历史提交。公开前请逐项确认。已有的公开链接足以说明问题时，提交链接和观察记录即可。
+
+## 更新漫游动图与相册
+
+只有重新录制时才需要 Chrome、Playwright 和 Sharp。在已安装 Chrome、Node.js 和 npm 的电脑上，从仓库根目录依次执行下列命令。录制时浏览器离线运行，等三栋教学楼载入后再取景。
+
+```sh
+npm install --no-save --no-package-lock playwright sharp
+node build.mjs
+node tools/readme-media.mjs
+node tools/check-assets.mjs
+```
+
+脚本会覆盖 `docs/assets/preview/` 中的动图和十张静帧。更换镜头时，同步检查 [README](../../README.md) 和[相册](../gallery.md)里的地点名与链接。

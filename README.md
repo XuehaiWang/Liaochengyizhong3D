@@ -1,6 +1,33 @@
-# 聊城一中 · 双街老校区漫游
+# 聊城一中双街老校区漫游
 
-一个可以步行、鸟瞰和自由飞行的三维校园。时间范围以 2019 年改造后的记忆为主，结合 2020、2021 年影像与 2025 年校方示意图。不同年份的场景会有出入。项目由校友发起，尺寸未经实测。
+从西门进校，沿栋梁大道走进追梦楼，穿过南廊去看二层的教室。再飞到田径场上空，最后在双廊石池边看夕照。
+
+[如何开始漫游](#打开校园) · [浏览十张大图](docs/gallery.md) · [查看复原依据](#复原到哪一步了)
+
+<img src="docs/assets/preview/campus.gif" width="100%" alt="三维漫游动图，从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和双廊石池">
+
+## 校园相册
+
+横向滑动看图，点击放大。也可以[竖排浏览](docs/gallery.md)。
+
+<table><tr><td>
+<table>
+  <tr>
+    <td align="center"><a href="docs/assets/preview/campus.jpg"><img src="docs/assets/preview/campus.jpg" width="320" alt="教学区、林荫道和田径场的相对位置"></a><br>全校鸟瞰</td>
+    <td align="center"><a href="docs/assets/preview/garden.jpg"><img src="docs/assets/preview/garden.jpg" width="320" alt="地理园中绿树环绕的弧形木架"></a><br>地理园</td>
+    <td align="center"><a href="docs/assets/preview/bridge.jpg"><img src="docs/assets/preview/bridge.jpg" width="320" alt="横跨栋梁大道的玻璃连廊和两侧门厅"></a><br>玻璃连廊</td>
+    <td align="center"><a href="docs/assets/preview/buildings.jpg"><img src="docs/assets/preview/buildings.jpg" width="320" alt="从空中看教学楼、连廊和南庭"></a><br>教学楼群</td>
+    <td align="center"><a href="docs/assets/preview/courtyard.jpg"><img src="docs/assets/preview/courtyard.jpg" width="320" alt="从三层东侧走廊望向圆梦楼天井"></a><br>圆梦楼天井</td>
+    <td align="center"><a href="docs/assets/preview/stairs.jpg"><img src="docs/assets/preview/stairs.jpg" width="320" alt="筑梦楼的折返楼梯与绿色栏杆"></a><br>筑梦楼楼梯间</td>
+    <td align="center"><a href="docs/assets/preview/classroom.jpg"><img src="docs/assets/preview/classroom.jpg" width="320" alt="窗边课桌、黑板与讲台的陈设示意"></a><br>筑梦楼三层教室</td>
+    <td align="center"><a href="docs/assets/preview/pool.jpg"><img src="docs/assets/preview/pool.jpg" width="320" alt="两排红廊之间的山石与水面倒影"></a><br>双廊石池</td>
+    <td align="center"><a href="docs/assets/preview/track.jpg"><img src="docs/assets/preview/track.jpg" width="320" alt="夕照下的蓝色跑道和篮球场"></a><br>东弯道</td>
+    <td align="center"><a href="docs/assets/preview/gate.jpg"><img src="docs/assets/preview/gate.jpg" width="320" alt="晚霞下的西门和金色校名"></a><br>西门夕照</td>
+  </tr>
+</table>
+</td></tr></table>
+
+动图与静帧均由当前三维模型渲染，教室陈设为示意。校园轮廓数据来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。
 
 ## 打开校园
 
@@ -10,7 +37,9 @@
 node tools/preview.mjs
 ```
 
-打开[全校鸟瞰](http://127.0.0.1:4178/)。拖动看向四周，用 WASD、方向键或触屏摇杆移动。按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。
+打开[全校鸟瞰](http://127.0.0.1:4178/)，可切换步行、鸟瞰和自由飞行。拖动看向四周，用 WASD、方向键或触屏摇杆移动。按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。
+
+**动图机位**　[西门](http://127.0.0.1:4178/#gate) → [栋梁大道](http://127.0.0.1:4178/#avenue) → [追梦楼南廊](http://127.0.0.1:4178/#chasecorridor) → [二层教室](http://127.0.0.1:4178/#chaseclass) → [田径场](http://127.0.0.1:4178/#aerial) → [双廊石池](http://127.0.0.1:4178/#pool)
 
 | 从这里出发 | 可以看什么 |
 | --- | --- |
@@ -28,6 +57,8 @@ node tools/preview.mjs
 **离线使用**　用 Node.js 在根目录运行 `node build.mjs`，双击生成的 `聊城一中老校区漫游.html`。它包含模型、代码和依赖许可。直接通过文件管理器打开 `web/index.html` 时，浏览器可能拦截相对路径的模型请求。
 
 ## 复原到哪一步了
+
+项目由校友发起，以 2019 年改造后的校园记忆为主，结合 2020、2021 年影像与 2025 年校方示意图。不同年份的场景会有出入，尺寸未经实测。
 
 - [大道门厅](docs/evidence/avenue.md)的方位来自校方相册、入口近照与视频反向对照。可核对转角和台阶，外挑距离、柱距与徽章图案采用示意。
 - [追梦楼](docs/evidence/zhuimeng.md)与[圆梦楼](docs/evidence/yuanmeng.md)交叉核对 2025 年两版考场图、[视频及校方照片](docs/evidence/indoor-media.md)。44 间考场按普通教室呈现。门位、尺寸和具体陈设为示意，暂不开放楼梯、跨楼连廊、轿厢与卫生间内部。

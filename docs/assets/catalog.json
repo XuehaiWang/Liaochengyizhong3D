@@ -21,6 +21,28 @@
       "review": "由维护者明确模型源文件与导出资源的许可和署名方式。"
     },
     {
+      "id": "campus-preview",
+      "kind": "generated",
+      "title": "校园漫游动图与相册",
+      "paths": [
+        "docs/assets/preview/campus.gif",
+        "docs/assets/preview/campus.jpg",
+        "docs/assets/preview/garden.jpg",
+        "docs/assets/preview/bridge.jpg",
+        "docs/assets/preview/buildings.jpg",
+        "docs/assets/preview/courtyard.jpg",
+        "docs/assets/preview/stairs.jpg",
+        "docs/assets/preview/classroom.jpg",
+        "docs/assets/preview/pool.jpg",
+        "docs/assets/preview/track.jpg",
+        "docs/assets/preview/gate.jpg"
+      ],
+      "build": "node build.mjs && node tools/readme-media.mjs",
+      "usage": "从离线漫游的三维场景渲染，仅在 README 和校园相册中展示。未嵌入参考照片或视频截图。",
+      "status": "pending",
+      "review": "随校园模型确认渲染图的再使用范围与署名方式。"
+    },
+    {
       "id": "three-r160",
       "kind": "dependency",
       "title": "Three.js r160",
