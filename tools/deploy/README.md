@@ -21,7 +21,11 @@ python -m http.server 4190 --bind 127.0.0.1 --directory output/pages-preview
 
 ## 在 fork 预览
 
-在自己的公开 fork 开启 Actions，在 Settings → Pages 选择 GitHub Actions。默认分支已有 `pages.yml` 时，可在 Actions 的发布工作流中手动选择要预览的分支。预览会替换该 fork 现有的 Pages 站点。若给 `github-pages` 环境设置了分支限制，需要允许对应分支。原仓库仍只从 `main` 发布，国内站核对步骤只在原仓库执行。PR 检查会运行相同的双站打包步骤，不会发布。
+在自己的公开 fork 开启 Actions，在 Settings → Pages 选择 GitHub Actions。已经登记发布工作流时，可在 Actions 里手动选择预览分支。
+
+若首次打开 Actions 显示没有工作流，在该 fork 的 Settings → Secrets and variables → Actions → Variables 新建仓库变量 `PAGES_PREVIEW_BRANCH`，填入完整分支名（例如 `modify-controls`）。下次推送该分支的提交即可启动检查和发布。清空变量可停止预览分支自动发布。先确认目标分支含这版工作流，避免把私人文件放进 `web/`。
+
+预览会替换该 fork 现有的 Pages 站点。若给 `github-pages` 环境设置了分支限制，需要允许对应分支。原仓库仍只从 `main` 发布，国内站核对步骤只在原仓库执行。PR 检查会运行相同的双站打包步骤，不会发布。
 
 ## 核对上线结果
 
