@@ -14,7 +14,7 @@ if(!Number.isInteger(port)||port<1||port>65535)throw Error('预览端口无效')
 const types={
   '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
   '.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8',
-  '.glb':'model/gltf-binary','.txt':'text/plain; charset=utf-8'
+  '.glb':'model/gltf-binary','.bin':'application/octet-stream','.wasm':'application/wasm','.txt':'text/plain; charset=utf-8'
 };
 const files=new Map();
 async function index(folder,prefix){

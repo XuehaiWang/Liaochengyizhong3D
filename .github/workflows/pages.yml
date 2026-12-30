@@ -13,7 +13,8 @@ concurrency:
 
 jobs:
   check:
-    if: github.ref == 'refs/heads/main'
+    # Fork 允许手动选择预览分支，原仓库继续只从 main 发布。
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.event.repository.fork)
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:

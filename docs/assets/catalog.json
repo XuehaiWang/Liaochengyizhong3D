@@ -67,6 +67,22 @@
       "review": "随校园模型确认渲染图的再使用范围与署名方式。"
     },
     {
+      "id": "brotli-dec-wasm-2.3.2",
+      "kind": "dependency",
+      "title": "brotli-dec-wasm 2.3.2",
+      "paths": ["web/vendor/brotli/brotli_dec_wasm.js", "web/vendor/brotli/brotli_dec_wasm_bg.wasm", "web/vendor/brotli/LICENSE-MIT.txt"],
+      "sha256": {
+        "web/vendor/brotli/brotli_dec_wasm.js": "19cf5d13fa62df4ebdf3fcefddeefa54b41fd7cca83be2b553dd5a1e9c81b2d0",
+        "web/vendor/brotli/brotli_dec_wasm_bg.wasm": "79b29cb1790560f0a0f32b4a31d935e2782875e4a367fde23c81d986b327ec3f",
+        "web/vendor/brotli/LICENSE-MIT.txt": "e896322d037d6154296c5b3d1876a90977770704dd74799751f52f27e0483905"
+      },
+      "sources": ["https://www.npmjs.com/package/brotli-dec-wasm/v/2.3.2", "https://github.com/ustclug-dev/brotli-dec-wasm"],
+      "usage": "发布站点按需加载的本地 Brotli 解码器，保留 MIT 许可。离线单文件不依赖该库。",
+      "attribution": "Copyright (c) 2026 Yulong Ming",
+      "license": "MIT",
+      "status": "documented"
+    },
+    {
       "id": "three-r160",
       "kind": "dependency",
       "title": "Three.js r160",

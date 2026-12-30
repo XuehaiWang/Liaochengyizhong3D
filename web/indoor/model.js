@@ -188,6 +188,40 @@ async function unpackModel(pack){
  return new Response(stream).arrayBuffer()
 }
 
+// 同一批模型共用一个后台解码器，最后一个任务结束后释放 WebAssembly 内存。
+const decodePublishedModel=(()=>{
+ let worker,next=0,idle;
+ const jobs=new Map();
+ function close(reason){
+  clearTimeout(idle);
+  worker?.terminate();worker=null;
+  for(const job of jobs.values()){clearTimeout(job.timer);job.reject(reason)}
+  jobs.clear()
+ }
+ function launch(){
+  const current=new Worker('indoor/brotli.js',{type:'module'});
+  current.onmessage=({data:{key,buffer,error}})=>{
+   const job=jobs.get(key);
+   if(!job)return;
+   jobs.delete(key);clearTimeout(job.timer);
+   if(error)job.reject(Error(error));else job.resolve(buffer);
+   if(!jobs.size)idle=setTimeout(()=>close(),5000)
+  };
+  current.onerror=current.onmessageerror=()=>{
+   if(worker===current)close(Error('无法启动 Brotli 解码器'))
+  };
+  return current
+ }
+ return (input,data)=>new Promise((resolve,reject)=>{
+  clearTimeout(idle);
+  worker??=launch();
+  const key=++next,timer=setTimeout(()=>close(Error('Brotli 解码超时')),30000);
+  jobs.set(key,{resolve,reject,timer});
+  try{worker.postMessage({key,input,bytes:data.bytes,crc:data.brotli.crc},[input])}
+  catch(err){close(err)}
+ })
+})();
+
 async function loadModelData(id){
  const path='assets/'+id+'/',pack=INDOOR_PACK?.[id];
  async function read(file,json=false){
@@ -195,8 +229,26 @@ async function loadModelData(id){
   if(!res.ok)throw Error(file+' '+res.status);
   return json?res.json():res.arrayBuffer()
  }
- let [data,buffer]=pack?[pack.meta,await unpackModel(pack)]:
-  await Promise.all([read('manifest.json',true),read(id+'.glb')]);
+ const data=pack?pack.meta:await read('manifest.json',true);
+ let buffer;
+ if(pack)buffer=await unpackModel(pack);
+ else{
+  // 只有发布目录的清单带 brotli。本机预览和旧版清单仍用原路径。
+  const br=data.brotli;
+  if(br&&typeof Worker==='function'&&typeof WebAssembly==='object'){
+   try{
+    if(br.file!==id+'.'+data.sha256.slice(0,16)+'.br.bin')throw Error('压缩文件名与版本不符');
+    const input=await read(br.file);
+    if(input.byteLength!==br.bytes)throw Error('压缩模型长度不符');
+    buffer=await decodePublishedModel(input,data);
+    if(buffer.byteLength!==data.bytes)throw Error('还原长度不符')
+   }catch(error){
+    console.warn(id+' 压缩资源不可用，改读原始 GLB',error);
+    buffer=null
+   }
+  }
+  if(!buffer)buffer=await read(id+'.glb')
+ }
  const view=new DataView(buffer),word=i=>view.getUint32(i,true);
  if(word(0)!==0x46546c67||word(4)!==2||data.schema!==1||word(8)!==buffer.byteLength||(data.id||'zhumeng')!==id)throw Error(id+' 资源版本不符');
  const bin=28+word(12),g=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,word(12))));
