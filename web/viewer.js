@@ -118,7 +118,12 @@ const points=[
  ['精英大道南侧横场',95.22,141.96,86.62,1.67,142],
  ['林荫道花带',-4.84,17.59,-6.49,.46,14.65],
  ['地理园东侧园路',-4.43,25.33,-12.9,.74,27.16],
- ['跑道东弯道',74.87,189.81,75.48,1.46,203.44]
+ ['跑道东弯道',74.87,189.81,75.48,1.46,203.44],
+ ['西门 · 保安亭',-56.4,-2.65,-44.4,3.54,-9.4],
+ ['西墙 · 高校牌匾',-50.15,-10.71,-47.1,1.56,-10.71],
+ ['值班室 · 西窗',-49.28,-7.62,-44.5,1.48,-8.36],
+ ['值班室 · 南侧入口',-44.8,-1.9,-45.1,1.42,-6.1],
+ ['西门 · 校名近景',-55.93,7.32,-46.5,1.98,9.7]
 ];
 const marks=[
  ['西门',-44,8,-9,0],['玻璃连廊',avenueCenter,avenueLink.deck,(avenueLink.north+avenueLink.south)/2,10],['田径场',pitchCenter[0],0,pitchCenter[1],16],['东侧停车棚',eastBay.x,3.52,eastBay.z,parkingShot],['办公楼',-5,12,-36,3],
@@ -162,6 +167,11 @@ function ui(){
 }
 function setFov(){
  fov=mode==='orbit'?34:mode==='fly'?58:(ow/oh<.86?79:67);
+ // 横屏切到竖屏时只放宽取景，不重置用户的位置和朝向。
+ if(mode==='walk'&&selected===48&&ow<oh){
+  const depth=Math.max(1,-47-selectedSpot[0]);
+  fov=Math.max(fov,Math.min(103,2*Math.atan(5.35*oh/(ow*depth))/rad))
+ }
  if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,1.62*oh/ow))/rad);
  if(lens){
   const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
@@ -235,6 +245,7 @@ function render(){
  const table=bird&&!study;
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);
  scene.fog.density=table?.00027:bird?.00159:.00375;
+ updateWestGate(pos);
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
  reflectWater();
@@ -272,7 +283,8 @@ function safeSpot(x,z,max=25){
  }
 }
 function wallCollision(x,z){
- if(z>-4.29&&z<4.29&&x<-35&&x>-51)return false;
+ // 校界折线在西门只标示地块边界。通行改由真实门柱、伸缩门和外墙判定。
+ if(z>westGatePlan.returns[0][1]&&z<westGatePlan.returns[1][2]&&x<-39&&x>-51)return false;
  return inside(x,z,campus)!==inside(pos.x,pos.z,campus)
 }
 function setWalk(x,z){
@@ -285,6 +297,11 @@ function jump(i,immediate=false,pose){
  closeMenus();stopInput();if(i<0){home();return}
  let [name,x,z,px,py,pz]=points[i];
  if(pose)[x,z,px,py,pz]=pose;
+ if(ow/oh<.82){
+  if(i===44){x=-61.2;z=-3.7;py=3.88}
+  if(i===45)x=-52.55;
+  if(i===48){x=-60.8;z=9.36}
+ }
  if(i===25&&ow/oh<1.38){z=ow/oh<.78?17.6:29.8;px=.8;py=4.35}
  if(i===0&&ow/oh<.75){x=-96;z=-.26;pz=2.06;py=5.28}
  setWalk(x,z);selected=i;selectedSpot=[pos.x,pos.z];camYaw=Math.atan2(px-x,z-pz);
@@ -481,12 +498,12 @@ function toggle(id){
 document.querySelectorAll('.x').forEach(el=>el.onclick=closeMenus);
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>changeMode(el.dataset.mode));
 $('#places').onclick=()=>toggle('#directory');$('#help').onclick=()=>toggle('#about');
-const groupNames={0:'入口与北院',5:'园景与主路',8:'楼群与连廊',15:'运动区及东翼',20:'行知楼与追梦楼东侧',22:'南庭与场馆',24:'教学楼入口',26:'教室外走廊',29:'圆梦楼西侧与南庭',31:'停车棚与楼东步道',35:'运河西岸（推定）',37:'筑梦楼与球场（推定）',39:'小球场（推定）',41:'园路和跑道（推定）'};
+const groupNames={0:'入口与北院',5:'园景与主路',8:'楼群与连廊',15:'运动区及东翼',20:'行知楼与追梦楼东侧',22:'南庭与场馆',24:'教学楼入口',26:'教室外走廊',29:'圆梦楼西侧与南庭',31:'停车棚与楼东步道',35:'运河西岸（推定）',37:'筑梦楼与球场（推定）',39:'小球场（推定）',41:'园路和跑道（推定）',44:'西门近景'};
 for(let i=-1;i<points.length;i++){
  const l=$('#placeList');
  if(groupNames[i])l.insertAdjacentHTML('beforeend','<div class="group">'+groupNames[i]+'</div>');
  let el=document.createElement('button');
- el.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+(i===-1?'全校鸟瞰':points[i][0])+svg('go');el.onclick=()=>{jump(i);if([8,9,13,14,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43].includes(i)&&!$('#radar').classList.contains('mini'))$('#minimap').click()};l.append(el)
+ el.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+(i===-1?'全校鸟瞰':points[i][0])+svg('go');el.onclick=()=>{jump(i);if([8,9,13,14,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48].includes(i)&&!$('#radar').classList.contains('mini'))$('#minimap').click()};l.append(el)
 }
 $('#pending').onclick=()=>{
  let on=$('#pending').getAttribute('aria-pressed')!=='true';$('#pending').setAttribute('aria-pressed',String(on));
@@ -608,6 +625,10 @@ for(const [key,view] of Object.entries(filmViews)){
 }
 // 对照页记录位置与目标（米），可附加光照编号及落叶开关。旧的六项链接沿用当前光照。
 function inspectionView(key){
+ if(key==='tsinghua'){
+  const distance=Math.max(1.02,1.53*oh/ow);
+  key='look='+(-47.2-distance)+',1.73,-9.91,-47.15,1.73,-9.91'
+ }
  if(!key.startsWith('look='))return false;
  const fields=key.slice(5).split(',');
  if((fields.length!==6&&fields.length!==8)||fields.some(s=>!s.trim()||!Number.isFinite(+s)))return false;
@@ -626,7 +647,7 @@ function inspectionView(key){
 function openView(){
  const key=location.hash.slice(1);
  if(inspectionView(key)||Zhu.go(key))return;
- const locations={entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,courtyard:12};
+ const locations={entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,courtyard:12};
  if(Object.hasOwn(locations,key)){
   treeCover(false);jump(locations[key],true);
   if(!$('#radar').classList.contains('mini'))$('#minimap').click()

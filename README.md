@@ -63,6 +63,8 @@
 node tools/preview.mjs
 ```
 
+[本机题字版](modeling/README.md#西门本机题字版) 单独读取原有西门牌匾和校徽，仅供本机审阅，不随网页目录分发。
+
 每次推送到 `main`，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 都会检查并发布 `web/`。国内站每分钟检查一次 GitHub Pages 的最新版本，校验通过后切换。两个入口可能短暂显示不同版本。修改 Blender 模型后，请一并提交重新导出的网页模型。维护者可查看[双站发布说明](tools/deploy/)。
 
 [全部机位、楼层与离线使用说明](docs/tour.md)
@@ -77,6 +79,7 @@ node tools/preview.mjs
 | --- | --- |
 | 认领问题、补充证据、查看复查结果 | [修复清单](polish/) · [共创指南](CONTRIBUTING.md) |
 | 调整位置、建筑外观、树木和操场 | [共用总图](web/plan.js) · [室外场景](web/outdoor/) |
+| 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#四个工程的总装) |
 | 修改教室、门窗、楼梯或楼层 | [Blender 建模源码](modeling/) · [室内交互](web/indoor/) · [网页模型](web/assets/) |
 | 改进操作、地图或页面 | [相机与导航](web/viewer.js) · [页面](web/index.html) · [样式](web/style.css) |
 | 导出模型、预览和验证 | [工具](tools/) · [测试](tests/) · [并行分工](docs/parallel.md) |

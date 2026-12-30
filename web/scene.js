@@ -47,7 +47,7 @@ const mats=new Map(),batches=new Map(),dummy=new T.Object3D(),tint=new T.Color()
 const seasons={crown:[],twigs:[]};
 const uncertainty=[],blocks=[],footprints=[],trunks=[],mapRoads=[];
 let provisional=false,showProxy=false;
-const proxyMeshes={zhumeng:[],zhuimeng:[],yuanmeng:[]};
+const proxyMeshes={westgate:[],zhumeng:[],zhuimeng:[],yuanmeng:[]};
 const proxyPosts={yuanmeng:new Set(),zhuimeng:new Set()};
 function retireProxy(id){
  for(const m of proxyMeshes[id])m.visible=false;
