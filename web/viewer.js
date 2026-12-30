@@ -1,5 +1,9 @@
 /* 相机、导览与桌面/触控输入 */
 const icons={
+ tabby:'<path d="M3 10V3l6 4q3-1 6 0l6-4v7c3 15-21 15-18 0Z"/><path d="M8 12v1m8-1v1m-5 3h2M12 7v2"/>',
+ eye:'<path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ mouse:'<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',
+ hand:'<path d="M6 14V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7c0 8-8 9-12 4l-4-6q0-3 4 1Z"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
  dusk:'<path d="M2 17h20M5 21h14M6 16a6 6 0 0 1 12 0M12 6V3M2 7l2.5 2M22 7l-2.5 2"/>',
  tree:'<path d="M12 22v-9m-4-1 4 4 4-4M8 18c-3 0-5-1.6-5-4.4 0-1.8.9-3.2 2.5-4C4.8 7.2 6.1 5 8.4 5 9.2 1 15 1 15.8 5 18 5 19.3 7.2 18.5 9.6c1.6.8 2.5 2.2 2.5 4C21 16.4 19 18 16 18"/>',
@@ -74,6 +78,7 @@ function releaseLens(){
 }
 let mode='orbit',ow=0,oh=0,camYaw=1,camPitch=-.71,distance=530,focus=v(20,0,82),pos=v(),fov=34,
  changed=true,atHome=true,showPins=true,selected=-1,toastClock,animated=null,paused=false,elapsed=0;
+const walkView=createWalkView();
 const points=[
  ['西门 · 校名墙',-69.4,-.64,-44,4.31,.59],
  ['校门内回望',-29,1.2,-46,3.45,.4],
@@ -144,6 +149,7 @@ function chooseLighting(value){
 $('#mood').onclick=()=>chooseLighting((seasonLight+1)%3);
 function ui(){
  if(mode!=='walk'||!groundLenses[selected])lens=0;
+ if(mode!=='walk'||selected<44||selected>48)walkView.frameDetail(false);
  if(mode!=='orbit')study=null;
  $('#pins').setAttribute('aria-pressed',String(study?!!study.pins:showPins));
  document.querySelectorAll('#filmList button').forEach(b=>{
@@ -157,9 +163,10 @@ function ui(){
  $('#tourBar').hidden=mode!=='tour';
  $('#placeName').textContent=study?study.name:selected>=0?points[selected][0]:'地点导航';
  document.querySelectorAll('#placeList > button').forEach((el,i)=>el.classList.toggle('on',selected===i-1&&i>0));
+ walkView.sync();
  $('#hint').innerHTML=({
   orbit:coarse?'拖动旋转 / 双指缩放与平移 / 双击地面步行':'拖动旋转 / 滚轮缩放 / 右键平移 / 双击地面步行',
-  walk:Zhu.inView()?(coarse?'摇杆步行 / 拖动转向 / 楼层按钮换层':'WASD 步行 / 拖动转向 / 点击楼层换层'):lens&&!leavingShot?(coarse?'定点取景 / 推动摇杆开始步行':'定点取景 / WASD 开始步行 / 拖动转向'):(coarse?'左侧摇杆移动 / 拖动画面转向 / 双击换位':'WASD 移动 / 拖动转向 / Shift 加速 / 双击换位'),
+  walk:walkView.hint(),
   fly:coarse?'摇杆飞行 / 拖动转向 / 右侧升降':'WASD 移动 / 拖动转向 / Q 下降 / E 上升',
   tour:'西门 → 栋梁大道 → 田径场'
  })[mode].split(' / ').join('<i></i>');
@@ -177,7 +184,7 @@ function setFov(){
   const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
   fov=mix(fov,shotFov,lens*lens*(3-2*lens))
  }
- camera.aspect=ow/oh;camera.fov=fov;camera.near=Zhu.inView()?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);
+ camera.aspect=ow/oh;camera.fov=fov;camera.near=(Zhu.inView()||walkView.following())?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);
  if(lens)camera.near=mix(camera.near,.53,lens);
  camera.updateProjectionMatrix()
 }
@@ -241,6 +248,7 @@ function render(){
  const bird=mode==='orbit';
  if(bird)pos.copy(focus).addScaledVector(direction(),-distance);
  camera.position.copy(pos);camera.rotation.set(camPitch,-camYaw,0,'YXZ');
+ walkView.apply();
  camera.updateMatrixWorld();
  const table=bird&&!study;
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);
@@ -307,6 +315,7 @@ function jump(i,immediate=false,pose){
  setWalk(x,z);selected=i;selectedSpot=[pos.x,pos.z];camYaw=Math.atan2(px-x,z-pz);
  camPitch=Math.atan2(py-pos.y,Math.hypot(px-x,pz-z));
  const frameGround=i===parkingShot||((i===6||i===11||!!pose)&&ow/oh>.78);
+ walkView.frameDetail(i>=44&&i<=48);
  lens=frameGround?1:0;leavingShot=false;ui();
  if(!immediate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)canvas.animate([{opacity:.58},{opacity:1}],{duration:305,easing:'ease-out'});
 }
@@ -333,7 +342,10 @@ function changeMode(next){
  ui()
 }
 function move(dx,dz,dy=0){
- if(dx||dz)releaseLens();
+ if(dx||dz){
+  if(walkView.detail){walkView.frameDetail(false);ui()}
+  releaseLens()
+ }
  if(mode==='orbit'){
   atHome=false;focus.x=clamp(focus.x+dx,siteBounds.min.x,siteBounds.max.x);focus.z=clamp(focus.z+dz,siteBounds.min.y,siteBounds.max.y)
  }else if(mode==='fly'){
@@ -386,9 +398,9 @@ function handleKeys(dt){
  translate(dx*s,dz*s,lift*s)
 }
 function groundPoint(x,y){
- const pp=v(x/ow*2-1,1-y/oh*2,.1).unproject(camera).sub(pos).normalize();
+ const pp=v(x/ow*2-1,1-y/oh*2,.1).unproject(camera).sub(camera.position).normalize();
  if(pp.y>=-.0001)return;
- let pt=pos.clone().addScaledVector(pp,-pos.y/pp.y);
+ let pt=camera.position.clone().addScaledVector(pp,-camera.position.y/pp.y);
  return safeSpot(pt.x,pt.z,19)
 }
 function land(x,y){
@@ -431,6 +443,7 @@ function gesture(){
 }
 canvas.onpointerdown=e=>{
  closeMenus();canvas.focus({preventScroll:true});animated=null;
+ if(walkView.pointer(e))return;
  canvas.setPointerCapture(e.pointerId);touchMoved=!!activePointers.size;
  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,pan:e.button===2||e.button===1||e.shiftKey})
 };
@@ -474,14 +487,15 @@ for(let sign of [-1,1]){
  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);joy.lift=sign};
  el.onlostpointercapture=()=>joy.lift=0
 }
-window.addEventListener('blur',stopInput);
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.code==='Escape'){if(!$('#directory').hidden||!$('#about').hidden)closeMenus();else if(mode==='tour')changeMode('walk');else home();return}
+ if(e.code==='Escape'){if(!$('#directory').hidden||!$('#about').hidden)closeMenus();else if(mode==='walk')walkView.release();else if(mode==='tour')changeMode('walk');else home();return}
  if(e.target.tagName==='INPUT'&&['ArrowRight','ArrowLeft'].includes(e.code))return;
  if(['Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
+ if(mode==='walk'&&e.code==='KeyV'){walkView.perspective();return}
+ if(mode==='walk'&&e.code==='KeyF'){walkView.toggleMouse();return}
  if(mode==='tour'&&e.code==='Space'){pauseTour();return}
  if(e.code==='KeyH')home();else if(e.code==='KeyM')$('#mood').click();else if(e.code==='KeyT')$('#trees').click();else if(e.code==='KeyL')$('#pins').click();else if(e.code==='KeyP')capture();
  else if(/^Digit[1234]$/.test(e.code))changeMode(['orbit','walk','fly','tour'][Number(e.key)-1]);
@@ -600,8 +614,9 @@ function frame(now){
   camYaw=animated.yaw+animated.delta*t*t*(3-2*t);changed=true;if(t===1)animated=null
  }
  handleKeys(dt);
- if(leavingShot&&lens>0){lens=Math.max(0,lens-dt/.64);changed=true}
+ if(leavingShot&&lens>0){lens=Math.max(0,lens-dt/.64);if(!lens)ui();changed=true}
  if(mode==='tour'&&!paused&&!document.hidden)tourStep(dt);
+ walkView.tick(dt);
  if(changed)render();
  requestAnimationFrame(frame)
 }
@@ -646,8 +661,9 @@ function inspectionView(key){
 }
 function openView(){
  const key=location.hash.slice(1);
+ if(key==='overview'){home();return}
  if(inspectionView(key)||Zhu.go(key))return;
- const locations={entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,courtyard:12};
+ const locations={walk:0,entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,courtyard:12};
  if(Object.hasOwn(locations,key)){
   treeCover(false);jump(locations[key],true);
   if(!$('#radar').classList.contains('mini'))$('#minimap').click()
@@ -661,3 +677,7 @@ document.querySelectorAll('[data-approach]').forEach(el=>el.onclick=()=>{
 window.addEventListener('hashchange',openView);
 Zhu.init();
 if(location.hash)openView();
+else{
+ jump(0,true);
+ if(!$('#radar').classList.contains('mini'))$('#minimap').click()
+}

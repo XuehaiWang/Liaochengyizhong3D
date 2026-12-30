@@ -1,6 +1,6 @@
 # 校园建模资料索引
 
-[项目首页](../README.md) · [漫游指南](tour.md) · [相册](gallery.md) · [修复清单](../polish/README.md)
+[项目首页](../README.md) · [漫游指南](tour.md) · [移动与视角](tour.md#步行与视角) · [橘白猫建模](../modeling/README.md#步行角色) · [相册](gallery.md) · [修复清单](../polish/README.md)
 
 ## 按地点查资料
 

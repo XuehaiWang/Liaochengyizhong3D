@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mac = '/Applications/Blender.app/Contents/MacOS/Blender';
 const app = process.env.BLENDER_BIN || (existsSync(mac) ? mac : 'blender');
-const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py'};
+const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py', cat:'cat_build.py'};
 const buildings = Object.keys(scripts);
 const args = process.argv.slice(2);
 const parallel = args.includes('--parallel');
@@ -17,7 +17,7 @@ const local = args.includes('--local');
 const selected = [...new Set(args.filter(arg => arg !== '--parallel' && arg !== '--assemble' && arg !== '--local'))];
 const targets = selected.length || assemble ? selected : buildings;
 // 先校验整批参数，避免输错最后一项时先改写前面的工程。
-for (const id of targets) if (!buildings.includes(id)) throw Error('未知建筑 '+id);
+for (const id of targets) if (!buildings.includes(id)) throw Error('未知模型 '+id);
 
 if (local && (targets.length !== 1 || targets[0] !== 'westgate')) {
   throw Error('本机素材仅用于 node tools/model.mjs westgate --local [--assemble]');

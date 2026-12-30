@@ -12,7 +12,7 @@ node --test tests/*.mjs
 node build.mjs
 ```
 
-运行前将手工编辑的工程另存。默认构建三栋楼和西门。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
+运行前将手工编辑的工程另存。默认构建三栋楼、西门和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -64,6 +64,10 @@ node build.mjs
 先看 [平面图解读](../docs/evidence/classroom.md) 和 [楼梯、卫生间取证](../docs/evidence/hall.md)。再从东门走到西门，从南门走到门厅，测试两处楼梯的折返。对照教室的前后门，确认关闭陈设后碰撞也消失。楼梯步行高度由踏步包络线计算，模型保留可见台阶。
 
 从两座转角门厅的北面进入，分别向大道走出，再反向进入。沿追梦楼南廊走到东端，在圆梦楼一层由北翼绕天井走到南翼。检查点图换位、关闭陈设、换层、门扇和栏板边界。[两楼自动测试](../tests/wings.mjs) 会逐层核对房间可达性。
+
+## 步行角色
+
+[橘白猫](cat_build.py) 单独用 `node tools/model.mjs cat` 构建，生成可编辑的 `modeling/build/cat.blend` 与网页用的 `web/assets/cat/`。角色随步行者移动，不放入校区静态总装。用模型部件的局部原点控制步态，朝 Blender +Y 行进，导出后朝 Three.js −Z。角色脚下沿用室内楼层和室外台阶标高，第三人称镜头单独检测遮挡。检查时重点看四脚着地、贴墙收镜、楼梯和切换人称后位置是否保持。
 
 ## 西门
 

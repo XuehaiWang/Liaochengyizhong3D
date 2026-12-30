@@ -46,14 +46,16 @@
 
 ## 打开校园
 
-用手机或电脑浏览器打开[国内站](http://39.106.255.92/)或 [GitHub Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/)，即可从全校鸟瞰开始漫游。国内站使用 HTTP，浏览器仅允许 HTTPS 时请选择 GitHub Pages。
+用手机或电脑浏览器打开[国内站](http://39.106.255.92/)或 [GitHub Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/)。国内站使用 HTTP，浏览器仅允许 HTTPS 时请选择 GitHub Pages。
 
 | 动图机位 | 走进校园 | 进入追梦楼 | 课后散步 |
 | --- | --- | --- | --- |
 | 国内站 | [西门](http://39.106.255.92/#gate) → [栋梁大道](http://39.106.255.92/#avenue) | [南廊](http://39.106.255.92/#chasecorridor) → [二层教室](http://39.106.255.92/#chaseclass) | [田径场](http://39.106.255.92/#aerial) → [双廊石池](http://39.106.255.92/#pool) |
 | GitHub Pages | [西门](https://xuehaiwang.github.io/Liaochengyizhong3D/#gate) → [栋梁大道](https://xuehaiwang.github.io/Liaochengyizhong3D/#avenue) | [南廊](https://xuehaiwang.github.io/Liaochengyizhong3D/#chasecorridor) → [二层教室](https://xuehaiwang.github.io/Liaochengyizhong3D/#chaseclass) | [田径场](https://xuehaiwang.github.io/Liaochengyizhong3D/#aerial) → [双廊石池](https://xuehaiwang.github.io/Liaochengyizhong3D/#pool) |
 
-可切换步行、鸟瞰和自由飞行。拖动看向四周，用 WASD、方向键或触屏摇杆移动。按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。
+本分支从西门开始步行。电脑默认跟随橘白猫，WASD 移动，Shift 加速，点击画面后移动鼠标转向。按 F 切换锁定和拖动，Esc 释放鼠标。手机默认第一人称，用摇杆移动、滑动转向。按 V 或点顶部的人称按钮换视角。
+
+按 H 回全景，M 切换晴日、夕照和白模，T 切换树冠，P 保存画面。想从鸟瞰开始，可以在网址结尾加 `#overview`。详见[步行与视角](docs/tour.md#步行与视角)。
 
 ### 本地预览与发布
 

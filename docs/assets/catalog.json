@@ -11,6 +11,16 @@
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
     },
     {
+      "id": "tabby-cat",
+      "kind": "generated",
+      "title": "步行角色 · 橘白猫",
+      "paths": ["modeling/cat_build.py", "web/assets/cat/cat.glb", "web/assets/cat/manifest.json"],
+      "build": "node tools/model.mjs cat",
+      "usage": "用 Blender 脚本制作形体、毛色、花纹和关节。网页根据移动距离驱动四肢和尾巴。没有引入外部模型、贴图或动作包。",
+      "status": "pending",
+      "review": "随项目自制模型一并确定源文件和导出资源的许可。"
+    },
+    {
       "id": "teaching-models",
       "kind": "generated",
       "title": "筑梦楼、追梦楼与圆梦楼 Blender 构件",
