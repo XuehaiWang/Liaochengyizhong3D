@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mac = '/Applications/Blender.app/Contents/MacOS/Blender';
 const app = process.env.BLENDER_BIN || (existsSync(mac) ? mac : 'blender');
-const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py', cat:'cat_build.py', south:'south_build.py', stadium:'stadium_build.py'};
+const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py', cat:'cat_build.py', south:'south_build.py', stadium:'stadium_build.py', north:'north_build.py'};
 const buildings = Object.keys(scripts);
 const args = process.argv.slice(2);
 const parallel = args.includes('--parallel');
@@ -27,12 +27,13 @@ if (local && (targets.length !== 1 || targets[0] !== 'westgate')) {
 function build(id) {
   const script = scripts[id] || 'assemble.py';
   let argument = id;
+  if (id === 'north') argument = runInNewContext(readScript('plan.js')+'\nJSON.stringify(northPlan)');
   if (id === 'stadium') argument = runInNewContext(readScript('plan.js')+'\nJSON.stringify(stadiumPlan)');
   if (id === 'campus') {
     const plan = readScript('plan.js');
     const {site,south,stadium} = runInNewContext(plan+'\n({site:sitePlan,south:southPool,stadium:stadiumPlan})');
     const corner = key => [site[key][0],site[key][2]];
-    argument = JSON.stringify({zhumeng:corner('build'),zhuimeng:corner('chase'),yuanmeng:corner('yuanN'),westgate:[0,0],south,stadium:[stadium.x,stadium.z]});
+    argument = JSON.stringify({zhumeng:corner('build'),zhuimeng:corner('chase'),yuanmeng:corner('yuanN'),westgate:[0,0],north:[0,0],south,stadium:[stadium.x,stadium.z]});
   }
   const child = spawn(app, ['--background', '--factory-startup',
     '--python-exit-code', '1', '--python', 'modeling/'+script, '--', argument, ...(local && id === 'westgate' ? ['--local'] : [])],

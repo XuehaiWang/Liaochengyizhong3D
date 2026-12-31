@@ -6,8 +6,8 @@ window.visualViewport?.addEventListener('scroll',fitViewport);
 resize();if(!arrival.active)render()
 requestAnimationFrame(frame);
 
-// 从西门进入时先留出带宽和解码器给首屏。直达教室仍立即初始化。
-if(arrival.active)arrival.ready.then(Zhu.init);else Zhu.init();
+// 从西门或北院进入时优先加载首屏精模。直达教室仍立即初始化。
+if(arrival.active)arrival.ready.then(()=>{changed=true;Zhu.init()});else Zhu.init();
 if(location.hash)openView();
 else{
  jump(0,true);

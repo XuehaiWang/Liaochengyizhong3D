@@ -50,6 +50,21 @@ test('启动时优先预取西门一次，下载完成及贴图就绪均不会�
  assert.equal(nodes['#campusApp'].inert,false);assert.equal(nodes['#arrival'].hidden,true)
 });
 
+test('前庭大屏直达先装配北院，首帧之前保持进度环',async()=>{
+ for(const key of ['forecourt']){
+  const {arrival,calls,nodes,frames}=start('#'+key);
+  assert.deepEqual(calls,['north']);
+  assert.equal(await arrival.take(),'north');
+  assert.equal(arrival.take(),null);
+  arrival.progress('network',65,200);
+  assert.match(nodes['#gateStatus'].textContent,/北院/);
+  arrival.progress('draw');
+  assert.equal(nodes['#campusApp'].inert,true);
+  arrival.drawn();frames[0]();await arrival.ready;
+  assert.equal(nodes['#arrival'].hidden,true)
+ }
+});
+
 test('西门近景加载失败可重试，其他地点直达不预取西门',()=>{
  for(const hash of ['#gate','#guard','#plaques','#schoolwall','#tsinghua','#look=-48,2,9,-47,2,9']){
   const {arrival,frames,nodes}=start(hash);

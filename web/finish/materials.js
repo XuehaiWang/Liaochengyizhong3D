@@ -27,4 +27,4 @@ function dressMaterial(m,id=0){
    #include <opaque_fragment>`)
  }
 }
-function finishCache(){return 'lcyz-wall-v6'}
+function finishCache(){return 'lcyz-wall-v7'}

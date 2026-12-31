@@ -14,9 +14,9 @@ test('本机离线模型无损解压，保留原始包的读取能力',async()=>
     assert.ok(Buffer.from(await unpack({bin,gzip})).equals(src));
   }
 });
-test('离线兼容解码与三栋楼、西门和猫的 GLB 逐字节相同',()=>{
+test('离线兼容解码与全部八个 GLB 逐字节相同',()=>{
   const decode=runInNewContext('Uint8Array.fromBase64=undefined;\n'+script,{atob});
-  for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat','south','stadium']){
+  for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat','south','stadium','north']){
     const src=read('assets/'+id+'/'+id+'.glb');
     const result=Buffer.from(decode(src.toString('base64')));
     assert.ok(result.equals(src),id);

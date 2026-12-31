@@ -1,7 +1,7 @@
 // 简模替换与通行边界。
 const uncertainty=[],blocks=[],footprints=[],trunks=[],mapRoads=[];
 let provisional=false,showProxy=false;
-const proxyMeshes={stadium:[],south:[],westgate:[],zhumeng:[],zhuimeng:[],yuanmeng:[]};
+const proxyMeshes={north:[],stadium:[],south:[],westgate:[],zhumeng:[],zhuimeng:[],yuanmeng:[]};
 const proxyPosts={yuanmeng:new Set(),zhuimeng:new Set()};
 function retireProxy(id){
  for(const m of proxyMeshes[id])m.visible=false;

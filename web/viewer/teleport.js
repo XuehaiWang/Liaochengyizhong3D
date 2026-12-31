@@ -11,6 +11,7 @@ function jump(i,immediate=false,pose){
  }
  // 竖屏收进路牌和近侧篮架，保留宽屏机位与自定义取景。
  if(!pose&&ow/oh<.75){
+  if(i===4){x=15.6;z=0;px=46.7;py=7.26;pz=0}
   if(i===15){x=2;z=131.3;px=65;pz=137.7}
   if(i===18){x=82.4;z=156.71;px=83.8;py=2.52;pz=149.9}
  }

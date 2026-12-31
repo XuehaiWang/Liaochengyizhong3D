@@ -1,4 +1,4 @@
-// 在 Three.js 与校园脚本之前开始西门请求。远处的直达链接沿用按距离加载。
+// 在 Three.js 之前只预取出生点所需的精模。其余区域沿用按距离加载。
 const arrival=(()=>{
  const find=id=>document.querySelector('#'+id);
  const cover=find('arrival'),app=find('campusApp'),meter=find('gateMeter');
@@ -7,7 +7,10 @@ const arrival=(()=>{
  const key=location.hash.slice(1);
  const west=['','walk','gate','westgate','guard','plaques','window','duty','schoolwall','tsinghua'];
  const [x,y,z]=key.startsWith('look=')?key.slice(5).split(',').map(Number):[];
- let active=west.includes(key)||Math.hypot(x+45,y-3,z)<136;
+ const north=['forecourt'].includes(key);
+ const region=north?'北院':'西门';
+ if(north)meter.setAttribute('aria-label','北院加载进度');
+ let active=north||west.includes(key)||Math.hypot(x+45,y-3,z)<136;
  let pending,finishing=false,failed=false,last=-1,entered;
  const ready=new Promise(resolve=>{entered=resolve});
  function reveal(){
@@ -32,12 +35,12 @@ const arrival=(()=>{
   if(!active)return;
   switch(stage){
    case 'network':case 'cache':case 'raw':
-    paint(78*done/total,stage==='cache'?'读取西门缓存':stage==='raw'?'加载原始模型':'下载西门模型',mb(done)+' / '+mb(total)+' MB');break;
+    paint(78*done/total,stage==='cache'?'读取'+region+'缓存':stage==='raw'?'加载原始模型':'下载'+region+'模型',mb(done)+' / '+mb(total)+' MB');break;
    case 'offline':paint(0,'读取离线模型');break;
-   case 'decode':paint(78+13*done/total,done===total?'校验西门模型':'解压西门模型');break;
-   case 'model':paint(92,'装配西门模型');break;
+   case 'decode':paint(78+13*done/total,done===total?'校验'+region+'模型':'解压'+region+'模型');break;
+   case 'model':paint(92,'装配'+region+'模型');break;
    case 'texture':paint(92+6*done/total,'载入砖瓦与牌匾',done+' / '+total+' 张贴图');break;
-   case 'draw':paint(99,'绘制西门');break;
+   case 'draw':paint(99,'绘制'+region);break;
   }
  }
  function fail(message){
@@ -52,7 +55,7 @@ const arrival=(()=>{
   // 先提交完整场景，再在下一个绘制周期撤下遮罩。减少动态效果时跳过渐隐。
   requestAnimationFrame(()=>{
    if(failed)return;
-   paint(100,'西门已就绪');
+   paint(100,region+'已就绪');
    if(!cover.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){reveal();return}
    cover.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out',fill:'forwards'}).finished.then(reveal,reveal)
   })
@@ -61,12 +64,12 @@ const arrival=(()=>{
   window.addEventListener('error',e=>{
    if(e.target?.tagName==='SCRIPT'||e.message)fail('校园启动失败，请重试')
   },true);
-  pending=loadModelData('westgate',progress);
+  pending=loadModelData(north?'north':'westgate',progress);
   // 下载可能在场景代码执行前失败，错误由取走这份 Promise 的加载器处理。
   pending.catch(()=>{})
  }else reveal();
  return {
-  ready,skip:reveal,get active(){return active},
+  ready,north,skip:reveal,get active(){return active},
   take(){const data=pending;pending=null;return data},
   progress,fail,drawn
  }

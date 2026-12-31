@@ -1,22 +1,26 @@
-// 体育馆西窗和北窗共用单张反射图。只渲染相机能看到的最近一面，远景沿用天空近似。
+// 体育馆、西门内大屏及两处连廊共用单张反射图。只渲染相机能看到的最近一面，远景沿用天空近似。
 const gymViews=[];
 let gymTarget;
 function registerGymGlass(x,z,dir,width){
  const n=v(Math.sin(dir),0,Math.cos(dir));
  const center=v(x,7.65,z).addScaledVector(n,.33);
- const geometry=new T.PlaneGeometry(width,14.65).rotateY(dir).translate(...center.toArray());
+ registerReflection(center,dir,width,14.65,57)
+}
+function registerReflection(center,dir,width,height,reach,active){
+ const n=v(Math.sin(dir),0,Math.cos(dir));
+ const geometry=new T.PlaneGeometry(width,height).rotateY(dir).translate(...center.toArray());
  geometry.computeBoundingBox();
- gymViews.push({surface:{geometry},bounds:geometry.boundingBox,normal:n,
+ gymViews.push({reach,active,surface:{geometry},bounds:geometry.boundingBox,normal:n,
   plane:new T.Plane().setFromNormalAndCoplanarPoint(n,center),
   clipped:[],shine:{projection:gymUniforms.gymProjection}})
 }
 function reflectGym(){
  if(study||seasonLight===2)return;
  const forward=waterFrustum.setFromProjectionMatrix(waterMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- let range=57,wall=null;
+ let range=Infinity,wall=null;
  for(const item of gymViews){
   const d=item.bounds.distanceToPoint(camera.position);
-  if(d<range&&item.plane.distanceToPoint(camera.position)>.06&&forward.intersectsBox(item.bounds)&&clipWater(item,forward)){
+  if(d<item.reach&&d<range&&item.plane.distanceToPoint(camera.position)>.06&&forward.intersectsBox(item.bounds)&&clipWater(item,forward)){
    range=d;wall=item
   }
  }
@@ -43,5 +47,6 @@ function reflectGym(){
   renderer.setRenderTarget(null)
  }
  gymUniforms.gymImage.value=gymTarget.texture;
- gymUniforms.gymFacing.value.copy(n).multiplyScalar(1-T.MathUtils.smoothstep(range,31,57))
+ if(wall.active)wall.active.value=1-T.MathUtils.smoothstep(range,wall.reach*.81,wall.reach);
+ else gymUniforms.gymFacing.value.copy(n).multiplyScalar(1-T.MathUtils.smoothstep(range,31,57))
 }

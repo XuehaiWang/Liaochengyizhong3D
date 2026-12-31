@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "north",
+  "name": "前庭大屏",
+  "bytes": 662936,
+  "sha256": "607057b6ea014cc92fec9c9db9cf244bdb60eba6e28ed256e4cc528c0bc17470",
+  "plan": {
+    "screen": {
+      "x": 46.7,
+      "z": 0,
+      "bottom": 3.32,
+      "width": 8.2,
+      "height": 4.92,
+      "pots": 38,
+      "radius": 1.77
+    },
+    "letters": {
+      "x": 57.56,
+      "z": -0.48,
+      "floor": 15.514999999999999,
+      "text": "山东省聊城第一中学"
+    }
+  }
+}

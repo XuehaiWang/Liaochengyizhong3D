@@ -57,7 +57,7 @@ function trackSurface(mesh,kind,color){
    base*=1.-.677*fleck+.163*grain+.326*grit;
   `
  };
- mesh.material=sportsFinish(kind,mat,field+styles[kind],kind==='turf'?'.56':'.314');
+ mesh.material=exteriorFinish(kind,mat,field+styles[kind],kind==='turf'?'.56':'.314');
  mesh.castShadow=false;
  return mesh
 }

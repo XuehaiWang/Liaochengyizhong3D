@@ -25,6 +25,19 @@
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
     },
     {
+      "id": "north",
+      "kind": "generated",
+      "title": "前庭大屏",
+      "paths": [
+        "modeling/north_build.py", "modeling/north/*.py", "modeling/north/school.npz",
+        "web/assets/north/north.glb", "web/assets/north/manifest.json"
+      ],
+      "build": "node tools/model.mjs north",
+      "usage": "按本机影像复原，楼顶红字按校友确认的文案以 Noto Sans SC Bold 生成实体轮廓。模型不包含字体文件、照片或原片。",
+      "status": "pending",
+      "review": "与项目自制资产一并确定许可。"
+    },
+    {
       "id": "stadium",
       "kind": "generated",
       "title": "操场主席台、训练器械、篮架、体育馆外部构件与精英大道排水件",

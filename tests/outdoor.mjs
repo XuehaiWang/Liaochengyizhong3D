@@ -1,5 +1,6 @@
 // 全部室外检查共用一份场景。单独调试可执行 node --test tests/outdoor/jiulong.mjs。
 import './outdoor/routes.mjs';
+import './outdoor/north.mjs';
 import './outdoor/parking.mjs';
 import './outdoor/gardens.mjs';
 import './outdoor/jiulong.mjs';

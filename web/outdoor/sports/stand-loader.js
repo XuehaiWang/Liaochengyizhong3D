@@ -6,30 +6,9 @@ async function loadStandModel(){
  if(data.bytes!==buffer.byteLength||mismatch){
   throw Error('主席台模型与总图不匹配')
  }
- const group=new T.Group(),local=new T.Object3D();
+ const group=instanceGroup({g,attr},standMaterial,name=>!/^(Jump|Road|HoopPane|HoopCord)/.test(name));
  group.name='StadiumDetail';
  group.position.set(stadiumPlan.x,0,stadiumPlan.z);
- for(const [i,part] of g.meshes.entries()){
-  const p=part.primitives[0],geo=new T.BufferGeometry();
-  geo.setAttribute('position',attr(p.attributes.POSITION));
-  geo.setAttribute('normal',attr(p.attributes.NORMAL));
-  geo.setAttribute('color',attr(p.attributes.COLOR_0));
-  geo.setIndex(attr(p.indices));
-  const copies=g.nodes.filter(n=>n.mesh===i);
-  const mat=standMaterial(part.name);
-  const mesh=new T.InstancedMesh(geo,mat,copies.length);
-  mesh.name=part.name;
-  copies.forEach((node,index)=>{
-   local.position.fromArray(node.translation||[0,0,0]);
-   local.quaternion.fromArray(node.rotation||[0,0,0,1]);
-   local.scale.fromArray(node.scale||[1,1,1]);
-   local.updateMatrix();
-   mesh.setMatrixAt(index,local.matrix)
-  });
-  mesh.castShadow=!/^(Jump|Road|HoopPane|HoopCord)/.test(part.name);
-  mesh.receiveShadow=true;
-  group.add(mesh)
- }
  addStandGraphics(group);
  for(const {material} of group.children){
   if(!material.emissive)continue;
