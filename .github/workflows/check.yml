@@ -1,5 +1,7 @@
 name: 检查校园模型和站点
 on:
+  push:
+    branches: [dev]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -28,3 +30,45 @@ jobs:
         run: node build.mjs
       - name: 检查素材与署名
         run: node tools/check-assets.mjs
+      - name: 保存 dev 通过检查的静态包
+        if: github.repository == 'XuehaiWang/Liaochengyizhong3D' && github.event_name == 'push' && github.ref == 'refs/heads/dev' && !github.event.deleted
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-site
+          path: ${{ runner.temp }}/campus/campus-${{ github.sha }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  preview:
+    name: 更新 dev 测试站
+    if: github.repository == 'XuehaiWang/Liaochengyizhong3D' && github.event_name == 'push' && github.ref == 'refs/heads/dev' && !github.event.deleted
+    needs: campus
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dev-site
+      - name: 用 GitHub 短期身份上传并核对版本
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://lcyz.jiahaomax.com
+          endpoint="$site/__deploy/dev"
+          bundle="campus-$GITHUB_SHA.zip"
+          digest=$(sha256sum "$bundle" | cut -d ' ' -f1)
+          token=$(curl -fsS --max-time 20 --get --data-urlencode "audience=$endpoint/$digest" \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er '.value')
+          echo "::add-mask::$token"
+          curl --fail-with-body -sS --max-time 150 --retry 2 --retry-max-time 180 \
+            -H "Authorization: Bearer $token" -H "X-Content-SHA256: $digest" \
+            -H 'Content-Type: application/zip' -T "$bundle" "$endpoint"
+          curl -fsS --max-time 20 "$site/version.json?run=$GITHUB_RUN_ID" \
+            | jq -e --arg sha "$GITHUB_SHA" --arg digest "$digest" '.commit==$sha and .sha256==$digest'
+          curl -fsS --max-time 20 "$site/" -o /dev/null
+          echo "[打开测试站]($site/#schoolwall) · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

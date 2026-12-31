@@ -19,6 +19,16 @@ python -I tools/deploy/campus.py pack output/pages-preview "$(git rev-parse HEAD
 python -m http.server 4190 --bind 127.0.0.1 --directory output/pages-preview
 ```
 
+## dev 公开测试站
+
+原仓库的 `dev` 发布到 [lcyz.jiahaomax.com](https://lcyz.jiahaomax.com/#schoolwall)。[检查工作流](../../.github/workflows/check.yml) 在 push 后跑路线测试、Brotli 打包和素材检查，随后只将静态 ZIP 传给独立发布任务。该任务不检出代码，使用 GitHub OIDC 短期身份，凭证绑定本次 ZIP 摘要。PR、fork、手动检查和 `main` 都不能走这个发布入口。无需把 SSH 私钥写入 GitHub，无需轮询分支。
+
+[接收程序](dev_receiver.py) 只接受指定仓库、工作流和分支签发的身份，校验包摘要、文件路径和模型清单。它在独立目录写入新版本，验证通过后整体切换 `current` 并保留 `previous`。旧任务不能覆盖新版本。核对[测试站版本](https://lcyz.jiahaomax.com/version.json)的 `commit` 与本次提交。上传遇到临时故障时可重跑该次 push 的失败任务；要回退已发布的内容，请在 dev 提交还原改动。
+
+- 静态服务器对带内容摘要的 `.br.bin` 发送一年不可变缓存，保留上一版压缩模型供切换中的浏览器读取。网页与清单每次核对缓存，未改变的文件沿用原修改时间。增量粒度为单个模型或文件。单个 GLB 变动后需重新获取它的整个压缩包。
+- 接收端由独立低权限账户运行，使用 Gunicorn 单同步进程和 PyJWT 的 crypto 扩展，环境变量 `LCYZ_PREVIEW_ROOT` 指向专用发布目录。HTTPS 反向代理只转发 `PUT /__deploy/dev`，其他路径只提供 `current` 下的静态文件。只在收到上传时按需获取 GitHub 公钥。修改接收程序、代理或证书时单独在服务器更新，上传包中不包含服务端代码。服务名为 `lcyz-dev.service`。
+- 测试通过后再通过 PR 合并到 `main`。GitHub Pages 和国内站仍沿用原来的发布链路。
+
 ## 在 fork 预览
 
 在自己的公开 fork 开启 Actions，在 Settings → Pages 选择 GitHub Actions。已经登记发布工作流时，可在 Actions 里手动选择预览分支。
