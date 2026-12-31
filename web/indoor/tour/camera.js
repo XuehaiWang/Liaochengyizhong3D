@@ -16,6 +16,13 @@ function indoorCameraReach({current,foot,kit},dx,dz){
 function indoorFloorY({current,foot}){
  if(current)return foot;
  const {x,z}=pos;
+ const yard=eastCourt.shelter;
+ if(Math.abs(x-yard.x)<=yard.paving*.5&&z>=85.805&&z<=yard.end)return .14;
+ if(x>=eastCourt.left&&x<=eastCourt.right&&z>=sitePlan.chase[3]&&z<=sitePlan.build[2]){
+  const h=cornerStepHeight(x,z);
+  if(h>0||Math.abs(z-eastCourt.z)<2.37)return .105+h;
+  if(x>=24.115&&x<=68.785&&z>=73.19&&z<=95.37)return .095
+ }
  const step=cornerStepHeight(x,z);
  if(step>0)return step+.002;
  let top=inside(x,z,campus)?.002:inside(x,z,westLanding)?-.003:-.08;

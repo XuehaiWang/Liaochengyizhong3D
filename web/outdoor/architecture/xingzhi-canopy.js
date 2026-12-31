@@ -12,7 +12,15 @@ function xingzhiCanopy(){
    const portion=(b-start)/(b-a);
    batch('box',u,(level(start)+low)/2+offset,(start+b)/2,w,h,length*portion,c,0,cast,tilt)
   };
-  strip((l+r)/2,r-l,.124,-.062,0x6799b2,true);
+  strip((l+r)/2,r-l,.124,-.071,0x6799b2,true);
+  const [far,near]=[Math.min(a,b),Math.max(a,b)];
+  xingzhiFinish.quad([l,level(near),near],[r,level(near),near],[r,level(far),far],[l,level(far),far],0x739fb7);
+  // 立边咬合，板间压筋随坡铺设，板端以暗色密封垫和固定座落在檐沟上。
+  for(let i=Math.ceil((l+.18)/1.08);i*1.08<r-.17;i++){
+   const u=i*1.08,edge=b-Math.sign(b-a)*.144;
+   batch('box',u,level(edge)+.032,edge,.108,.027,.144,0x829597,0,false,tilt);
+   disc(u,level(edge)+.055,edge,.024,.025,0x48595e)
+  }
   // 每条板缝沿真实坡度落下。与材质中的 1.08 米横向分缝同相位。
   for(let i=Math.ceil((l+.12)/1.08);i*1.08<r-.12;i++)
    strip(i*1.08,.033,.042,.015,0x97b9c9,false);
@@ -33,7 +41,12 @@ function xingzhiCanopy(){
   box((l+r)/2,low-.04,edge,r-l+.105,.088,.067,pale);
   const gutter=b===cutZ?base+.29:base+.638;
   box((l+r)/2,gutter,b+sign*.128,r-l,.084,.243,0x485f68);
-  box((l+r)/2,gutter+.061,b+sign*.222,r-l,.154,.042,slate)
+  box((l+r)/2,gutter+.061,b+sign*.222,r-l,.154,.042,slate);
+  for(let u=l+.31;u<r-.14;u+=1.62){
+   box(u,gutter-.068,b+sign*.135,.061,.064,.325,0x65757a,0,false);
+   box(u,gutter+.015,b+sign*.256,.061,.221,.037,0x65757a,0,false)
+  }
+  for(const u of [l+.047,r-.047])box(u,gutter+.046,b+sign*.128,.062,.171,.226,0x48595e)
  }
  panel(west,east,mid,north);
  panel(cutX,east,mid,south);
@@ -71,5 +84,13 @@ function xingzhiCanopy(){
  };
  band(x,lipZ,width+.086,.192);
  for(const u of [west+.058,east-.058])band(u,(front+lipZ-.094)/2,.186,lipZ-front-.094);
- box(x,base+.194,front+1.027,width-.32,.046,1.796,0x828486,0,false)
+ box(x,base+.194,front+1.027,width-.32,.046,1.796,0x828486,0,false);
+ for(const u of [west+.48+4*(width-.96)/10,west+.48+8*(width-.96)/10]){
+  box(u,base+.685,south+.168,.33,.19,.308,0x647371);
+  // 贴着女儿墙翻过屋面，与南廊柱前的立管相接。
+  beam([u,base+.908,south+.14],[u,base+.908,front+.28],.071,0x829597);
+  beam([u,base+.907,front+.28],[u,base+.694,lipZ+.21],.071,0x829597);
+  cyl(u,base+.355,lipZ+.21,.071,.72,0x829597);
+  box(u,base+.698,lipZ+.21,.211,.157,.215,0x65757a)
+ }
 }

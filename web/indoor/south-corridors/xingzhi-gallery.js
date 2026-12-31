@@ -17,13 +17,35 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
    box(x,soffit*.5,z,w,soffit,.479,white);
    box(x,(height+deck)*.5,z,w,height-deck,.479,white)
   }else box(x,height*.5,z,w,height,.479,white);
-  box(x,.483,z,w+.063,.774,.535,trim);
+  box(x,.483,z,w+.063,.774,.535,0xaca897);
+  xingzhiFinish.foot(x,z,w+.073,.545,.14,.864);
+  box(x,.88,z,w+.076,.044,.555,0xaca897,0,false);
+  box(x,.913,z,w+.03,.019,.511,0x647371,0,false);
+  box(x,3.321,z,w+.235,.221,.592,0xeae7dc);
+  box(x,3.193,z,w+.087,.041,.512,0xacb7a9,0,false);
+  ao(x,z,1.92,1.41,.143);
   forbid(x,z,w+.063,.535);
   if(j>0&&j%4===0){
    // 落水管避开外挑的楼板线脚，背后卡箍固定到廊柱。
-   box(x,height*.5,z+.44,.102,height,.126,0xb4b3aa);
-   box(x,height-.01,z+.33,.102,.124,.325,0xb4b3aa);
-   for(let i=0;i<levels;i++)box(x,i*floor+1.029,z+.37,.142,.084,.29,slate,0,false)
+   const face=z+.44;
+   cyl(x,(height+.25)/2,face,.066,height-.25,0xb0b7b7);
+   forbid(x,face,.189,.177);
+   for(let i=0;i<levels;i++){
+    const lo=i*floor;
+    for(const h of [lo+.813,lo+2.958]){
+     box(x,h,z+.335,.179,.052,.162,0x65757a,0,false);
+     cyl(x,h,face,.081,.049,0x647478);
+     for(const s of [-1,1])beam([x+s*.071,h,face],[x+s*.071,h,face+.053],.012,0x48595e)
+    }
+    cyl(x,lo+.359,face,.078,.109,0x829597);
+    disc(x,lo+.309,face,.082,.018,0x48595e)
+   }
+   beam([x,.274,face],[x,.159,face+.147],.067,0x829597);
+   beam([x,.164,face+.141],[x,.105,face+.164],.079,0x48595e);
+   pad(x,face+.248,.416,.392,0x647371,.074);
+   pad(x,face+.248,.356,.348,0x373e39,.082);
+   for(let k=-2;k<=2;k++)pad(x+.063*k,face+.248,.024,.347,0x65757a,.09);
+   ao(x,face+.237,1.21,1.7,.071)
   }
   for(let i=1;i<levels&&j<rooms*2;i++){
    const a=j?x+w*.5:edge,b=x+run-colWidth(j+1)*.5;

@@ -28,6 +28,8 @@ def _flight(b, index):
         stripe = "#DCA949" if i in (0, STEPS - 1) else "#696F66"
         b.box("grip", x, y + 0.002, edge + direction * 0.04,
               width - 0.22, 0.004, 0.041, stripe)
+        b.box("grip_inlay", x, y + .002, edge + direction * .082,
+              width - .22, .004, .013, "#918B7C")
         b.box("tread_seam", x, y + 0.001, z + direction * 0.035,
               0.007, 0.002, run - 0.075, "#B4AC9C")
     for u in GUARDS[index]:

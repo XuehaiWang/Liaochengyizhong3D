@@ -16,14 +16,15 @@ async function loadBuilding(id){
  const doors=indoorDoors(group,data);
  const selectInstances=indoorVisibility(group);
  await modelPrep.pause();
- const atlas=await prepareClassroomArt(group,data);
+ const labels=typeof corridorSigns==='function'?corridorSigns(data):data;
+ const atlas=await prepareClassroomArt(group,labels);
  await modelPrep.pause();
  studyDetails(data.parts.desks.at,furniture,group);
  const chooseRooms=classroomVisibility(data.parts.desks.at,furniture,ox,oz,data.level);
  const batches=furniture.map(([mesh,slots])=>({mesh,slots,shown:[]}));
  let lastMix;
  await modelPrep.pause();
- if(data.signs&&typeof wingSigns==='function')wingSigns(group,data,atlas);
+ if(labels.signs&&typeof wingSigns==='function')wingSigns(group,labels,atlas);
  await modelPrep.warm(group);
  scene.add(group);retireProxy(id);
  renderer.shadowMap.needsUpdate=true;

@@ -39,18 +39,18 @@ function eastCourtyard(){
   box(x,y+.002,depth-.052,runHalf*2-.02,.007,.027,trim,0,false)
  }
  // 横廊中心与西翼穿堂中心对齐，柱脚避开三处转入口。
- pad(mid,z,width,4.74,0xb7ada1,.103);
+ pad(mid,z,width,4.74,0xbabab0,.103);
  box(mid,4.32,z,width,.32,4.12,0xd6d6cd);
  box(mid,4.491,z,width,.03,3.99,0xd7dcd9);
  for(const s of [-1,1]){
   const line=z+s*1.88;
-  box(mid,4.39,z+s*2.08,width,.51,.18,white);
+  box(mid,4.39,z+s*2.08,width,.51,.18,0xd8d6c9);
   box(mid,4.634,z+s*2.08,width,.052,.25,lip);
   box(mid,4.152,z+s*2.177,width,.057,.044,trim,0,false);
   box(mid,4.048,line,width,.233,.395,plaster);
   for(const a of posts){
-   box(a,2.02,line,.34,3.84,.34,white);
-   box(a,.304,line,.432,.414,.432,trim);
+   box(a,2.02,line,.34,3.84,.34,0xd8d6c9);
+   box(a,.304,line,.432,.414,.432,0xaca897);
    box(a,.537,line,.468,.064,.468,lip);
    box(a,3.872,line,.505,.13,.448,plaster);
    forbid(a,line,.46,.46)
@@ -60,17 +60,8 @@ function eastCourtyard(){
  box(left+.121,3.997,z,.275,.386,4.37,plaster);
  box(right-.232,4.027,z,.49,.304,4.37,plaster);
  for(const a of posts)box(a,4.076,z,.242,.182,3.76,plaster);
- // 南棚立柱承接纵梁，端梁与窄条盖板落在同一张屋面上。
- pad(49.18,91.63,7.64,11.65,stone,.138);
- for(const a of [45.6,52.73]){
-  for(const b of [93.76,96.9]){
-   cyl(a,1.676,b,.107,3.112,plaster);
-   cyl(a,.272,b,.166,.28,trim);cyl(a,3.185,b,.165,.126,plaster);
-   forbid(a,b,.332,.332)
-  }
-  box(a,3.242,95.1,.21,.168,4.89,0x66827e)
- }
- box(49.18,3.42,95.1,8.3,.23,4.89,0x90bfc2);
- for(const b of [92.654,97.546])box(49.18,3.423,b,8.38,.255,.088,white);
- for(let j=0;j<8;j++)box(45.44+j*1.07,3.58,95.1,.09,.12,4.97,white)
+ const p=eastCourt.shelter;
+ pad(p.x,91.63,p.paving,11.65,0xbabab0,.138);
+ courtPaving(eastCourt);
+ courtShelter(p)
 }

@@ -2,7 +2,9 @@
 
 **缩短等待时间的办法**　室内楼栋按各自的建筑编号导出。室外分区直接使用已有模型做步行回归。出入口、地图与总图有改动时，最后用同一版坐标核查一次。
 
-教学楼按年级区分走廊。筑梦楼用实墙，追梦楼和圆梦楼有窗。共用教室的采光窗、门扇和家具不随廊窗开关变化。重建三栋楼后，用 `#corridor`、`#chasecorridor`、`#yuansouth`、`#yuannorth` 检查墙窗、门洞和天井通道，三间教室分别检查陈设开关与行走净宽。西门与九龙池的风化效果按原材质限定范围，避免污染题字、校徽和水面。
+[教学区近景](tour.md#教学区的步行近景)按部件分工。南棚和排水铺面分别见 [court-shelter](../web/outdoor/architecture/court-shelter.js) 和 [court-paving](../web/outdoor/architecture/court-paving.js)，共用 `eastCourt.shelter`。北院两门厅见 [north-porticos](../web/outdoor/buildings/north-porticos.js)，行知楼屋面与管线见 [xingzhi-weather](../web/outdoor/architecture/xingzhi-weather.js)。
+
+教学楼按年级区分走廊。筑梦楼走廊无窗，保留实墙和开口，追梦楼和圆梦楼有窗。共用教室的采光窗、门扇和家具不随廊窗开关变化。重建三栋楼后，用 `#corridor`、`#chasecorridor`、`#yuansouth`、`#yuannorth` 检查墙窗、门洞和天井通道，三间教室分别检查陈设开关与行走净宽。西门与九龙池的风化效果按原材质限定范围，避免污染题字、校徽和水面。
 
 精英大道与东翼运动区共用[场地坐标](../web/plan/sports.js)。道路标线与雨水口参考本机照片 19，体育馆西窗和场地颜色参考照片 23，场馆北面沿用航拍。近景篮架、排水件和场馆构件随操场模型一起导出。验收时从精英大道进入球场，检查六场十二架的位置、篮圈方向、底座碰撞和西阶通行。排水件和金属构件细节为推定，体育馆内部暂不开放。
 

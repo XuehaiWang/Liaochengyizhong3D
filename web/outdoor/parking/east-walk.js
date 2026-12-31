@@ -28,6 +28,45 @@ function eastWalk(){
  pad(wall+.189,(north+south)/2,.378,south-north,0xb9ada0,.077);
  pad(wall+.413,(north+south)/2,.07,south-north,stripColor,.066);
  eastOutlet(wall,pipe,.086);
+ // 东立面沿用楼体已登记的立管和箍位，补接口、固定件与背板，保持外沿净距。
+ const height=sitePlan.xWing[4]*3.82;
+ for(let i=0;i<sitePlan.xWing[4];i++){
+  const y=i*3.82;
+  for(const h of [y+.88,y+2.69]){
+   box(wall+.107,h,pipe,.062,.154,.226,0x65757a,0,false);
+   box(wall+.199,h,pipe,.207,.055,.139,0x647478,0,false);
+   for(const s of [-1,1])beam([wall+.131,h,pipe+s*.087],[wall+.158,h,pipe+s*.087],.017,0x48595e)
+  }
+  box(wall+.216,y+.395,pipe,.121,.121,.14,0xb0b7b7,0,false);
+  box(wall+.216,y+.353,pipe,.131,.027,.148,0x65757a,0,false)
+ }
+ box(wall+.214,height+.29,pipe,.113,.64,.136,0xb0b7b7);
+ box(wall+.214,height+.612,pipe,.221,.22,.22,0x829597);
+ // 深灰排水槽沿校界，石板向斜墙收边。罩面避开楼脚石带与小箅，井盖齐平。
+ const drain=z=>line(z)-.395;
+ const l=wall+.454;
+ xingzhiFinish.quad([l,.061,turn],[drain(turn)-.082,.061,turn],
+  [drain(north)-.082,.061,north],[l,.061,north],0xc8bfaa);
+ xingzhiFinish.wall(wall+.097,south,wall+.097,north,.079,.774,0xc9ccc5);
+ strip(drain(entry),entry,drain(turn),turn,.157,.028,.052,0x65757a,false);
+ strip(drain(entry),entry,drain(turn),turn,.083,.015,.061,0x3e4543,false);
+ const bays=Math.ceil((turn-entry)/3.23);
+ for(let j=0;j<=bays;j++){
+  const z=mix(entry,turn,j/bays),x=line(z);
+  box(x-.233,1.183,z,.063,1.457,.245,0xeae7dc,0,false);
+  box(x-.238,1.844,z,.087,.084,.297,0xacb7a9,0,false);
+  box(x-.232,.303,z,.086,.494,.278,0xaca897,0,false);
+  const t=z+.42;
+  if(j===bays)continue;
+  const Z=mix(entry,turn,(j+1)/bays);
+  xingzhiFinish.wall(x-.209,z,line(Z)-.209,Z,.461,1.887,j%3===0?0xcdc7b7:0xd6d2c3);
+  xingzhiFinish.wall(x-.244,z,line(Z)-.244,Z,.061,.412,0x989a8c);
+  const cx=drain(t);
+  pad(cx,t,.204,.428,0x48595e,.071);
+  for(let k=-3;k<=3;k++)pad(cx,t+k*.053,.192,.022,0x829597,.078);
+  if(j>0)pad((l+cx-.091)/2,t,cx-.091-l,.011,0x85877e,.065)
+ }
+ xingzhiFinish.flush({left:l,near:drain(north)-.082,far:drain(turn)-.082,start:north,end:turn,pipe});
  // 由廊下红砖过渡到棚边浅色铺地，覆盖原先在路口提前露出的沥青段。
  for(const [u,w,c] of [[corner+.056,.112,0xb39e8c],[end-.068,.136,trim]]){
   pad(u,(front+turn)/2,w,front-turn,c,.069);

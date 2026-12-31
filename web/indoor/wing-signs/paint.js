@@ -38,10 +38,25 @@ function paintWingSign(c,{kind,label,floor,w,h}){
   rect(25,29,6,h-58,gold);rect(w-31,29,6,h-58,gold);
   title(label,w/2,h*.53,92,w-98,paper)
  }else if(kind==='room'){
-  rect(11,11,w-22,h-22,'#10383a');
-  rect(11,11,w-22,10,'#619d96');
-  title(label,w/2,99,98,w-52,gold);
-  dot(w-28,h-26,5,'#8eecbc')
+  rect(5,5,w-10,h-10,'#adaea7');
+  rect(13,13,w-26,h-26,'#f2ebd9');
+  rect(120,24,3,h-48,'#b6ac98');
+  title(floor+'F',69,97,69,96,red);
+  title(label,247,100,91,201,'#4a4136');
+  for(const x of [12,w-12])for(const y of [12,h-12])dot(x,y,4,'#726956')
+ }else if(kind==='screen'){
+  rect(0,0,w,h,'#252930');
+  rect(12,12,w-24,h-29,'#163754');
+  rect(12,12,w-24,44,'#215b73');
+  title('电子班牌',96,35,27,150,paper);
+  title(label,85,115,52,125,'#f5da98');
+  for(let i=0;i<4;i++)rect(160,83+i*21,130-i%2*29,6,i?'#81a7b7':'#c6d7d5');
+  dot(w-21,h-9,3,'#92eab5')
+ }else if(kind==='water'){
+  rect(0,0,w,h,'#246489');
+  rect(4,4,w-8,3,paper);rect(4,h-7,w-8,3,paper);
+  title(label,w/2,h*.55,72,w-68,paper);
+  for(const x of [42,w-42])dot(x,49,7,'#94cdd6')
  }else{
   rect(125,6,w-131,h-12,paper);
   if(kind==='lift'){

@@ -2,6 +2,7 @@
 from .settings import CHALK, TRIM, METAL, DOORS
 from .windows import lite
 from .doors import classroom_door
+from ..services.corridor_kit import emergency
 
 
 def hall_wall(b, wet=False, width=10, *, glazed=False):
@@ -19,6 +20,7 @@ def hall_wall(b, wet=False, width=10, *, glazed=False):
         trim('cap', 1.09, .04, .244, '#767870', .006)
         trim('skirting', .068, .136, .258, '#623e35', .006)
     wall(0, .72)
+    emergency(b, 1.4, -.108, -1)
     if wet:
         wall(2.08, width)
     elif not glazed:

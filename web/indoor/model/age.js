@@ -42,7 +42,13 @@ function schoolAge(key,part){
    float bare=smoothstep(.55,.62,rub)+.53*bench*smoothstep(.74,.97,scrape+1.54*macroAge);
    diffuseColor.rgb*=.91+.24*macroAge+.12*gravel-.17*foot-.14*patchy;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.634,.585,.506),min(1.,bare));
-   diffuseColor.rgb*=1.-.19*smoothstep(.48,.55,rub)*(1.-smoothstep(.55,.62,rub));`,
+   diffuseColor.rgb*=1.-.19*smoothstep(.48,.55,rub)*(1.-smoothstep(.55,.62,rub));
+   // 鞋跟的短擦痕与书包擦过的宽带分开采样，给露底漆边沿留暗边。
+   float heel=texture2D(grains,wearUV*vec2(.74,5.3)+.012*gravel).g;
+   float streak=smoothstep(.52,.71,heel+.16*gravel+.17*macroAge);
+   float bag=1.-smoothstep(.04,.26,abs(p.y-.843+.1*macroAge));
+   diffuseColor.rgb*=1.-streak*(.32*foot+.19*bag);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.48,.38),foot*patchy*.49);`,
   wood:`
    diffuseColor.rgb*=.948+.17*macroAge+.09*gravel;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.38,.219,.103),

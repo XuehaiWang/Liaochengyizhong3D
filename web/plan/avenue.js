@@ -7,6 +7,7 @@ const avenueLink={
 };
 // B 04:15 的东庭横廊及弯道。台阶位置和柱距依通行净空微调。
 const eastCourt={
+ shelter:{x:49.18,z:95.1,w:8.3,d:4.89,paving:7.64,end:97.455,columns:[45.6,52.73],rows:[93.76,96.9]},
  left:sitePlan.courtW[1],right:sitePlan.courtE[0],z:(sitePlan.courtW[2]+sitePlan.courtW[3])/2,
  posts:[25.58,33.96,41.08,48.31,54.28,61.03,67.64],
  stage:{x:45.12,half:5.05,runHalf:2.575,back:77.16,foot:82.03,tread:.46,rise:.11,count:3},

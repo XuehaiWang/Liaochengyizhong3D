@@ -45,6 +45,16 @@ test('从栋梁大道穿过西翼走廊到东庭，廊下三线、三条园路�
   roundTrip([[0,z],[49.18,z],[49.18,97.03],[51.99,97.03],[51.99,93.2]]);
 });
 
+test('南棚四根柱脚有碰撞，棚下中心可通行并有实际顶盖',()=>{
+  const {columns,rows,x,z}=eastCourt.shelter;
+  for(const a of columns)for(const b of rows)assert.ok(!allowed(a,b));
+  assert.ok(allowed(x,z));
+  scene.updateMatrixWorld(true);
+  const ray=new T.Raycaster(new T.Vector3(x,1.75,z),new T.Vector3(0,1,0),0,2);
+  const hit=ray.intersectObjects(scene.children.filter(m=>m.visible&&m.isInstancedMesh),false)[0];
+  assert.ok(hit&&hit.distance>1.3);
+});
+
 test('东庭三级石阶接到同高平台，柱脚避开踏面，侧墙阻挡横穿',()=>{
   const {stage:a}=eastCourt;
   scene.updateMatrixWorld(true);

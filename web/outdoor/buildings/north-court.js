@@ -4,9 +4,9 @@
  const officeX=.3,officeWidth=10.6,yifuZ=-.4,yifuWidth=11;
  // 门厅位置和楼名沿用原模型，立面留出雨篷压边。
  academicBlock('office',{entry:{side:'s',center:officeX,width:officeWidth+.65}});
- portal(officeX,office[3],0,'办公楼',officeWidth);
+ approx(()=>officePortico(officeX,office[3],officeWidth));
  academicBlock('yifu',{entry:{side:'w',center:yifuZ,width:yifuWidth+.65}});
- portal(yifu[0],yifuZ,westFace,'逸夫教学楼',yifuWidth);
+ approx(()=>yifuPortico(yifu[0],yifuZ,yifuWidth));
  approx(()=>{
   // 卫星图中蓝顶与逸夫楼、北侧附楼相邻，暂按共墙处理，窗台避开相邻挑檐。
   academicBlock('blue',{southWindowEnd:yifu[0]-.34,northWindowEnd:northEnd[0]-.34});

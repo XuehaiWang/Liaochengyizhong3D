@@ -4,7 +4,7 @@ const indoorPrograms=new Map();
 function indoorMaterialFactory(data,nav,materials,fade){
  return function material(key,part){
   const hall=key==='terrazzo';
-  const brushed=key==='metal'&&(part==='lift'||part==='wc');
+  const brushed=key==='metal'&&['lift','wc','drinking','ground','upper'].includes(part);
   const wet=(part==='men'||part==='women'||part==='basin')&&(key==='tile'||key==='metal');
   const stairs=key==='matte'&&/^stairs[013]$/.test(part);
   const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||hall||key==='floor')?part+'_'+key:key;
@@ -52,7 +52,7 @@ function indoorMaterialFactory(data,nav,materials,fade){
       float noise=fract(52.982*fract(dot(floor(uv*240.),vec2(.06711,.00583))))-.5;
       diffuseColor.rgb*=1.+noise*.036;
       `+(brushed?`
-       // 两座楼的走廊金属件。用视线方向近似窗带和地面漫反光，不增加反射相机。
+       // 走廊金属件。用视线方向近似窗带和地面漫反光，不增加反射相机。
        vec3 ray=reflect(-normalize(vViewPosition)*mat3(viewMatrix),normalize(cross(dFdx(p),dFdy(p))));
        float band=1.-smoothstep(.0,.29,abs(ray.x+.36));
        float streak=1.-smoothstep(.0,.125,abs(ray.x-.18));

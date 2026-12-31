@@ -91,6 +91,12 @@ const surfaceGLSL=()=>`
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.086,.079,.052),min(.69,band*(.46+.5*dirty)));
  }else if(id==34){
   ${gardenFooting}
+ }else if(id==35){
+  ${colonnadePaving}
+ }else if(id==36){
+  ${colonnadeDrip}
+ }else if(id==37){
+  ${shelterGlazing}
  #endif
  }else if(id==5){
   k=tilework(uvw,vec2(.72,.366),.009,.5,.18)+powder*1.4+(rough.g-.5)*.18;

@@ -2,9 +2,14 @@
 The walkable links are estimates based on the aerial footprint. See docs/evidence.
 """
 from math import pi
+from zhumeng.services.corridor_kit import drinking_station, emergency
 from . import shapes as s
 from . import yuanmeng, zhuimeng
 from .structure import structure
+
+
+# 柜体贴北墙，饮水牌随柜体放置，不占电梯或卫生间入口。
+WATER = {'yuanmeng': (31., 9.59), 'zhuimeng': (66.72, 10.34)}
 
 
 def layout(name):
@@ -30,6 +35,8 @@ def layout(name):
             sign('room', '教室', x+width*.757, 1.934, e+(e-b)*.014)
 
     wing.arrange(zone, sign, rooms)
+    x, z = WATER[name]
+    sign('water', '免费饮水处', x, 1.389, z+.274)
     for item in zones:
         kind = item['kind']
         if kind in ('lift', 'wc'):
@@ -67,3 +74,5 @@ def interior(b, plan, floor):
             s.amenity(b, k, (a+c)/2, e, c-a, accent)
     wing = yuanmeng if right else zhuimeng
     wing.facade(b, floor, w, d, accent)
+    drinking_station(b, *WATER[plan['id']])
+    emergency(b, 39 if right else 70, 9.56 if right else 10.31)

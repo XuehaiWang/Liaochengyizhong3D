@@ -1,5 +1,6 @@
 """筑梦楼各层房间类型和位置。仅复原资料中有依据的开间。"""
 from . import facilities, shell, study
+from .services.corridor_kit import drinking_station
 
 stair_bays = (0, 3)
 base, level = shell.BASE, shell.LEVEL
@@ -32,6 +33,7 @@ def build(group, place):
         height = round(base+level*i, 4)
         prefix = 'entry' if i == 0 else 'upper'
         place(prefix+'Hall', shell.corridor, (i == 0,), core, tag, 0, height, 0)
+        place('drinking', drinking_station, (0., 0.), core, tag, 66.98, height, 8.135)
         place(prefix+'Side', shell.side_detail, (i == 0,), facade, tag, 0, height, 0)
         for north in (True, False):
             z = shell.NORTH if north else shell.SOUTH

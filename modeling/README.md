@@ -1,5 +1,7 @@
 # 双街老校区教学楼建模
 
+三栋教学楼共用[走廊设施](zhumeng/services/corridor_kit.py)，包括接水槽、龙头、班牌底座与应急灯。标牌定位随楼层清单导出，[网页图集](../web/indoor/wing-signs/corridor.js)在相同锚点绘制文字。改动共用组件后重建三楼并运行 `node --test tests/halls-detail.mjs tests/wings.mjs`。
+
 先按[部件分工](../docs/parallel.md#按部件找源码)定位源文件。装配入口和导出命令保留，修改部件时优先在对应的小文件里工作。
 
 | 区域 | 部件源码 |

@@ -17,8 +17,15 @@ function glassLink(){
    });
    for(const h of [5.75,7.98,8.68,11.4,12.1,14.83])strip(x,z,X,Z,.29,.138,h,plaster)
   }
-  strip(x,z,X,Z,.37,1.02,5.15,white);
-  strip(x,z,X,Z,.55,.36,15.47,white);
+  strip(x,z,X,Z,.37,1.02,5.15,0xeae7dc);
+  strip(x,z,X,Z,.403,.055,5.638,0x647371,false);
+  strip(x,z,X,Z,.414,.041,4.716,0xacb7a9,false);
+  strip(x,z,X,Z,.55,.36,15.47,0xeae7dc);
+  strip(x,z,X,Z,.582,.049,15.302,0x647371,false);
+  if(!eastFace)for(const h of [8.34,11.75]){
+   strip(x,z,X,Z,.241,.515,h,0xeae7dc,false);
+   strip(x,z,X,Z,.349,.063,h+.258,0xacb7a9,false)
+  }
   strip(x,z,X,Z,.22,.58,15.93,0xeeeadd);
   strip(x,z,X,Z,.31,.092,16.22,lip)
  }
@@ -31,9 +38,28 @@ function glassLink(){
   box(x,15.93,z,.224,.583,.224,0xeeeadd);
   box(x,16.22,z,.314,.095,.314,lip)
  }
+ // 廊底纵横梁、灯槽与转角接缝按外部可见范围推定，梁下保留通路。
+ const {south,soffit}=eastLink;
+ for(const x of [14.95,18.2]){
+  box(x,soffit-.156,(north+south)/2,.474,.328,south-north,0xeae7dc);
+  box(x,soffit-.341,(north+south)/2,.363,.053,south-north,0xacb7a9,0,false)
+ }
+ for(const z of [north+.89,turn-.89])box((east+endEast)/2,soffit-.141,z,endEast-east+.494,.298,.442,0xeae7dc);
+ for(const [x,z,a] of [[16.5,41,0],[16.5,46.9,0],[16.5,52.8,0],[22.83,39.5,pi/2],[27.9,37.48,0]]){
+  box(x,soffit-.051,z,.28,.111,1.37,0x647371,a,false);
+  box(x,soffit-.113,z,.213,.05,1.287,0xfff4df,a,false)
+ }
  for(const z of [eastLink.north+1.01,eastLink.south-2.4]){
+  box((west+east)/2,soffit-.158,z,east-west+.04,.394,.6,0xeae7dc);
   for(const x of [14.95,18.2]){
-   box(x,2.5,z,.55,5,.55,white);forbid(x,z,.56,.56)
+   box(x,2.5,z,.55,5,.55,white);
+   box(x,.386,z,.657,.694,.657,0xaca897);
+   xingzhiFinish.foot(x,z,.667,.667,.048,.731);
+   box(x,.743,z,.678,.05,.678,0xacb7a9,0,false);
+   box(x,4.317,z,.889,.301,.889,0xeae7dc);
+   box(x,4.116,z,.673,.113,.673,0xacb7a9,0,false);
+   ao(x,z,1.66,1.74,.064);
+   forbid(x,z,.678,.678)
   }
  }
 }
