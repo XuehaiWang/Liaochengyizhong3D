@@ -53,10 +53,11 @@ const surfaceGLSL=`
   added*=.72+.31*smoothstep(.03,.13,min(vPane.x,1.-vPane.x));
   shine=.91;
  }else if(id==4){
-  k=1.+powder*2.95+(fine.g-.5)*.18+(rough.g-.5)*.34;
-  if(abs(vSite.x)<5.&&vSite.z>5.&&vSite.z<139.)k+=.105*cos(vSite.x*2.82)+.05*sin(vSite.x*7.39);
-  added=mix(vec3(.7,.7,.62),mistColor,.5);
-  shine=.073*pow(1.-abs(eye.y),6.)*(.57+rough.g*.6);
+  ${streetFinish}
+ }else if(id==21){
+  ${roadPaintFinish}
+ }else if(id==27){
+  ${curbFinish}
  }else if(id==5){
   k=tilework(uvw,vec2(.72,.366),.009,.5,.18)+powder*1.4+(rough.g-.5)*.18;
  }else if(id==6||id==13){

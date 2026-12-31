@@ -24,7 +24,7 @@ function openView(){
  const key=location.hash.slice(1);
  if(key==='overview'){home();return}
  if(inspectionView(key)||Zhu.go(key))return;
- const locations={walk:0,entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,grandstand:17,onstage:49,courtyard:12};
+ const locations={walk:0,elite:15,entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,grandstand:17,onstage:49,courtyard:12};
  if(Object.hasOwn(locations,key)){
   treeCover(false);jump(locations[key],true);
   if(!$('#radar').classList.contains('mini'))$('#minimap').click()

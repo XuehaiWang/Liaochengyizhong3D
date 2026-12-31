@@ -24,6 +24,18 @@ for(let s of [-1,1]){
  avenue(-34,6.95*s,-9,6.95*s,4,11,3.55);
  for(let x of [-34,-18,-6])lamp(x,5.42*s,0)
 }
-for(let [x,z] of [[-6.3,5],[5.8,130]]){
- forbid(x,z,.15,.15);cyl(x,1.77,z,.074,3.43,slate);box(x,3.03,z,2.55,.62,.11,ink);plaque(x<0?'栋梁大道':'精英大道',x,3.03,z-.06,2.08,.42,pi,'#fafdf8')
+// 路牌设在路缘外，双面可读，不占精英大道西口。
+for(const [text,x,z,angle] of [['栋梁大道',-6.3,5,pi],['精英大道',13.64,135.58,-pi/2]]){
+ forbid(x,z,.24,.24);
+ cyl(x,x<0?1.64:1.55,z,.068,x<0?3.24:3.06,slate);
+ cyl(x,.216,z,.147,.36,0xa69f93);
+ const post=local(x,z,angle),offset=x<0?0:-.81;
+ const b=(u,y,...args)=>post(offset+u,y-(x<0?0:.19),...args);
+ b(0,2.979,0,2.34,.61,.14,0x335452);
+ for(const side of [-1,1]){
+  b(0,2.979,side*.074,2.294,.566,.015,0xdbd6bb);
+  b(0,2.979,side*.086,2.255,.526,.014,0x265557);
+  const [a,c]=at(x,z,angle,offset,side*.103);
+  plaque(text,a,x<0?2.987:2.797,c,1.92,.414,angle+(side<0?pi:0),'#fbf4df')
+ }
 }

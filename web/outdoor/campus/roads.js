@@ -18,9 +18,16 @@ areaRoad(35.05,-.08,44.1,8.8);
 areaRoad(41,-14,7,26);
 areaRoad(-36,100,65,4.2);
 areaRoad(-9,118,4.2,35);
+const laneWhite=0xece6d7,laneYellow=0xe6b448;
 for(const j of [-1,1]){
- pad(.19*j,69,.145,126,0xebb953,.056);pad(-23,.18*j,36,.13,0xebb953,.056);
- pad(4.81*j,70,.107,125,paper,.058);
- for(let x=8;x<82;x+=6)pad(x,131+3.12*j,3.1,.095,paper,.057);
+ pad(.19*j,66.98,.145,119.16,laneYellow,.056);
+ pad(-23,.18*j,36,.13,laneYellow,.056);
+ for(const [start,end] of (j<0?[[7.5,97.7],[102.3,135.85]]:[[7.5,45.14],[53.02,126.58]])){
+  pad(4.657*j,(start+end)/2,.107,end-start,laneWhite,.058)
+ }
 }
-for(let i=-4;i<=4;i++){pad(i*.89,6,.49,2.45,paper,.063);pad(i*.89,138,.49,2.45,paper,.063);pad(-39,i*.88,2.65,.46,paper,.063)}
+for(let i=-4;i<=4;i++){
+ pad(i*.89,6,.49,2.45,laneWhite,.063);
+ pad(i*.89,138,.49,2.45,laneWhite,.063);
+ pad(-39,i*.88,2.65,.46,laneWhite,.063)
+}

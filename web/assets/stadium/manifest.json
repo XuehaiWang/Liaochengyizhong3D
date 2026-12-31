@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "stadium",
-  "name": "田径场与主席台",
-  "bytes": 1448076,
-  "sha256": "971ac0b8bf5db940078f900647b3dad4df62661d73c9eba45c755b1437efd14c",
+  "name": "操场与精英大道排水",
+  "bytes": 1636348,
+  "sha256": "ffd86d9d8100a3738544c29c04a37ec8b46cfc08ec8ef04918dfdc5d64c7957d",
   "plan": {
     "x": 0.5,
     "z": 243.5,
@@ -28,6 +28,14 @@
       173.5
     ],
     "sandLength": 7.4,
-    "sandWidth": 3.46
+    "sandWidth": 3.46,
+    "drainX": [
+      10.65,
+      25.6,
+      39.8,
+      56.45,
+      70.36,
+      79.32
+    ]
   }
 }

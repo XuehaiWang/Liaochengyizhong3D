@@ -2,7 +2,8 @@
 /* 尺度纹理和天空由程序生成。实景截图只作参考，不在浏览器中请求或采样。 */
 const finish={
  paint:0,stone:1,mosaic:2,glass:3,asphalt:4,paving:5,lawn:6,roof:7,
- timber:8,stucco:9,bark:10,metal:11,track:12,turf:13,river:14,wall:15,rim:16,fan:17,rock:18,roofDeck:19,lamp:20
+ timber:8,stucco:9,bark:10,metal:11,track:12,turf:13,river:14,wall:15,rim:16,fan:17,rock:18,roofDeck:19,lamp:20,
+ roadPaint:21,curb:27
 };
 const glazed=new Set([glass,0x718b8e,0x8fa1a4,0x768e92,0x81999b,0x72868a,0x98afb0,0x98b3b4,0x8ba6ab,0x9dbabc,0x9db5b3,0x607d7a,0x526f72,0x6d8380,0x475e68,0x495c5e]);
 const meadow=new Set([grass,0x9eb397,0x9fb095,0x8a9481,0x95aa82]);
@@ -24,6 +25,8 @@ function surfaceOf(c,type,w,h,d){
  if(c===0x798495)return finish.wall;
  if(glazed.has(c)&&h>.3)return finish.glass;
  if(c===road)return finish.asphalt;
+ if(c===0xe6b448||c===0xece6d7)return finish.roadPaint;
+ if(c===0xbab4a6||c===0xa69f93)return finish.curb;
  if(c===0x98bebb)return finish.river;
  if(c===0x6799b2||c===0x508db3||c===0x5890b2||c===0x6595ac||c===0x39688b||c===0x75aeb0||c===0xb9cbc9)return finish.roof;
  if(c===0x999f91||c===0x857a67||c===0x998d7b)return finish.bark;

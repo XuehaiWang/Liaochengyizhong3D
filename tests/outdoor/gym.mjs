@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 import {campusScene, roundTrip} from '../support/outdoor-scene.mjs';
 const {pos, move, setWalk, allowed, gymWestSteps, sitePlan, scene, T} = campusScene;
 
+test('精英大道从西口到告示栏、篮球场，再由东栏北端绕至体育馆西门',()=>{
+  roundTrip([[0,131],[5.8,131],[5.8,130],[77.8,130],[77.8,162.77],[107.8,162.77],
+    [107.8,147.7],[121,147.7],[121,152.2],[126,152.2]]);
+  assert.ok(!allowed(68.06,137.28)&&!allowed(74.05,136.613));
+  assert.ok(!allowed(13.64,135.58)&&allowed(5.8,130));
+  assert.ok(!allowed(110.2,154.5));
+});
+
 test('东翼场馆西侧低阶平稳上下，平台两侧、北面高阶和红楼外梯不可横穿', () => {
   const {x,z,count,tread,width,height,landing,grade}=gymWestSteps;
   const foot=x-landing-count*tread;

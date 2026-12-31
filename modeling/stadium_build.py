@@ -11,7 +11,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from south.mesh import Part
-from stadium import wings, stage, stairs, grounds
+from stadium import wings, stage, stairs, grounds, drainage
 
 config = SimpleNamespace(**json.loads(sys.argv[sys.argv.index('--') + 1]))
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -20,7 +20,8 @@ scene = bpy.context.scene
 scene.name = '田径场 · 主席台'
 scene.unit_settings.system = 'METRIC'
 for i, (label, module) in enumerate([
-    ('两翼校舍及铁窗', wings), ('舞台和挑檐', stage), ('室外双梯', stairs), ('场地设施', grounds)
+    ('两翼校舍及铁窗', wings), ('舞台和挑檐', stage), ('室外双梯', stairs), ('场地设施', grounds),
+    ('精英大道排水', drainage)
 ], 1):
     collection = bpy.data.collections.new(f'{i:02} · {label}')
     scene.collection.children.link(collection)
@@ -46,7 +47,7 @@ out = dest/'stadium.glb'
 bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', export_animations=False,
                           export_yup=True, export_vertex_color='ACTIVE', export_texcoords=False)
 blob = out.read_bytes()
-meta = dict(schema=1, id='stadium', name='田径场与主席台', bytes=len(blob),
+meta = dict(schema=1, id='stadium', name='操场与精英大道排水', bytes=len(blob),
             sha256=hashlib.sha256(blob).hexdigest(), plan=vars(config))
 (dest/'manifest.json').write_bytes((json.dumps(meta, ensure_ascii=False, indent=2)+'\n').encode())
 print('stadium.glb', len(blob), 'bytes')

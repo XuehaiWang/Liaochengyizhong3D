@@ -26,7 +26,7 @@ async function loadStandModel(){
    local.updateMatrix();
    mesh.setMatrixAt(index,local.matrix)
   });
-  mesh.castShadow=!part.name.startsWith('Jump');
+  mesh.castShadow=!/^(Jump|Road)/.test(part.name);
   mesh.receiveShadow=true;
   group.add(mesh)
  }

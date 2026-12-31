@@ -9,6 +9,10 @@ function jump(i,immediate=false,pose){
   if(i===45)x=-52.55;
   if(i===48){x=-60.8;z=9.36}
  }
+ // 竖屏收进路牌，保留宽屏机位与自定义取景。
+ if(!pose&&ow/oh<.75){
+  if(i===15){x=2;z=131.3;px=65;pz=137.7}
+ }
  if(i===17&&!pose){
   // 横屏站在小球门前取景，竖屏向场中后退，保留两翼窗户。
   z=Math.min(z,stadiumPlan.z+2-Math.min(64,23.4*oh/ow))

@@ -134,6 +134,8 @@ node tools/preview.mjs --local
 
 [上方条屏与台内画面](../web/outdoor/sports/stand-art.js) 在浏览器绘制，包含原创运动员、山峦和跑道。按[室外材质](../web/outdoor/sports/stand-weather.js)分别处理墙脚潮斑、檐下水迹、石阶磨耗和金属锈蚀。[田径场表面](../web/outdoor/sports/track-surface.js)在原有分道位置添加磨损、排水槽与散沙。切换白模可核对结构。改动后运行 `node --test tests/outdoor/stadium.mjs tests/stadium.mjs`，并从[操场机位](../docs/tour.md#操场与主席台)双向登台。
 
+[精英大道排水件](stadium/drainage.py) 作为操场近景的一部分随同导出。点位按[总图](../web/plan/sports.js)估算。
+
 ## 校园总装
 
 先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。其余工程已齐时，可运行 `node tools/model.mjs stadium --assemble`，只重建操场后刷新总装。
