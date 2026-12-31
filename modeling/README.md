@@ -111,7 +111,7 @@ node tools/preview.mjs --local
 
 - 原点在池心，场地定位见 [southPool](../web/plan.js)。脚本按东、南、高放样，写入 Blender 时南轴取负。直廊轴线在池心东西两侧各约 6.82 米，廊基高约 0.29 米，池沿高约 0.52 米。尺寸、石背、木构做法和风化程度依据照片估计。
 - 近景参考中，池沿两侧各有六座天鹅石雕，成组睡莲之间留水面。提示牌的字迹无法辨认，暂留空。旧园花坛与藤架不用于推定新园布局。
-- 核对[地面简模与碰撞](../web/outdoor/gardens.js)、[踏面高度](../web/outdoor/corner-entries.js)及[实机机位](../docs/tour.md#南庭九龙池)。两廊可纵向步行，从柱间过道横穿到池边，东廊出口外保留长椅。调整尺寸后运行 `node --test tests/south.mjs tests/outdoor.mjs`。
+- 核对[九龙池简模、碰撞与踏面高度](../web/outdoor/south-pool.js)及[实机机位](../docs/tour.md#南庭九龙池)。两廊可纵向步行，从柱间过道横穿到池边，东廊出口外保留长椅。调整尺寸后运行 `node --test tests/south.mjs tests/outdoor.mjs`。
 
 ## 五个工程的总装
 

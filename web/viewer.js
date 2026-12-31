@@ -256,7 +256,7 @@ function render(){
  scene.fog.density=table?.00027:bird?.00159:.00375;
  updateWestGate(pos);
  if(arrival.active&&!gateDetail)return;
- if(typeof updateSouthPool==='function')updateSouthPool(pos);
+ JiulongPool.update(pos);
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
  reflectWater();

@@ -10,14 +10,31 @@ const read=name=>readFileSync(new URL('../web/'+name,import.meta.url));
 const southPool=runInNewContext(read('plan.js')+'\nsouthPool');
 const source=['indoor/model.js','outdoor/south-pool.js'].map(name=>read(name).toString()).join('\n');
 const context={
- T,TextDecoder,southPool,uncertainty:[],highlight:()=>{},$:()=>({getAttribute:()=>null}),
+ T,TextDecoder,southPool,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),uncertainty:[],highlight:()=>{},$:()=>({getAttribute:()=>null}),
  fetch:async name=>({ok:true,json:()=>JSON.parse(read(name)),arrayBuffer:()=>Uint8Array.from(read(name)).buffer})
 };
-const load=runInNewContext(source+'\nloadSouthPool',context);
+const pool=runInNewContext(source+'\nJiulongPool',context);
+
+test('九龙池独立提供廊基高度，区外不覆盖其他模块的踏面',()=>{
+ assert.ok(Object.isFrozen(pool));
+ for(const x of [-47.42,-33.78]){
+  for(const z of [116,132.4])assert.ok(Math.abs(pool.heightAt(x,z)-.286)<1e-8);
+ }
+ assert.equal(pool.heightAt(-43.2,116),.07);
+ for(const [x,z] of [[0,38],[-65,120],[-47.42,80],[-47.42,150]])assert.equal(pool.heightAt(x,z),null);
+});
+
+test('建模中断后仍恢复其他模块使用的随机序列和简模分组',()=>{
+ Object.assign(context,{seed:817,showProxy:'westgate',scene:{children:[]},pad(){throw Error('test interruption')}});
+ assert.throws(()=>pool.build(),/test interruption/);
+ assert.equal(context.seed,817);
+ assert.equal(context.showProxy,'westgate');
+});
+
 test('南庭独立清单与运行时几何一致，石天鹅成对朝向水面',async()=>{
  const bytes=read('assets/south/south.glb'),info=JSON.parse(read('assets/south/manifest.json'));
  assert.equal(createHash('sha256').update(bytes).digest('hex'),info.sha256);
- const garden=await load();
+ const garden=await pool.load();
  assert.equal(garden.position.x,southPool[0]);
  assert.equal(garden.position.z,southPool[1]);
  const birds=garden.getObjectByName('Swan');

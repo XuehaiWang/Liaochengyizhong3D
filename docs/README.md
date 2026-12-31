@@ -7,7 +7,7 @@
 | 地点 | 已整理的依据 |
 | --- | --- |
 | 西门 | [保安亭与外墙](../modeling/README.md#西门) · [西门近景](tour.md#西门近景) · [本机题字版](../modeling/README.md#西门本机题字版) · [总装校准](../modeling/README.md#五个工程的总装) |
-| 圆梦楼南庭 · 九龙池 | [双廊、假山与石雕](../modeling/README.md#南庭九龙池) · [照片视角](tour.md#南庭九龙池) · [材质与近景加载](../web/outdoor/south-pool.js) |
+| 圆梦楼南庭 · 九龙池 | [双廊、假山与石雕](../modeling/README.md#南庭九龙池) · [照片视角](tour.md#南庭九龙池) · [九龙池模块](../web/outdoor/south-pool.js) |
 | 栋梁大道 | [两座门厅、玻璃连廊和楼名朝向](evidence/avenue.md) |
 | 筑梦楼 | [三个入口](evidence/east-entry.md) · [楼梯与盥洗区](evidence/hall.md) · [教室排布](evidence/classroom.md) |
 | 追梦楼、圆梦楼 | [追梦楼分区](evidence/zhuimeng.md) · [圆梦楼分区](evidence/yuanmeng.md) · [室内影像线索](evidence/indoor-media.md) |

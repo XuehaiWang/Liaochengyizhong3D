@@ -1,4 +1,114 @@
-/* 圆梦楼南庭。模型留在池心局部坐标中，镜头接近时用实物轮廓替换航拍简模。 */
+/* 九龙池。地面和精模共用总图池心，调试本区时保留其他园景的随机序列。 */
+const JiulongPool=(()=>{
+const laneOffset=6.82;
+function heightAt(x,z){
+ // 廊基比池边铺装高一阶。相机在踏上边缘时平滑抬升。
+ const lane=Math.abs(Math.abs(x-southPool[0])-laneOffset);
+ if(lane<3&&z>100&&z<136){
+  const inside=Math.max(2.59-Math.hypot(lane,z-132.4),Math.min(1.9-lane,z-100.65,130.75-z));
+  return .07+.216*clamp((inside+.135)/.27,0,1)
+ }
+ if(Math.abs(x-southPool[0])<=9.4&&z>=97.04&&z<=137.46)return .07;
+ return null
+}
+
+function build(){
+ const savedSeed=seed,savedProxy=showProxy;
+ try{
+  // 固定为拆分前池区的起始值，其他模块增删树木不会改变本区。
+  seed=477744743;
+  buildGarden()
+ }finally{
+  seed=savedSeed;
+  showProxy=savedProxy
+ }
+}
+
+function buildGarden(){
+ const [mid,poolZ]=southPool;
+ const first=scene.children.length;
+ showProxy='south';
+ // 航拍中两廊顶端各有攒尖顶，廊间池边留有步道。
+ pad(mid,117.25,18.8,40.42,0xd2cec3,.07);
+ for(const x of [mid-laneOffset,mid+laneOffset]){
+  const z=115.7,bay=(130.14-101.27)/9;
+  box(x,.16,z,3.8,.24,30.1,0xe9dfce);box(x,3.17,z,3.79,.16,30.1,0x784632);
+  hip(x,z,3.25,4.06,30.7,1.02,.11,27.3,clay,.14);
+  box(x,4.32,z,.19,.15,27.55,timber);
+  // 两排柱之间加横梁，保留三处通向池畔的开间。
+  row(x,101.27,x,130.14,10,(X,Z)=>{
+   box(X,2.992,Z,3.52,.201,.167,timber);
+   for(let s of [-1,1])beam([X+s*1.46,2.39,Z],[X+s*.86,2.966,Z],.076,timber)
+  });
+  for(let s of [-1,1]){
+   const a=x+1.46*s;
+   box(a,3.04,z,.21,.29,30.43,timber);
+   box(a,2.72,z,.15,.07,29.96,woodTop);
+   box(a+.5*s,3.26,z,.13,.13,30.61,0xb15b35);
+   row(a,101.27,a,130.14,10,(X,Z,j)=>{
+    woodPost(X,Z,2.91,.136);
+    for(let k of [-1,1])beam([X,2.39,Z],[X,3.04,Z+.68*k],.081,timber);
+    if(j<9&&j%3!==1)gardenBench(X,Z,X,Z+bay,-s)
+   })
+  }
+  const end=132.4;
+  disc(x,.16,end,2.56,.24,0xe5d5be);
+  for(let j=0;j<6;j++){
+   const a=j*pi/3;
+   const p=t=>[x+Math.cos(t)*1.95,end+Math.sin(t)*1.95];
+   woodPost(...p(a),3.25,.14);
+   // 亭座只占四条斜边，廊心及南北出入口保持畅通。
+   if(j%3!==1)row(...p(a),...p(a+pi/3),8,(u,v)=>forbid(u,v,.265,.265));
+  }
+  box(x,3.41,end,4.41,.25,4.41,timber);
+  hip(x,end,3.46,5.57,5.57,2.6,.17,.17,0xc16b3b,.96);
+  cyl(x,6.15,end,.095,.6,timber);ball(x,6.36,end,.159,0xbd7943)
+ }
+
+ box(mid,.19,poolZ,3.99,.33,17.74,0xa4a9a3);
+ forbid(mid,poolZ,4.36,17.84);
+ // B 03:58、04:15 可见长池和横向铺地分带。石块压顶分段留缝，尺度为估计值。
+ function coping(x,z,dx,dz,n){
+  box(x,.389,z,dx,.14,dz,mute);
+  const w=dx>dz?dx/n:dx,d=dx>dz?dz:dz/n;
+  for(let i=0;i<n;i++){
+   const t=i-(n-1)/2;
+   box(x+(dx>dz?t*w:0),.476,z+(dx>dz?0:t*d),w-.012,.076,d-.012,plaster)
+  }
+ }
+ for(let s of [-1,1]){
+  coping(mid+s*1.83,poolZ,.366,17.04,16);
+  coping(mid,poolZ+8.705*s,4.03,.37,4);
+  for(let offset of [8.93,12.02])pad(mid,poolZ+offset*s,9.81,.162,slate,.079);
+  let zz=poolZ+s*14.36;
+  bed(mid,zz,2.13,4.23,true);
+  forbid(mid,zz,2.58,4.68);
+  forbid(mid,zz+s*1.91,2.4,2.46);
+  disc(mid,.21,zz+s*1.86,1.29,.22,white);disc(mid,.34,zz+s*1.86,1.01,.1,grass)
+ }
+ // 保留旧池中 55 组水草原来占用的随机序列，保持山石轮廓。
+ for(let i=0;i<55*3;i++)rnd();
+ for(let [dx,dz,h,r] of [[.68,-3.9,1.36,.53],[-.27,-2.72,2.2,.89],[.4,-1.29,1.64,.72],[-.5,-.46,2.99,.88],[.15,1.12,2.02,1],[.67,2.47,1.78,.59],[-.42,3.1,1.14,.69],[-.84,4.15,.86,.39]]){
+  crag(mid+dx,poolZ+dz,h,r,dz<0?0x85857d:0x737c77)
+ }
+ proxyMeshes.south.push(...scene.children.slice(first));
+ showProxy=false;
+ addWater(new T.PlaneGeometry(3.34,17.15).rotateX(-pi/2).translate(mid,.369,poolZ),.369,true);
+ // 树荫探到瓦檐，留出池面、两廊入口及东西穿行的视线。
+ for(const [x,z,h,r] of [[-51.3,108.3,10.2,4.28],[-51.92,113.65,10.4,3.48],[-51.71,122.2,11.8,3.85],[-51.81,130.1,10.4,3.24],[-29.74,113.33,10.33,3.34],[-29.76,119.7,11.3,4.33],[-29.8,125.2,11.9,3.9],[-30.6,131.5,10.3,3.5]])tree(x,z,h,r,0,4.35);
+ // 在原有树冠下穿插一层小枝叶，打破规整的廊檐轮廓。
+ for(const [x,z,y,r] of [[-50.25,106.7,5.64,2.32],[-50.6,112.6,6.1,2.57],[-50.8,119,5.2,2.28],[-50.8,127,5.2,2.62],[-31.4,117,5.6,2.5],[-31.9,120,6.6,2.46],[-30.88,125,5.85,2.64]]){
+  for(let k=0;k<22;k++){
+   const a=k*2.4,l=Math.sqrt(k/22)*r;
+   const h=y+rnd(-.48,.77);
+   const extent=rnd(.51,1.19);
+   const m=batch('leaf'+k%4,x+Math.cos(a)*l,h,z+Math.sin(a)*l,extent,.81*extent,extent,
+    [0x536b35,0x4d6833,0x345636,0x61733d,0x456233][k%5],a,true,null,'crown');
+   clearCanopy(m,k%4,4.28)
+  }
+ }
+}
+
 let southDetail=null,southLoading=false;
 function updateSouthPool(eye){
  const range=Math.hypot(eye.x-southPool[0],eye.z-southPool[1],eye.y-2);
@@ -235,3 +345,6 @@ async function loadSouthPool(){
  highlight($('#pending').getAttribute('aria-pressed')==='true');
  return group
 }
+
+return Object.freeze({build,heightAt,update:updateSouthPool,load:loadSouthPool})
+})();
