@@ -71,19 +71,19 @@ node build.mjs
 
 ## 西门
 
-用 `node tools/model.mjs westgate` 单独重建。西门沿用教学楼的米制和构建入口。[装配脚本](westgate_build.py) 生成可编辑的 `modeling/build/westgate.blend`，以及 [网页模型及清单](../web/assets/westgate/)。三个教学楼的文件保持独立。西门在 Blender 4.5.9 LTS 验证过。通用版的高校示意牌匾需要本机中文字体，可将 `WESTGATE_FONT` 设为支持简体中文的字体文件路径。网页运行时无需安装该字体。
+用 `node tools/model.mjs westgate` 单独重建。西门沿用教学楼的米制和构建入口。[装配脚本](westgate_build.py) 生成可编辑的 `modeling/build/westgate.blend`，以及 [网页模型及清单](../web/assets/westgate/)。三个教学楼的文件保持独立。西门在 Blender 4.5.9 LTS 验证过。公开版直接载入[牌匾与徽章网格](westgate/plaques.npz)，无需系统字体或旧工程。网格缺失时构建失败，避免用通用字体覆盖题字。
 
 - 从校外正对西门朝东看，北侧即左侧是保安亭，南侧是校名墙。外墙接原围墙北端 Z = −21、南端 Z = 19.66。旧工程放样坐标保留在 [kit.py](westgate/kit.py)，由装配脚本换算为校园绝对坐标。门亭平面约 4.88 × 7.27 米、檐口约 2.82 米，均为估计。仅替换门区，保留原项目西桥及道路高程。
 - 旧工程 LCYZ 本地照片 P05、P06 和校门近照用于观察。[窗门、室内和上层围护](westgate/pavilion.py)、[瓦垄](westgate/pantiles.py)、[伸缩门](westgate/gate_trim.py)、[梁枋](westgate/rafters.py)、[牌匾](westgate/plaques.py) 分开修改。程序生成的颜色、法线、粗糙度贴图打包进工程和 GLB。贴图源见 [finishes.py](westgate/finishes.py) 和 [ware.py](westgate/ware.py)。
-- 已确认西窗可透视、值班室入口在南面靠西窗、上层柱间有格栅或网、清华金牌挂在西墙上排。照片中校名为八字“山东聊城第一中学”。25 块牌的具体内容、列位、网格形式、桌椅、外墙分段与年代仍待核实。原照片、校徽采样、高校标准字轮廓和字体文件不随项目分发。
-- [校名八字轮廓](westgate/name_paths.py) 先核对汉字的部件、笔画和留白，再按西墙近照（2562 × 639）手描起收笔和倾斜。模糊处优先保留字的结构。调整时直接改闭合轮廓。[金字脚本](westgate/school_name.py) 参照砖缝估算透视，把交叠笔画并成字面，另做倒角、铜边和沿笔画变化的反光。“城”按土、成拆成九笔，内钩和斜钩之间留缝。“第”用十一笔分清两组竹字头与下部的三横。“东”补上端回锋，“中”保留左右字腔，“学”分清两点一撇和下部的子。笔锋、字厚、字距均为目测，具体连笔待更清晰照片核对。通用版排八字，本机版给校徽留位。
-- 通用构建还会更新[远景字面网格](../web/outdoor/west-letters.js)，与精模同源，加载时和失败后都不用系统字库。先重建通用版，再用 `--local --assemble` 更新本机总装。验收时看[通用版的聊字](http://127.0.0.1:4178/#look=-48.33,1.61,7.88,-47.05,1.61,7.88,0,0)与[本机版的聊字](http://127.0.0.1:5188/#look=-48.33,1.61,8.71,-47.05,1.61,8.71,0,0)。[精模测试](../tests/westgate.mjs)和[室外测试](../tests/outdoor.mjs)共用[字面取样点](../tests/support/inscription.mjs)，从西侧检查“聊”“城”“第”“中”“学”的笔画与留白。另看[城、第同框](http://127.0.0.1:4178/#look=-48.89,1.67,9.42,-47.05,1.67,9.42,0,0)和[带校徽版近景](http://127.0.0.1:5188/#look=-48.89,1.67,10.1,-47.05,1.67,10.1,0,0)。变更墙位或字距时同步复核取样点。
+- 已确认西窗可透视、值班室入口在南面靠西窗、上层柱间有格栅或网、清华金牌挂在西墙上排。照片中校名为八字“山东聊城第一中学”。25 块牌的具体内容、列位、网格形式、桌椅、外墙分段与年代仍待核实。网页模型收录经确认可用于本项目的校徽与题字几何，原照片、标识图片和字体文件留在本机。
+- [校名八字轮廓](westgate/name_paths.py) 先核对汉字的部件、笔画和留白，再按西墙近照（2562 × 639）手描起收笔和倾斜。模糊处优先保留字的结构。调整时直接改闭合轮廓。[金字脚本](westgate/school_name.py) 参照砖缝估算透视，把交叠笔画并成字面，另做倒角、铜边和沿笔画变化的反光。“城”按土、成拆成九笔，内钩和斜钩之间留缝。“第”用十一笔分清两组竹字头与下部的三横。“东”补上端回锋，“中”保留左右字腔，“学”分清两点一撇和下部的子。笔锋、字厚、字距均为目测，具体连笔待更清晰照片核对。两种构建都在校名北端给校徽留位。
+- 公开构建同步生成[远景字面](../web/outdoor/west-letters.js)。[精模测试](../tests/westgate.mjs)和[室外测试](../tests/outdoor.mjs)共用[笔画取样点](../tests/support/inscription.mjs)。改动墙位或字距时，复核[聊的右钩](http://127.0.0.1:4178/#look=-48.33,1.61,8.71,-47.05,1.61,8.71,0,0)和[城、第同框](http://127.0.0.1:4178/#look=-48.89,1.67,10.1,-47.05,1.67,10.1,0,0)。通过 [全墙](http://127.0.0.1:4178/#plaques)、[清华金牌](http://127.0.0.1:4178/#tsinghua)和[校名墙](http://127.0.0.1:4178/#schoolwall) 核对公开模型。
 - [总图](../web/plan.js) 的 `westGatePlan` 供加载前的碰撞、地图和简模共用。改尺寸后同步清单和总图，并检查柱脚、门轮和花台。[加载器](../web/outdoor/west-gate.js) 与三栋楼共用 `loadModelData`。GLB 使用 WebP、线性顶点色和米制 UV。走近约 165 米时请求资源，进入 136 米内显示精模，退至 150 米外切回简模。失败时保留简模，通行边界不变。
 - 运行 `node --test tests/westgate.mjs tests/outdoor.mjs tests/offline.mjs`，再按[机位](../docs/tour.md#西门近景)复查。需要离线单页时运行 `node build.mjs`。提交时同步源文件、GLB 和清单，保留 [素材登记](../docs/assets/catalog.json) 里的许可待核项。
 
 ### 西门本机题字版
 
-普通构建在 `web/assets/westgate/` 使用示意字形。需要核对本机旧工程的原牌匾时，先设置 `BLENDER_BIN`。有三座教学楼工程时可依次执行下列命令。预览命令会占用当前终端。
+普通构建从仓库内的网格重建。需要从旧工程独立重建对照样本时，先设置 `BLENDER_BIN`。有三座教学楼工程时可依次执行下列命令。预览命令会占用当前终端。
 
 ```powershell
 node tools/model.mjs westgate --local --assemble
@@ -92,9 +92,17 @@ node tools/preview.mjs --local
 ```
 
 - [本机素材读取](westgate/local_art.py) 默认从项目同级的 `LCYZ_old/Art/Blender` 取材，或通过当前进程的 `LCYZ_ART` 指定该文件夹。在 `titles/sources.json` 核对 25 所高校，从 `WestGate.generated.blend` 读取 `12_Lettering` 和 `12_Awards`，从 `WestGate.art.blend` 的 `90_Artist` 只读校徽，排除旧校名笔画和与亭上梁枋重复的装饰。仅追加读取局部网格，旧工程不写回。若改动旧源高校牌匾，需先在旧工程重新生成该库。选用本机版而缺少原件时应停止构建并报错。
-- 两条流程共享被 Git 忽略的 `modeling/build/westgate.blend` 和 `campus.blend`，以最后一次 Blender 重建为准。建议手工改动另存。仅本机版写入 `modeling/build/local/`，不覆盖通用网页文件。本机离线页为 `output/西门题字本机审阅.html`，只在本机打开。严禁提交或转发本机工程、离线页、题字校徽和含这些内容的截图。
-- [清华金牌特写](http://127.0.0.1:5188/#tsinghua) · [全墙](http://127.0.0.1:5188/#plaques) · [校名墙](http://127.0.0.1:5188/#schoolwall)。以校徽内孔、各校题字笔画、清华年份和西北工业大学红底金字为重点。另用通用预览核对公开目录无本机数据。
-- `tools/preview.mjs` 仅监听本机，普通预览默认 4178，`--local` 默认 5188。可用 `--port=端口号` 改端口。浏览器支持时用 Brotli 无损压缩传输，加载后恢复原始 GLB。静态托管需另行配置压缩，分别查看开发者工具中的传输量和资源大小。切回远景隐藏精模，保留已加载资源供返回时使用。
+- 两条流程共享被 Git 忽略的 `modeling/build/westgate.blend` 和 `campus.blend`，以最后一次 Blender 重建为准。建议手工改动另存。仅本机版写入 `modeling/build/local/`，不覆盖通用网页文件。本机离线页为 `output/西门题字本机审阅.html`，只在本机打开。保留本机工程、原件及审阅页在发布目录之外。
+- [清华金牌特写](http://127.0.0.1:5188/#tsinghua) · [全墙](http://127.0.0.1:5188/#plaques) · [校名墙](http://127.0.0.1:5188/#schoolwall)。以校徽内孔、各校题字笔画、清华年份和西北工业大学红底金字为重点。核对公开版与本机版的牌面和徽章是否一致。
+- `tools/preview.mjs` 仅监听本机，普通预览默认 4178，`--local` 默认 5188。可用 `--port=端口号` 改端口。浏览器支持时用 Brotli 无损压缩传输，加载后恢复原始 GLB。[Pages 打包](../tools/deploy/README.md#模型压缩)自带压缩副本和解码器。切回远景隐藏精模，保留已加载资源供返回时使用。
+
+只在旧工程的题字或校徽改动后更新网格。下面的命令从空场景开始，在本机生成待核对的 `modeling/build/local/plaques.npz`。
+
+```powershell
+& $env:BLENDER_BIN --background --factory-startup --python-exit-code 1 --python modeling/westgate/local_art.py
+```
+
+文件仅含牌面、题字、徽章的局部顶点、明暗和面索引。核实来源和展示范围后再替换 `modeling/westgate/plaques.npz`，更新[素材清单](../docs/assets/catalog.json)的摘要，运行 `node tools/model.mjs westgate --assemble`。使用相同版本的 Blender 比对公开版与本机对照版的 GLB，勿复制对照版清单。
 
 ## 四个工程的总装
 

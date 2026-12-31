@@ -65,7 +65,7 @@
 node tools/preview.mjs
 ```
 
-[本机题字版](modeling/README.md#西门本机题字版) 单独读取原有西门牌匾和校徽，仅供本机审阅，不随网页目录分发。
+西门精模包含 25 块高校牌匾及聊城一中校徽。可在网址末尾加 `#plaques` 查看全墙、`#tsinghua` 近看清华金牌、`#schoolwall` 查看校名墙。[模型重建与来源](modeling/README.md#西门)。
 
 每次推送到 `main`，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 都会检查网页并[生成 Brotli 模型及回退文件](tools/deploy/README.md#模型压缩)，发布到 GitHub Pages。国内站每分钟检查一次 GitHub Pages 的最新版本，校验通过后切换。两个入口可能短暂显示不同版本。修改 Blender 模型后，请一并提交重新导出的网页模型。维护者可查看[双站发布说明](tools/deploy/)。
 

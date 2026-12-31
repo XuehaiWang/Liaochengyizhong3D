@@ -55,14 +55,14 @@ def perimeter(x, start, end, spans):
             k.box('limewash',x+side*.154,y,1.101,.022,length/spans-.66,1.245,.89)
 
 def build():
-    k.booth(include_plaques=not LOCAL)
+    k.booth()
     k.roofs()
     if LOCAL:
         import local_art
         count = local_art.install()
     else:
-        count = sum(map(len,plaques.ROWS))
-    school_name.install(with_badge=LOCAL)
+        count = plaques.install()
+    school_name.install()
     rafters.facade()
     rafters.rafters()
     k.flush()

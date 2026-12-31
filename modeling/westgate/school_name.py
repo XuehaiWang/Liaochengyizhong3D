@@ -73,13 +73,13 @@ def shell(strokes, tolerance):
     return vertices, front, sorted(boundary)
 
 
-def wall(uv, with_badge):
+def wall(uv):
     u, v = uv
-    center, width = (-2.68, .00245) if with_badge else (-2.075, .00268)
+    center, width = -2.68, .00245  # 北端给校徽留位
     return center - (u - 1108) * width, 1.433 + v * .00255
 
 
-def install(with_badge):
+def install():
     k.layer('12_School')
     for strokes in PATHS.values():
         vertices, front, edges = shell(strokes, .23)
@@ -101,7 +101,7 @@ def install(with_badge):
                 for i in (range(len(vertices)) if cap and last is None else normals):
                     uv = vertices[i] + normals[i] * spread if spread else vertices[i]
                     ring[i] = len(points)
-                    points.append((k.W['x'] - depth, *wall(uv, with_badge)))
+                    points.append((k.W['x'] - depth, *wall(uv)))
                     # 抛光边向天一侧较明。随笔锋转向，不叠加墙面噪声。
                     facing = normals[i].y if i in normals else 0
                     colors.append(min(1., light + uv.y * .00046 + facing * (.08 if cap else .16)))
@@ -139,13 +139,13 @@ def polish():
 
 
 def write_proxy(file, scale, axis, grade):
-    """简模只取通用版字面。校园坐标的高、南两轴量化到毫米，网页无需字库。"""
+    """简模取与带校徽精模同位置的字面。校园坐标的高、南两轴量化到毫米，网页无需字库。"""
     rows = []
     for strokes in PATHS.values():
         vertices, faces, _ = shell(strokes, 1.7)
         yz = []
         for v in vertices:
-            y, z = wall(v, False)
+            y, z = wall(v)
             yz.extend((round(1000 * (grade + z * scale)), round(1000 * (axis - y * scale))))
         rows.append(json.dumps([yz, [i for f in faces for i in f]], separators=(',', ':')))
     data = '// 由 node tools/model.mjs westgate 生成。每字为 [高南坐标毫米, 三角索引]。\n'

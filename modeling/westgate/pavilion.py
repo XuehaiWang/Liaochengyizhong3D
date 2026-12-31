@@ -250,7 +250,7 @@ def columns():
         a=(i+.5)*pi/4
         column(B['cx']+1.96*cos(a),B['cy']+1.96*sin(a),3.196,4.696,.112)
 
-def masonry(include_plaques=True):
+def masonry():
     layer('10_Gatehouse')
     wall(False,WEST,y,y+B['depth'])
     wall(True,SOUTH,x,x+B['width'])
@@ -261,19 +261,6 @@ def masonry(include_plaques=True):
     columns()
     enclosure()
     duty()
-    if not include_plaques:
-        return
-    import plaques
-    plaques.install()
-    # A small red-on-light wall plate. No invented wording.
-    fillet('brushed',Vector((x-.019,11.685,1.484)),Vector((0,-1,0)),Vector((-1,0,0)),
-           .359,.193,.02,.003,.94)
-    for z in (1.405,1.565):
-        box('copper',x-.021,11.685,z,.003,.322,.0035,.83)
-    for j in (-1,1):
-        for i in (-1,1):
-            pt=Vector((x-.019,11.685+i*.166,1.484+j*.081))
-            rod('oxide',pt,pt-Vector((.003,0,0)),.004,10,.72)
 
 def soffit(cx,cy,w,d,z):
     # The front edge is fluted in both photos. The underside grades toward the wall.

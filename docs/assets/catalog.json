@@ -36,9 +36,51 @@
       "title": "西门、值班室、伸缩门与两侧外墙",
       "paths": ["modeling/assemble.py", "modeling/westgate_build.py", "modeling/westgate/*.py", "web/assets/westgate/westgate.glb", "web/assets/westgate/manifest.json", "web/outdoor/west-letters.js"],
       "build": "node tools/model.mjs westgate",
-      "usage": "迁入 LCYZ 老校区工程的局部参数建模与程序纹理，依校园总图重新定位。校名结合汉字结构及用户提供的西墙近照手描轮廓并生成近景浮雕和远景字面网格，通用版高校示例牌文用本机字体生成几何字。未收录照片、原校徽、高校标识和字体文件。",
+      "usage": "西门亭墙来自 LCYZ 参数建模与程序纹理。墙上八字按近照手描并挤出浮雕，近景和远景共用排版。牌匾与校徽另见 westgate-insignia。",
       "status": "pending",
-      "review": "对外分发前请复核建模源和字形的许可、示例牌文及具体年份。"
+      "review": "复核西门建筑建模源、校名八字的许可、示例牌文及具体年份。"
+    },
+    {
+      "id": "westgate-insignia",
+      "kind": "derived",
+      "title": "西门高校题字、徽章与聊城一中校徽",
+      "paths": [
+        "modeling/westgate/plaques.npz"
+      ],
+      "sha256": {
+        "modeling/westgate/plaques.npz": "03de9ae48933ad7540db7944811122eef2ae1f9d592fe9ed5048fb4863283690"
+      },
+      "sources": [
+        "https://vi.tsinghua.edu.cn/image/logo296.png",
+        "https://www.nwpu.edu.cn/images/logo2.png",
+        "https://www.scu.edu.cn/images/logo.png",
+        "https://www.tju.edu.cn/images/tjulogo.png",
+        "https://www.tongji.edu.cn/images/logo.png",
+        "https://www.ustc.edu.cn/images/zkdlogo.png",
+        "https://www.buaa.edu.cn/images/logo.png",
+        "https://www.cau.edu.cn/static2022/images/logo.png",
+        "https://www.cqu.edu.cn/images/logo1.png",
+        "https://www.dlut.edu.cn/images/logo.png",
+        "https://www.fudan.edu.cn/_upload/site/00/02/2/logo.png",
+        "https://www.hit.edu.cn/_upload/site/00/ee/238/logo.png",
+        "https://www.hust.edu.cn/images/logo20240628.png",
+        "https://www.nankai.edu.cn/_upload/tpl/02/58/600/template600/images/logo.png",
+        "https://www.nju.edu.cn/images/logo.png",
+        "https://www.ruc.edu.cn/template/1/out/imgs/red-logo.png",
+        "https://www.seu.edu.cn/_upload/tpl/0b/59/2905/template2905/images/mlogo.png",
+        "https://www.upc.edu.cn/ximages/f_logo.png",
+        "https://www.whu.edu.cn/new2024/js/logo.png",
+        "https://www.xjtu.edu.cn/img/logo_pic99.png",
+        "https://www.xmu.edu.cn/images/logo.png",
+        "https://www.csu.edu.cn/images/logo3.png",
+        "https://www.pku.edu.cn/Uploads/Picture/2019/12/26/s5e04147ee4a83.png",
+        "https://www.bnu.edu.cn/images/logo1.png",
+        "https://www.bkzs.sdu.edu.cn/template_files/1/images/com/logo_1.png"
+      ],
+      "usage": "以 LCYZ 模型中已制成的网格复原保安亭 25 块牌匾和校名墙校徽。高校题字与徽章参考各校公开标识，聊城一中校徽来自原精修模型。授牌措辞、年份与挂位部分为示意。",
+      "attribution": "聊城第一中学及各高校，见题字来源链接和建模脚本中的高校清单。",
+      "license": "据项目贡献者确认，授权用于本项目的校园复原及公开展示。未附原图或字体文件。",
+      "status": "documented"
     },
     {
       "id": "campus-preview",

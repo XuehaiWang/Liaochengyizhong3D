@@ -16,7 +16,7 @@ test('西门导出、碰撞轮廓和校园总图使用同一组位置',()=>{
  assert.equal(createHash('sha256').update(glb).digest('hex'),meta.sha256);
  assert.equal(meta.bytes,glb.length);
  assert.equal(meta.plaques,25);
- assert.ok(!meta.localArtwork,'本机专用字形与校徽不可进入 web/');
+ assert.ok(!meta.localArtwork,'不能发布未复核的本机预览清单');
  for(const key of ['booth','wall','returns']){
   assert.deepEqual(JSON.parse(JSON.stringify(plan[key])),meta[key],key)
  }
@@ -55,6 +55,15 @@ test('网页实际加载的西门包含砖瓦、透明窗、浮雕、有效的�
   if(m.name.startsWith('guard'))assert.ok(m.transparent&&!m.depthWrite)
  });
  for(const id of ['guardWest','guardSouth','bottle','drip','slip','foil','foldSteel','grille','polished','schoolGold','schoolBronze'])assert.ok(seen.has(id),id);
+ // 牌面各色字与徽章均为网格。按顶点数区分精细刻字和同材质的空白底板。
+ const ink=group.children.filter(o=>o.name.startsWith('12.')&&o.position.z<7&&
+   ['etch','foil','ivory','sealBlue','scarlet','maroon'].includes(o.material.name)&&o.geometry.attributes.position.count>1000);
+ assert.equal(ink.length,6);
+ assert.ok(ink.reduce((sum,o)=>sum+o.geometry.index.count/3,0)>220000,'高校题字和徽章不能退回通用字牌');
+ const badge=group.getObjectByName('12.seal');
+ assert.ok(badge?.isMesh&&seen.has('vermilion')&&seen.has('ink'),'西墙校徽缺件');
+ const crest=new T.Box3().setFromObject(badge);
+ assert.ok(crest.min.z>meta.wall[2]&&crest.max.z-crest.min.z>1,'校徽须位于墙内北端');
  const wall=group.children.find(mesh=>mesh.name==='20.brick');
  const title=group.children.filter(o=>o.material?.defines.GATE_NAME);
  assert.equal(title.length,2);
@@ -62,7 +71,7 @@ test('网页实际加载的西门包含砖瓦、透明窗、浮雕、有效的�
   const box=new T.Box3().setFromObject(obj);
   assert.ok(box.max.x<meta.wall[0]&&box.min.x>meta.wall[0]-.08,'字面应突出墙体，不能埋进砖墙');
   assert.ok(box.min.y>1.06&&box.max.y<2.32,'校名须在花台和屋檐之间');
-  assert.ok(box.min.z>meta.wall[2]&&box.max.z<meta.wall[3]&&box.max.z-box.min.z>7);
+  assert.ok(box.min.z>crest.max.z&&box.max.z<meta.wall[3]&&box.max.z-box.min.z>6.7);
  }
  checkInscription(T,title.find(obj=>obj.material.name==='schoolGold'));
  const bounds=new T.Box3().setFromObject(wall);
