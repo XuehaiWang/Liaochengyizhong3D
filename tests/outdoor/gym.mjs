@@ -11,6 +11,20 @@ test('精英大道从西口到告示栏、篮球场，再由东栏北端绕至�
   assert.ok(!allowed(110.2,154.5));
 });
 
+test('体育馆西侧圆台三级踏面可连续上下，圆心雕塑不能穿过',()=>{
+  for(const s of [-1,1]){
+    const x=115.82,z=151.5;
+    setWalk(x+s*4.85,z);
+    for(const dir of [-1,1])for(let i=0;i<50;i++){
+      const h=pos.y;
+      move(dir*s*.044,0);
+      assert.ok(Math.abs(pos.y-h)<.024&&(pos.y-h)*dir<=1e-6);
+      if(i===49)assert.ok(Math.abs(pos.y-(dir<0?2.337:1.74))<1e-5)
+    }
+    assert.ok(!allowed(x+s*1.98,z))
+  }
+});
+
 test('东翼场馆西侧低阶平稳上下，平台两侧、北面高阶和红楼外梯不可横穿', () => {
   const {x,z,count,tread,width,height,landing,grade}=gymWestSteps;
   const foot=x-landing-count*tread;

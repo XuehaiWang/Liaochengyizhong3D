@@ -8,6 +8,7 @@
 | 两翼教学楼 | [追梦楼](wings/zhuimeng.py) · [圆梦楼](wings/yuanmeng.py) · [共用构件](wings/components/) |
 | 西门 | [保安亭](westgate/guardhouse/) · [校名轮廓与简模](westgate/lettering/) · [牌墙](westgate/plaques.py) |
 | 操场与主席台 | [台口与檐顶](stadium/stage.py) · [双梯](stadium/stairs.py) · [侧楼](stadium/wings.py) · [沙坑与器械](stadium/grounds.py) |
+| 精英大道和运动区 | [道路五金](stadium/drainage.py) · [篮架、篮板和篮网](stadium/hoops.py) · [体育馆外部细节](stadium/gym.py) |
 | 南庭与角色 | [九龙池和双廊](south/) · [橘白猫](tabby/) |
 | 共用网格 | [几何入口](geometry.py) · [材质、组批和倒角](meshkit/) |
 
@@ -134,7 +135,11 @@ node tools/preview.mjs --local
 
 [上方条屏与台内画面](../web/outdoor/sports/stand-art.js) 在浏览器绘制，包含原创运动员、山峦和跑道。按[室外材质](../web/outdoor/sports/stand-weather.js)分别处理墙脚潮斑、檐下水迹、石阶磨耗和金属锈蚀。[田径场表面](../web/outdoor/sports/track-surface.js)在原有分道位置添加磨损、排水槽与散沙。切换白模可核对结构。改动后运行 `node --test tests/outdoor/stadium.mjs tests/stadium.mjs`，并从[操场机位](../docs/tour.md#操场与主席台)双向登台。
 
-[精英大道排水件](stadium/drainage.py) 作为操场近景的一部分随同导出。点位按[总图](../web/plan/sports.js)估算。
+### 精英大道、体育馆与篮球场
+
+运动区复用 `stadium` 模型包。六块球场共享篮架网格，每架以底座为原点，朝场内安装。立柱、底座、篮板与圈心共用 [hoopHardware](../web/plan/sports.js) 的偏移，外部碰撞保留在[远景篮架](../web/outdoor/sports/hoop.js)。另含道路雨水箅、井盖、体育馆扶手、百叶、雨棚底灯和雨水管。主墙和窗格仍由[场馆入口](../web/outdoor/architecture/gym-entrances.js)生成。清单与坐标不符或下载失败时保留简模。
+
+照片 19、23 与航拍 03:37、05:09 用于核对路面、场馆轮廓和色带。护套样式、篮圈高度、路边橱窗、排水口和管线细节为示意。调整后执行 `node tools/model.mjs stadium --assemble` 和 `node --test tests/stadium.mjs tests/outdoor/gym.mjs tests/outdoor/courts.mjs tests/outdoor/build-lane.mjs`。从[步行机位](../docs/tour.md#精英大道与体育馆)检查篮圈方向、近远切换和玻璃反射。
 
 ## 校园总装
 

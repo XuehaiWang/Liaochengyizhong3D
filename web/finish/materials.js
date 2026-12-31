@@ -3,7 +3,7 @@ function dressMaterial(m,id=0){
  if(m.customProgramCacheKey===finishCache)return;
  m.customProgramCacheKey=finishCache;
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,styleUniforms,{surfaceKind:{value:id}});
+  Object.assign(s.uniforms,styleUniforms,gymUniforms,{surfaceKind:{value:id}});
   s.vertexShader=`varying vec3 vSite,vAxis;
  varying vec2 vPane;
  varying float vSkin;
@@ -21,10 +21,10 @@ function dressMaterial(m,id=0){
  #endif
  vPane=uv;
  #include <project_vertex>`);
-  s.fragmentShader=finishGLSL+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surfaceGLSL)
+  s.fragmentShader=finishGLSL+gymDeclarations+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+surfaceGLSL())
   .replace('#include <opaque_fragment>',`
    outgoingLight=mix(outgoingLight,added,shine*(1.-modelStudy));
    #include <opaque_fragment>`)
  }
 }
-function finishCache(){return 'lcyz-wall-v5'}
+function finishCache(){return 'lcyz-wall-v6'}

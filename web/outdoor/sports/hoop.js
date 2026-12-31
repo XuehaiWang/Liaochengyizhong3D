@@ -1,6 +1,9 @@
 // 篮球架。
 function basketballHoop(x,z,s){
- const post=z+s*1.15,board=z-s*.58,rim=z-s*1.04,orange=0xc95631;
+ const post=z+s*hoopHardware.post,board=z-s*hoopHardware.board,rim=z-s*hoopHardware.rim,orange=0xc95631;
+ const saved=showProxy;
+ ao(x,post,1.86,1.64,.069);
+ showProxy='stadium';
  box(x,1.59,post,.104,3,.128,slate);box(x,.398,post,.62,.67,.7,stone);
  box(x,3.43,board,1.83,1.095,.11,white);
  box(x,3.34,board-s*.066,.61,.49,.025,0xc46a47);
@@ -18,6 +21,7 @@ function basketballHoop(x,z,s){
   for(const a of [q,q+pi/count])ring.push([x+.24*Math.cos(a),rim+.24*Math.sin(a)])
  }
  chain(ring,.035,.04,3.05,orange,true,false);
+ showProxy=saved;
  forbid(x,post,.62,.7);
  return rim
 }

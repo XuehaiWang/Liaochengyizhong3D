@@ -22,7 +22,7 @@ const finishGLSL=`
   return 1.+grain*contrast-lines*.34;
  }
 `;
-const surfaceGLSL=`
+const surfaceGLSL=()=>`
  vec3 norm=normalize(vAxis),vn=abs(norm),eye=normalize(vSite-cameraPosition);
  vec2 uvw=vn.y>.68?vSite.xz:vec2(vn.x>vn.z?vSite.z:vSite.x,vSite.y);
  vec4 fine=texture2D(grains,uvw*.1023);
@@ -56,6 +56,16 @@ const surfaceGLSL=`
   ${streetFinish}
  }else if(id==21){
   ${roadPaintFinish}
+ }else if(id==22){
+  ${gymWallFinish}
+ }else if(id==23){
+  ${gymPaneFinish}
+ }else if(id==24){
+  ${gymEaveFinish}
+ }else if(id==25){
+  ${courtFinish()}
+ }else if(id==26){
+  ${gymClothFinish}
  }else if(id==27){
   ${curbFinish}
  }else if(id==5){
@@ -108,6 +118,6 @@ const surfaceGLSL=`
  vec2 av=(vSite.xz-contactArea.xy)/contactArea.z;
  float contact=texture2D(ambientMap,vec2(av.x,1.-av.y)).r;
  float occlusion=1.-(1.-contact)*.76*smoothstep(-1.3,-.25,vSite.y)*(1.-smoothstep(0.,2.35,vSite.y));
- diffuseColor.rgb=mix(diffuseColor.rgb*k,id==3?vec3(.29,.39,.43):vec3(.816,.832,.815)*diffuse,modelStudy);
+ diffuseColor.rgb=mix(diffuseColor.rgb*k,(id==3||id==23)?vec3(.29,.39,.43):vec3(.816,.832,.815)*diffuse,modelStudy);
  diffuseColor.rgb*=occlusion;
 `;

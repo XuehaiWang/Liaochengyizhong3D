@@ -8,24 +8,31 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
   for(let i=0;i<n;i++){
    for(let j=0;j<m;j++){
     const X=u-width/2+dx*(i+.5),Y=y-height/2+dy*(j+.5);
-    b(X,Y,front+.115,dx-.13,dy-.15,.056,[0x607d7a,0x526f72,0x6d8380][(i+j*2)%3],false);
+    b(X,Y,front+.115,dx-.13,dy-.15,.056,[0x538077,0x48716d,0x59807c][(i+j*2)%3],false);
     for(let k of [-1,1])b(X+dx*k/6,Y,front+.169,.057,dy,.059,trim,false);
     b(X,Y+.2*dy,front+.167,dx,.077,.072,plaster,false)
    }
   }
   for(let i=0;i<=n;i++)b(u-width/2+dx*i,y,front+.222,.16,height+.21,.18,white);
-  for(let j=0;j<=m;j++)b(u,y-height/2+dy*j,front+.23,width+.24,.171,.19,white)
+  for(let j=0;j<=m;j++){
+   const level=y-height/2+dy*j;
+   b(u,level,front+.23,width+.24,.171,.19,white);
+   b(u,level-.091,front+.216,width+.23,.042,.194,steel,false);
+   b(u,level+.079,front+.258,width+.28,.059,.253,trim)
+  }
  }
  function doors(b,y0,width,count){
   const step=width/count;
   b(0,y0+1.68,.14,width,3.36,.31,steel);
+  b(0,y0+.019,.507,width-.01,.041,.325,slate);
   for(let j=0;j<count;j++){
    const u=(j+.5-count/2)*step;
-   b(u,y0+2.88,.31,step-.1,.79,.058,glass,false);
+   b(u,y0+2.88,.31,step-.1,.79,.058,0x538077,false);
    for(const s of [-1,1]){
     const X=u+s*step/4;
-    b(X,y0+1.22,.318,step/2-.1,2.31,.057,0x526f72,false);
+    b(X,y0+1.22,.318,step/2-.1,2.31,.057,0x48716d,false);
     b(X,y0+.15,.354,step/2-.09,.17,.047,trim,false);
+    b(X,y0+1.34,.352,step/2-.144,.061,.009,0xb7d2c1,false);
     b(u+s*.136,y0+1.15,.421,.035,.84,.049,plaster);
     for(const h of [.77,1.53])b(u+s*.136,y0+h,.379,.048,.05,.085,plaster)
    }
@@ -40,11 +47,13 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
   const cap=Math.min(h,.135);
   if(h>cap)b(0,grade+(h-cap)/2,l,width,h-cap,run,0xaca398);
   b(0,grade+h-cap/2,l,width,cap,run,stone);
-  b(0,grade+h-.021,l+run/2+.014,width,.042,.028,0xa49b8e,false)
+  b(0,grade+h-.021,l+run/2+.014,width,.042,.028,0xa49b8e,false);
+  for(const inset of [.042,.076])b(0,grade+h+.002,l+run/2-inset,width-.16,.004,.014,0x766f64,false)
  }
  for(const dir of [westFace,pi]){
   const front=dir===pi,reach=(front?d:w)/2;
   const [wallX,wallZ]=at(x,z,dir,0,reach),b=local(wallX,wallZ,dir);
+  registerGymGlass(wallX,wallZ,dir,front?39.6:27.2);
   for(let j=0;j<5;j++){
    const u=(j%3-1+(j>=3?.5:0))*1.41;
    const [a,c]=at(wallX,wallZ,dir,u,.112+(j%2)*.075);
@@ -53,8 +62,8 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
    b(u,ring.position.y+.76,.082,.078,.088,.18,steel)
   }
   if(front){
-   const floor=4.275,landing=3.2,steps=23,run=.37,rise=(floor-grade)/steps;
-   const width=13.74,foot=landing+steps*run;
+   const {height:floor,landing,count:steps,tread:run,width}=gymNorthSteps;
+   const rise=(floor-grade)/steps,foot=landing+steps*run;
    // 03:37 侧窗上方的浅红腰线横贯北面，正中留玻璃门和挑檐。
    glazing(b,0,13.3,31.5,1.87,15,1);
    glazing(b,0,9.5,10.5,3.59,5,1);

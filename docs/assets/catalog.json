@@ -27,7 +27,7 @@
     {
       "id": "stadium",
       "kind": "generated",
-      "title": "操场主席台、训练器械与精英大道排水件",
+      "title": "操场主席台、训练器械、篮架、体育馆外部构件与精英大道排水件",
       "paths": [
         "modeling/stadium_build.py", "modeling/stadium/*.py",
         "web/assets/stadium/stadium.glb", "web/assets/stadium/manifest.json"

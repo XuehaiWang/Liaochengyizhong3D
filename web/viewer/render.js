@@ -16,7 +16,11 @@ function render(){
  updateStadium(pos);
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
+ // 两个渲染目标在采样前解绑，避免上一帧的反射进入另一个镜面。
+ gymUniforms.gymImage.value=null;
+ gymUniforms.gymFacing.value.set(0,0,0);
  reflectWater();
+ reflectGym();
  renderer.render(scene,camera);
  if(arrival.active&&gateDetail?.visible)arrival.drawn();
  $('#needle').style.transform='rotate('+(-camYaw)+'rad)';

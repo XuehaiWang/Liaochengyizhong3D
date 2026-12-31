@@ -4,6 +4,8 @@
 
 教学楼按年级区分走廊。筑梦楼用实墙，追梦楼和圆梦楼有窗。共用教室的采光窗、门扇和家具不随廊窗开关变化。重建三栋楼后，用 `#corridor`、`#chasecorridor`、`#yuansouth`、`#yuannorth` 检查墙窗、门洞和天井通道，三间教室分别检查陈设开关与行走净宽。西门与九龙池的风化效果按原材质限定范围，避免污染题字、校徽和水面。
 
+精英大道与东翼运动区共用[场地坐标](../web/plan/sports.js)。道路标线与雨水口参考本机照片 19，体育馆西窗和场地颜色参考照片 23，场馆北面沿用航拍。近景篮架、排水件和场馆构件随操场模型一起导出。验收时从精英大道进入球场，检查六场十二架的位置、篮圈方向、底座碰撞和西阶通行。排水件和金属构件细节为推定，体育馆内部暂不开放。
+
 | 可以同时进行的任务 | 工作文件 | 交付时核查 |
 | --- | --- | --- |
 | 追梦楼与圆梦楼的楼内衔接 | [分区](../modeling/wings/layout.py)和[构件](../modeling/wings/components/) | 两个门厅均能进出，分层地图、门洞和碰撞吻合 |
@@ -31,7 +33,8 @@ node tools/modules.mjs weather
 | 教学楼 | [圆梦楼平面](../modeling/wings/yuanmeng.py)、[追梦楼平面](../modeling/wings/zhuimeng.py)、[筑梦楼楼梯](../modeling/zhumeng/services/stairs.py)、[课桌](../modeling/zhumeng/interiors/desks.py) | 教室模板共用，改宽度要检查三栋楼 |
 | 室内交互 | [自动门](../web/indoor/model/doors.js)、[板书](../web/indoor/classroom/blackboards.js)、[楼层图](../web/indoor/wing-map/)、[移动](../web/indoor/tour/movement.js) | 楼层标高、门槛和可走区域 |
 | 精英大道 | [标线和路缘](../web/outdoor/campus/elite.js)、[橱窗](../web/outdoor/campus/noticeboards.js)、[五金](../modeling/stadium/drainage.py)、[路面磨损](../web/finish/streets.js) | 西口不挡路，转弯不压排水箅，教学楼和球场之间可以往返 |
-| 室外 | [场馆屋顶](../web/outdoor/architecture/gym-roof.js)、[篮球架](../web/outdoor/sports/hoop.js)、[车棚支架](../web/outdoor/parking/shelter-supports.js)、[西门花草](../web/outdoor/planting/west-gate.js) | [区域坐标](../web/plan/)、占地和遮挡 |
+| 体育馆与球场 | [西窗反射](../web/outdoor/architecture/gym-reflection.js)、[外部构件](../modeling/stadium/gym.py)、[篮架](../modeling/stadium/hoops.py)、[远景替身](../web/outdoor/sports/hoop.js) | 与操场共用导出包，检查西阶、圆台和十二个篮圈 |
+| 室外 | [场馆屋顶](../web/outdoor/architecture/gym-roof.js)、[车棚支架](../web/outdoor/parking/shelter-supports.js)、[西门花草](../web/outdoor/planting/west-gate.js) | [区域坐标](../web/plan/)、占地和遮挡 |
 | 操作与角色 | [键盘](../web/viewer/keyboard.js)、[摇杆](../web/viewer/joystick.js)、[鼠标锁定](../web/walk-view/pointer-lock.js)、[跟随相机](../web/walk-view/follow.js)、[猫步态](../web/cat/gait.js) | [输入和镜头状态](../web/viewer/state.js) |
 | 加载与显示 | [下载](../web/indoor/model/download.js)、[缓存](../web/indoor/model/cache.js)、[进度环](../web/styles/arrival.css)、[天空](../web/finish/sky.js)、[渲染](../web/viewer/render.js) | 首屏等待西门精模，贴图完成后才解除遮罩 |
 

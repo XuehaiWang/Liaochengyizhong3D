@@ -32,6 +32,12 @@ function cornerStepHeight(x,z){
   if(side>0)return .47*Math.min(1,along,side)
  }
  // 西侧低阶按踏面中心连接为缓坡，原地跳转和步行使用同一眼高。
+ const art=gymArtwork;
+ const distance=Math.hypot(x-art.x,z-art.z);
+ if(distance<art.radius+art.tread/2){
+  const step=clamp((art.radius+art.tread/2-distance)/art.tread,0,art.count);
+  return step*art.rise+Math.min(1,step)*(art.first-gymWestSteps.grade-art.rise)
+ }
  const e=gymWestSteps;
  const run=e.count*e.tread,foot=e.x-e.landing-run;
  if(Math.abs(z-e.z)<=e.width/2&&x<=e.x&&x>foot-e.tread/2){

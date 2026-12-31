@@ -11,5 +11,5 @@
  buildBasketballCourts(marks);
  buildSmallCourts(marks);
  buildTrackFence(outer);
- faces(marks.paint,marks.line).castShadow=false
+ trackSurface(faces(marks.paint,marks.line),'paint',0xf9f2de)
 })();

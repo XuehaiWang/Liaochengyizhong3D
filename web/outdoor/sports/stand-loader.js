@@ -1,4 +1,4 @@
-// 操场局部精模。沙坑和主席台的进入半径分别计算，西门首屏不请求本包。
+// 操场、篮架和场馆使用同一组近景实例，西门首屏不请求本包。
 async function loadStandModel(){
  const {data,g,buffer,attr}=await loadModelData('stadium');
  const mismatch=Object.entries(stadiumPlan).some(([key,value])=>
@@ -26,7 +26,7 @@ async function loadStandModel(){
    local.updateMatrix();
    mesh.setMatrixAt(index,local.matrix)
   });
-  mesh.castShadow=!/^(Jump|Road)/.test(part.name);
+  mesh.castShadow=!/^(Jump|Road|HoopPane|HoopCord)/.test(part.name);
   mesh.receiveShadow=true;
   group.add(mesh)
  }
@@ -43,8 +43,11 @@ async function loadStandModel(){
 
 let standModel=null,standLoading=false;
 function updateStadium(eye){
- const {x,z,sand}=stadiumPlan;
- const range=Math.min(Math.hypot(eye.x-x,eye.z-z,eye.y-3),
+ const {x,z,sand,hoops,gym}=stadiumPlan;
+ const east=Math.hypot(Math.max(0,Math.abs(eye.x-hoops.x)-hoops.width/2),
+                       Math.max(0,Math.abs(eye.z-hoops.z)-hoops.depth/2),eye.y);
+ const hall=Math.hypot(Math.max(0,gym[0]-eye.x,eye.x-gym[1]),Math.max(0,gym[2]-eye.z,eye.z-gym[3]),eye.y);
+ const range=Math.min(east+53,hall+61,Math.hypot(eye.x-x,eye.z-z,eye.y-3),
                       Math.hypot(eye.x-sand[0],eye.z-sand[1],eye.y)+44);
  if(!standLoading&&range<159){
   standLoading=true;

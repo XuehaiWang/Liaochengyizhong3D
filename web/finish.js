@@ -3,7 +3,7 @@
 const finish={
  paint:0,stone:1,mosaic:2,glass:3,asphalt:4,paving:5,lawn:6,roof:7,
  timber:8,stucco:9,bark:10,metal:11,track:12,turf:13,river:14,wall:15,rim:16,fan:17,rock:18,roofDeck:19,lamp:20,
- roadPaint:21,curb:27
+ roadPaint:21,gymTile:22,gymPane:23,gymEave:24,court:25,gymBanner:26,curb:27
 };
 const glazed=new Set([glass,0x718b8e,0x8fa1a4,0x768e92,0x81999b,0x72868a,0x98afb0,0x98b3b4,0x8ba6ab,0x9dbabc,0x9db5b3,0x607d7a,0x526f72,0x6d8380,0x475e68,0x495c5e]);
 const meadow=new Set([grass,0x9eb397,0x9fb095,0x8a9481,0x95aa82]);
@@ -26,13 +26,18 @@ function surfaceOf(c,type,w,h,d){
  if(glazed.has(c)&&h>.3)return finish.glass;
  if(c===road)return finish.asphalt;
  if(c===0xe6b448||c===0xece6d7)return finish.roadPaint;
+ if(c===0xe7dfd2||c===0xc69181||c===0xb2a798)return finish.gymTile;
+ if(c===0x538077||c===0x48716d||c===0x59807c)return finish.gymPane;
+ if(c===0x329e99)return finish.gymEave;
+ if(c===0xa53338)return finish.gymBanner;
  if(c===0xbab4a6||c===0xa69f93)return finish.curb;
+ if(c===0x81a591||c===0xb58271||c===0xd9cebe)return finish.court;
  if(c===0x98bebb)return finish.river;
  if(c===0x6799b2||c===0x508db3||c===0x5890b2||c===0x6595ac||c===0x39688b||c===0x75aeb0||c===0xb9cbc9)return finish.roof;
  if(c===0x999f91||c===0x857a67||c===0x998d7b)return finish.bark;
  if(c===0x99503d||c===0xbf7354||c===0xa2332f||c===0xad5c46||c===0x794126)return finish.timber;
  if(c===0x679443||c===0x4d7b3b)return finish.turf;
- if(c===0x497e9b||c===0xbd705b||c===0x81a591||c===0xb58271||c===0xd9cebe)return finish.track;
+ if(c===0x497e9b||c===0xbd705b)return finish.track;
  if(meadow.has(c))return finish.lawn;
  if(c===0xe6e7e1||c===0xdadfd8||c===0xc7aaa0||c===0xe0c4a6||c===0xd2cec3||c===0xe3ddce||c===0xe9dfce||c===0xb7ada1||c===stone&&w>1.9&&h<.38)return finish.paving;
  if((c===0xa64b40||c===0xeee5d6||c===roof||c===0xf0f0ec||c===0xe04d40||c===white&&w>3&&d>3))return finish.stucco;

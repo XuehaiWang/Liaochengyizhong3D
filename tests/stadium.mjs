@@ -38,3 +38,37 @@ test('主席台模型与清单、总图一致，窗户共用几何，网格带�
  deck.computeBoundingBox();
  assert.ok(Math.abs(deck.boundingBox.max.y-plan.deck)<.01)
 });
+
+test('十二个篮圈向内，框网共用变换，六对篮架紧贴各自的底座',async()=>{
+ const group=await load(), {hoops,hoopHardware:h}=plan;
+ const rim=group.getObjectByName('HoopRing');
+ const parts=['HoopPane','HoopSteel','HoopCord'].map(id=>group.getObjectByName(id));
+ assert.equal(rim.count,12);
+ assert.ok(parts[0].material.transparent&&!parts[0].material.depthWrite);
+ assert.ok(parts[2].geometry.index.count>1000);
+ for(const mesh of parts){
+  assert.equal(mesh.count,12);
+  assert.deepEqual(mesh.instanceMatrix.array,rim.instanceMatrix.array)
+ }
+ const mat=new T.Matrix4(),expected=new Set();
+ for(let i=0;i<rim.count;i++){
+  rim.getMatrixAt(i,mat);
+  const foot=new T.Vector3().applyMatrix4(mat).add(group.position);
+  const center=new T.Vector3(0,h.height,h.post+h.rim).applyMatrix4(mat).add(group.position);
+  const row=Math.round((foot.z-hoops.z)/hoops.dz);
+  const side=Math.sign(foot.x-hoops.x),z=hoops.z+row*hoops.dz;
+  const end=Math.sign(foot.z-z);
+  assert.ok(Math.abs(row)<=1&&Math.abs(foot.x-hoops.x-side*hoops.dx)<.001);
+  assert.ok(Math.abs(foot.z-z-end*(h.baseline+h.post))<.001);
+  assert.ok(Math.abs(center.z-z-end*(h.baseline-h.rim))<.001);
+  assert.ok(Math.abs(center.y-3.05)<.001);
+  expected.add([row,side,end].join('/'))
+ }
+ assert.equal(expected.size,12);
+ for(const [id,count] of Object.entries({GymDownpipe:4,GymLouvers:3,GymRail:1,
+    GymCanopy:1,RoadGrate:plan.drainX.length*2+4,RoadCover:6})){
+  const mesh=group.getObjectByName(id);
+  assert.equal(mesh.count,count,id);
+  assert.ok(mesh.geometry.attributes.normal.count>0)
+ }
+});

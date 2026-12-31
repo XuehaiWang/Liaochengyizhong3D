@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "stadium",
-  "name": "操场与精英大道排水",
-  "bytes": 1636348,
-  "sha256": "ffd86d9d8100a3738544c29c04a37ec8b46cfc08ec8ef04918dfdc5d64c7957d",
+  "name": "操场、球场与体育馆外部",
+  "bytes": 2181692,
+  "sha256": "2957880025a76fb8f772abce5cbece82c049f3db2831cc69f3b499f5ff67aea0",
   "plan": {
     "x": 0.5,
     "z": 243.5,
@@ -29,6 +29,44 @@
     ],
     "sandLength": 7.4,
     "sandWidth": 3.46,
+    "hoops": {
+      "x": 91.9,
+      "z": 193.65,
+      "width": 34.3,
+      "depth": 93.23,
+      "dx": 8.235,
+      "dz": 30.88
+    },
+    "hoopHardware": {
+      "baseline": 13.92,
+      "post": 1.15,
+      "board": 0.58,
+      "rim": 1.04,
+      "height": 3.05
+    },
+    "gym": [
+      127.3,
+      181.5,
+      131.7,
+      172.7
+    ],
+    "gymWestSteps": {
+      "x": 127.3,
+      "z": 152.2,
+      "landing": 2.4,
+      "tread": 0.46,
+      "count": 4,
+      "width": 12.3,
+      "height": 0.59,
+      "grade": 0.018
+    },
+    "gymNorthSteps": {
+      "height": 4.275,
+      "landing": 3.2,
+      "count": 23,
+      "tread": 0.37,
+      "width": 13.74
+    },
     "drainX": [
       10.65,
       25.6,

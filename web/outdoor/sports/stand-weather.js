@@ -102,6 +102,15 @@ const standWeather={
  `
 };
 function standMaterial(name){
+ if(name==='HoopPane'){
+  const glass=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.42,
+   depthWrite:false,roughness:.21,metalness:.09});
+  return sportsFinish('backboard',glass,standWeather.glass+' base+=vec3(.06,.16,.14);','.009')
+ }
+ if(name==='HoopCord'){
+  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});
+  return sportsFinish('cord',mat,'base*=.94+.21*grain+.12*grit;','.04')
+ }
  const type=name.endsWith('Plaster')?'plaster':name.endsWith('Glass')?'glass':
   name.endsWith('Stone')||name==='JumpRim'?'stone':name==='JumpSand'?'sand':'steel';
  const mat=new T.MeshStandardMaterial({vertexColors:true,metalness:type==='steel'?.21:.015,
