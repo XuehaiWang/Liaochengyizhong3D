@@ -101,11 +101,12 @@ def flush():
         finishes.uv_colors(mesh,m,vs,ts,us)
     cache.clear()
 
-def booth(include_plaques=True):
+def booth():
     layer('20_NameWall')
-    slab('brick',W['x'],W['x']+1.3,W['start'],W['end'],B['eave']-.09,B['eave']-.09)
+    # 西墙灰蓝面砖与值班室共用砖缝贴图，单独调整底色，避免吞掉金字的亮边。
+    slab('brick',W['x'],W['x']+1.3,W['start'],W['end'],B['eave']-.09,B['eave']-.09,(.32,.435,.61))
     import pavilion
-    pavilion.masonry(include_plaques)
+    pavilion.masonry()
 
 def ring(x,y,w,d,z,shape=4):
     if shape==4:return [(x+i*w/2,y+j*d/2,z) for i,j in sq]

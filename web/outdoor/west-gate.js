@@ -142,12 +142,13 @@ function westGateFinish(shader){
    outgoingLight+=ambient*(1.-modelStudy)*(1.-roughnessFactor*.8)*
      (metalnessFactor*diffuseColor.rgb*.66+vec3(.025+.084*edge));
    #ifdef GATE_GOLD
-    // 只给抛光字面补天空、檐影和地面反射。视线变化时亮带顺着笔锋移动。
-    float overhang=smoothstep(.08,.31,ray.y);
-    float sky=smoothstep(-.08,.09,ray.y)*(1.-overhang);
-    float road=1.-smoothstep(-.42,-.09,ray.y);
-    outgoingLight+=diffuseColor.rgb*metalnessFactor*(1.-modelStudy)*
-      (.11+sky*vec3(.76,.71,.55)+road*vec3(.32,.24,.13));
+    // 字面朝向不同，依次反射檐下暗部、窄条亮天和地面。沿折边保留高光。
+    float opening=smoothstep(-.055,.075,ray.y)*(1.-smoothstep(.17,.26,ray.y));
+    float ground=1.-smoothstep(-.52,-.13,ray.y);
+    float glint=1.-smoothstep(.0,.056,abs(ray.y-.135));
+    vec3 gold=diffuseColor.rgb*metalnessFactor;
+    outgoingLight+=gold*(.025+opening*vec3(1.38,1.21,.81)+ground*vec3(.65,.43,.18))
+      +glint*metalnessFactor*vec3(.65,.49,.22);
    #endif
   #endif
   #include <opaque_fragment>`)

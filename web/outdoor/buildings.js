@@ -296,9 +296,10 @@ function glassLink(){
  const {booth,wall,returns}=westGatePlan;
  const first=scene.children.length;
  showProxy='westgate';
- for(const [a,b,c,d] of [booth,wall]){
+ for(const footprint of [booth,wall]){
+  const [a,b,c,d]=footprint;
   const x=(a+b)/2,z=(c+d)/2;
-  box(x,1.36,z,b-a,2.75,d-c,0x8996a1);
+  box(x,1.36,z,b-a,2.75,d-c,footprint===wall?0x778ba3:0x8996a1);
   forbid(x,z,b-a,d-c,true)
  }
  // 两侧外墙接原校界。南段有一小段折返，北段埋入值班室背墙。
@@ -317,7 +318,7 @@ function glassLink(){
  const positions=[],indices=[];
  for(const [yz,triangles] of westGateLetters){
   const offset=positions.length/3;
-  for(let i=0;i<yz.length;i+=2)positions.push(wall[0]-.056,yz[i]/1000,yz[i+1]/1000);
+  for(let i=0;i<yz.length;i+=2)positions.push(wall[0]-.040,yz[i]/1000,yz[i+1]/1000);
   for(const i of triangles)indices.push(offset+i)
  }
  const letters=new T.BufferGeometry();
@@ -326,6 +327,22 @@ function glassLink(){
  const name=new T.Mesh(letters,new T.MeshBasicMaterial({color:0xffbe48}));
  name.name='westgate.letters';
  scene.add(name);
+ const badgePositions=[],badgeColors=[],badgeIndices=[];
+ for(const [color,xyz,triangles] of westGateBadge){
+  const offset=badgePositions.length/3;
+  for(let i=0;i<xyz.length;i+=3){
+   badgePositions.push(wall[0]-xyz[i]/1000,xyz[i+1]/1000,xyz[i+2]/1000);
+   badgeColors.push(...color)
+  }
+  for(const i of triangles)badgeIndices.push(offset+i)
+ }
+ const crest=new T.BufferGeometry();
+ crest.setAttribute('position',new T.Float32BufferAttribute(badgePositions,3));
+ crest.setAttribute('color',new T.Float32BufferAttribute(badgeColors,3));
+ crest.setIndex(badgeIndices);
+ const badge=new T.Mesh(crest,new T.MeshBasicMaterial({vertexColors:true}));
+ badge.name='westgate.badge';
+ scene.add(badge);
  for(const x of booth.slice(0,2)){
   cyl(x,1.38,-4.364,.148,2.73,0xa2332f);
   forbid(x,-4.364,.32,.32)

@@ -83,11 +83,11 @@ function matches(f, pattern) {
     p.startsWith('*') ? path[i].endsWith(p.slice(1)) : p === path[i]);
 }
 for (const f of new Set([...selected, ...served])) {
-  if (privateFiles.includes(f.split('/').at(-1)) || /^(?:web\/)?(?:output|private|modeling\/build)\//.test(f)
+  if (f.startsWith('images/') || privateFiles.includes(f.split('/').at(-1)) || /^(?:web\/)?(?:output|private|modeling\/build)\//.test(f)
       || /\.blend(?:\d+|@|~|\.tmp)$/i.test(f) || /(^|\/)\.env(?:\.(?!example$).*)?$/.test(f)) {
     errors.push('本地文件进入网页或 Git 范围 ' + f);
   }
-  if (/\.(?:jpe?g|png|heic|avif|webp|tiff?|mp4|mov|webm|gif|pdf|glb|gltf|blend|fbx|obj|ktx2|mp3|wav|woff2?)$/i.test(f)
+  if (/\.(?:jpe?g|png|heic|avif|webp|tiff?|mp4|mov|webm|gif|pdf|glb|gltf|npz|blend|fbx|obj|ktx2|mp3|wav|woff2?)$/i.test(f)
       || f.startsWith('web/vendor/') || f.startsWith('web/assets/')) {
     requireThat(assetPaths.some(p => matches(f, p)), '清单未登记 ' + f);
     if (git && served.includes(f)) requireThat(selected.has(f), '运行素材被 Git 忽略 ' + f);
