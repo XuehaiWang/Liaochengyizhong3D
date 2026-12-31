@@ -60,3 +60,51 @@ for(const mode of ['compressed','old','404','corrupt','blocked']){
   assert.equal(warnings.length,['old','compressed'].includes(mode)?0:1)
  })
 }
+
+for(const mode of ['reuse','broken','quota','disabled']){
+ test('压缩模型持久缓存 '+mode+'，按内容版本更新，存储异常不阻断显示',async()=>{
+  const network=[],store=new Map();
+  const root='https://example.org/campus/',url=root+base+file;
+  const old=root+base+'cat.0000000000000000.br.bin';
+  store.set(old,Uint8Array.of(1));
+  if(mode==='broken')store.set(url,new Uint8Array(compressed.length));
+  const caches={open:async name=>{
+   assert.equal(name,'lcyz-model-v1:/campus/assets/cat/');
+   if(mode==='disabled')throw Error('no storage');
+   return {
+    match:async key=>store.has(key)?new Response(store.get(key)):undefined,
+    put:async (key,response)=>{
+     if(mode==='quota')throw Error('full');
+     store.set(key,new Uint8Array(await response.arrayBuffer()))
+    },
+    keys:async()=>[...store.keys()].map(url=>({url})),
+    delete:async key=>store.delete(key.url||key)
+   }
+  }};
+  class Worker{
+   postMessage(message,transfer){
+    const {key,input,bytes,crc}=structuredClone(message,{transfer});
+    let data;
+    try{data={key,buffer:decodeGLB(new Uint8Array(input),bytes,crc)}}
+    catch(e){data={key,error:String(e)}}
+    this.onmessage({data})
+   }
+  }
+  const args={caches,document:{baseURI:root},URL,Response,Worker,WebAssembly,TextDecoder,clearTimeout,setTimeout:()=>0,
+   fetch:async path=>{
+    network.push(path);
+    if(path===base+'manifest.json')return {ok:true,json:()=>({...meta,brotli:br})};
+    assert.equal(path,base+file);
+    return {ok:true,arrayBuffer:()=>Uint8Array.from(compressed).buffer}
+   }};
+  for(let visit=0;visit<2;visit++){
+   const load=runInNewContext(loader,{...args});
+   assert.deepEqual(Buffer.from((await load('cat')).buffer),glb)
+  }
+  const saved=mode==='reuse'||mode==='broken';
+  assert.equal(network.filter(path=>path===base+file).length,saved?1:2);
+  assert.equal(network.filter(path=>path===base+'manifest.json').length,2);
+  assert.equal(store.has(old),!saved);
+  if(saved)assert.deepEqual(Buffer.from(store.get(url)),compressed)
+ })
+}
