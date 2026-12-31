@@ -1,5 +1,6 @@
 // 触屏摇杆和垂直移动按钮。
 const stick=$('#stick');
+$('#strike').onclick=()=>{if(!arrival.active)walkView.punch()};
 $('#leap').onpointerdown=e=>{
  if(arrival.active||e.button!==0)return;
  e.preventDefault();

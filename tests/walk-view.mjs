@@ -18,12 +18,36 @@ function setup(coarse=false){
   mode:'walk',lens:0,leavingShot:false,activePointers:new Map(),svg:()=>'',toast(){},
   tilt:(x,y)=>turns.push([x,y]),stopInput(){},closeMenus(){},ui:()=>view.sync()
  };
+ let punches=0;
+ state.loadCampusPerson=async()=>({
+  group:{},contact:{position:{},scale:{setScalar(){}}},pose(){return false},
+  strike(){punches++;return true}
+ });
+ Object.assign(state,{Zhu:{floorY:()=>0,inView:()=>false,cameraReach:()=>0},walkJump:{lift:0},
+  changed:false,pos:{},camYaw:0,camPitch:0,clamp:(n,a,b)=>Math.max(a,Math.min(b,n)),direction:()=>({x:0,z:-1})});
  const view=runInNewContext(source+'\ncreateWalkView()',state);
  const mode=name=>{state.mode=name;view.sync()};
  const grant=()=>{document.pointerLockElement=canvas;events.pointerlockchange()};
  view.sync();
- return {view,mode,grant,canvas,document,events,turns,$}
+ return {view,mode,grant,canvas,document,events,turns,$,punches:()=>punches}
 }
+
+test('锁定操作不会误出拳，只有第三人称步行接受攻击按键',async()=>{
+ const {view,grant,mode,punches,$}=setup();
+ assert.equal(view.punch(),false);
+ view.perspective();view.tick(.02);
+ await new Promise(resolve=>setImmediate(resolve));
+ view.apply();
+ const left={pointerType:'mouse',button:0};
+ assert.equal(view.pointer(left),true);assert.equal(punches(),0);
+ grant();view.pointer({...left,button:2});assert.equal(punches(),0);
+ view.pointer(left);assert.equal(punches(),1);
+ mode('fly');view.pointer(left);assert.equal(punches(),1);
+ assert.equal($('#strike').hidden,true);
+ const touch=setup(true);
+ touch.view.perspective();assert.equal(touch.$('#strike').hidden,false);
+ touch.mode('orbit');assert.equal(touch.$('#strike').hidden,true)
+});
 
 test('电脑和手机都从第一人称开始，飞行隐藏人称按钮，回到步行保留选择',()=>{
  for(const coarse of [false,true]){

@@ -64,6 +64,16 @@
       "review": "随项目自制模型一并确定源文件和导出资源的许可。"
     },
     {
+      "id": "local-person",
+      "kind": "generated",
+      "title": "本地人物及骨架",
+      "paths": ["modeling/person/*.py","web/assets/person/person.glb","web/assets/person/manifest.json"],
+      "build": "Blender 后台打开本机人物第四版，运行 modeling/person/export.py",
+      "usage": "以已确认的本机多视图角色母版为输入，只用于 person 分支的本机测试。",
+      "status": "review",
+      "review": "人物形象和动作未经公开发布确认，不能推送或并入部署分支。"
+    },
+    {
       "id": "tabby-cat",
       "kind": "generated",
       "title": "步行角色 · 橘白猫",

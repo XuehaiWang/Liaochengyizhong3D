@@ -1,5 +1,6 @@
 // 工具栏图标。
 const icons={
+ strike:'<path d="M5 12V7a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5l-3 5v3H8v-3l-5-5q-1-3 2-3l5 2m-1-5v3m4-5v5m4-4v4"/>',
  leap:'<path d="m5 10 7-7 7 7M12 4v12M4 21h16"/>',
  tabby:'<path d="M3 10V3l6 4q3-1 6 0l6-4v7c3 15-21 15-18 0Z"/><path d="M8 12v1m8-1v1m-5 3h2M12 7v2"/>',
  eye:'<path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',

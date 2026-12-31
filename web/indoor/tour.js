@@ -60,6 +60,13 @@ const Zhu=(()=>{
   if(before!==inView()){indoorNotice();ui()}
  }
  function cameraReach(dx,dz){return indoorCameraReach(tour,dx,dz)}
+ // 只读采样，不移动玩家，也不触发离台或切换楼层。
+ function stepDelta(dx,dz){
+  const {current:b,foot,kit}=tour,x=pos.x+dx,z=pos.z+dz;
+  const target=b?b.nav.height(x-b.ox,z-b.oz,foot,kit):cornerStepHeight(x,z);
+  const origin=b?foot:cornerStepHeight(pos.x,pos.z);
+  return target!=null&&target>=0&&Math.abs(target-origin)<=.26?target-origin:0
+ }
  function floorY(){return indoorFloorY(tour)}
  function update(){
   const active=inView(),room=active?tour.current.model.roomAt(pos):null;
@@ -93,5 +100,5 @@ const Zhu=(()=>{
    }
   }))
  }
- return {init,reset,inView,go,step,update,cameraReach,floorY,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit}}
+ return {init,reset,inView,go,step,update,cameraReach,floorY,stepDelta,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit}}
 })();

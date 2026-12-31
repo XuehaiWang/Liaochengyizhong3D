@@ -1,0 +1,36 @@
+# 本机第三人称人物
+
+只在 person 分支使用，母版与设定图留在本机的 output/。发布分支不包含人物。重建时用安装版 Blender 在后台打开已确认的第四版，只读原场景，脚本输出独立的网页模型与清单。网页按现有模型接口按需请求，第一人称起步不应读人物资源。
+
+- 按部位保留不同网格精度，面部、手掌与鞋的采样密度高于衬衫和裤子。按发根方向拟合发型外廓，抽取少量原发束轮廓。使用母版的预览顶点色，不打包原始照片或 4K 贴图。
+- 脚下位置由现有移动和跳跃物理决定，骨骼只控制姿态。用相同场景核验移动、转向、起跳、二段跳、落地和空击，检查首次加载量、室内镜头和拖动互斥。
+
+## 本机试玩
+
+进入西门按 V。人物行走、前后左右移动、跑步、冲刺、上楼、跳跃和下落沿用校园碰撞。鼠标锁定后的左键、拖动模式下的轻点、J 和触屏「出拳」只在人物第三人称触发空击。挥拳不判命中，不产生伤害。人物由 [动作](../../web/person/motion.js)、[组合拳](../../web/person/boxing.js) 和 [跟随相机](../../web/walk-view/follow.js) 共同驱动。站定转动镜头可以看到正脸。
+
+第一人称进入时不下载人物。第四版母版 378,078,815 字节，保留 72,482 根毛发及眉须、四个表情和原贴图。网页版本保留 548 条轮廓引导线、61,810 顶点、118,515 个三角面和 16 个关节。预览色存入顶点，法线每轴使用有符号 8 位数表示。实测 GLB 2,693,184 字节，发布格式的 Brotli 包为 1,488,778 字节。采用跟随视角的观看距离，极近特写仍使用本机母版。当前没有移植表情和单指关节，握拳使用整体形态键。
+
+## 重建网页模型
+
+在项目根目录运行，先保留另行编辑的网页模型。只需本机 Blender 4.5 和已确认的第四版工程，不调用付费接口。
+
+```powershell
+$blender = 'D:\Soft\blender\blender.exe'
+$portrait = 'output/characters/li-rongjun-multiview/portrait-detail/LiRongjun.blend'
+& $blender -b --factory-startup --disable-autoexec $portrait --python-exit-code 1 --python modeling/person/export.py
+node --test tests/person.mjs tests/walk-view.mjs tests/offline.mjs
+```
+
+[骨架和权重](rig.py)按这一版站姿定义。调整肩宽、袖口或手型后，应复查手指是否粘住裤缝，左右脚移动时是否接地。楼梯采样不改变玩家楼层。
+
+## 取出可编辑动作
+
+以下命令会更新本机 `output/characters/person-motion/` 的 Walker.glb、timeline.json 和 Walker.blend。个人编辑请先另存。重新导出动作只需要已有网页模型。
+
+```powershell
+node modeling/person/bake.mjs
+& 'D:\Soft\blender\blender.exe' -b --factory-startup --disable-autoexec --python-exit-code 1 --python modeling/person/scene.py
+```
+
+打开 Walker.blend，鼠标放在三维视图内，按空格播放。时间轴从第 0 帧开始，30 帧每秒，标记分别指向 12 段动作。移动在原地演示，保留跳跃和下落的高度。取景相机随骨盆上下运动。小键盘 0 可退出取景。若要编辑，先在右上角展开场景，显示 Armature，再到动作编辑器中选择相应片段。装入其他工程时优先导入 Walker.glb，只含人物、蒙皮、握拳形态键和动作，不带预览相机。不要把这个交换文件放入 web/。

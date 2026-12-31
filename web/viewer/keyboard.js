@@ -29,6 +29,8 @@ window.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT'&&['ArrowRight','ArrowLeft'].includes(e.code))return;
  if(['Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
+ if(e.code==='KeyJ'&&!e.target.isContentEditable&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)
+    &&$('#directory').hidden&&$('#about').hidden&&walkView.punch()){e.preventDefault();return}
  if(mode==='walk'&&e.code==='KeyV'){walkView.perspective();return}
  if(e.code==='KeyF'){walkView.toggleMouse();return}
  if(mode==='tour'&&e.code==='Space'){pauseTour();return}

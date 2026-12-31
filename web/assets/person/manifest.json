@@ -1,0 +1,10 @@
+{
+  "id": "person",
+  "name": "校园漫游人物",
+  "schema": 1,
+  "bytes": 2693184,
+  "vertices": 61810,
+  "triangles": 118515,
+  "hairGuides": 548,
+  "sha256": "9a58df7ab4711ecec1c62d9eacc9b668437ee4c570ebb4e17d8756b101a0b41f"
+}

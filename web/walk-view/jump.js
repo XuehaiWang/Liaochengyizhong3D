@@ -36,6 +36,7 @@ const walkJump=(()=>{
  }
  return {
   reset,takeOff,depart,tick,
+  get jumps(){return used},
   get airborne(){return airborne},
   get velocity(){return velocity},
   get feet(){return airborne?y:Zhu.floorY()},

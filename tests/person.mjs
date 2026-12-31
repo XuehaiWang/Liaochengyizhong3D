@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {createHash} from 'node:crypto';
+import {readBytes as read} from '../tools/modules.mjs';
+
+const realm={Int8Array,Uint8Array,Uint16Array,Uint32Array,Float32Array};
+const T=runInNewContext(read('vendor/three.min.js')+'\nTHREE',realm);
+const meta=JSON.parse(read('assets/person/manifest.json')),model=read('assets/person/person.glb');
+const api=runInNewContext(read('indoor/model.js')+'\n'+read('person.js')+
+ '\n;({loadCampusPerson,personBoxing})',{
+ ...realm,T,TextDecoder,scene:new T.Scene(),shadowMat:new T.MeshBasicMaterial(),
+ pi:Math.PI,tau:Math.PI*2,clamp:T.MathUtils.clamp,mix:T.MathUtils.lerp,
+ fetch:async path=>{
+  assert.match(path,/^assets\/person\/(manifest\.json|person\.glb)$/);
+  return {ok:true,json:()=>meta,arrayBuffer:()=>model.buffer.slice(model.byteOffset,model.byteOffset+model.length)}
+ }
+});
+async function sample(){
+ const actor=await api.loadCampusPerson(),body=actor.group.getObjectByName('Walker'),point=new T.Vector3();
+ const pose=(dt,lift=0,speed=0,jumps=0,terrain)=>actor.pose(point,lift,0,dt,false,false,lift,speed,jumps,terrain);
+ function bone(name){return body.skeleton.getBoneByName(name).getWorldPosition(new T.Vector3()).sub(point)}
+ actor.pose(point,0,0,0,true,false);
+ return {actor,body,point,pose,bone}
+}
+
+test('轻量人物的骨架、颜色和压缩法线可直接用于蒙皮',async()=>{
+ const {body}=await sample(),g=body.geometry;
+ assert.equal(createHash('sha256').update(model).digest('hex'),meta.sha256);
+ assert.equal(meta.vertices,g.attributes.position.count);
+ assert.equal(g.index.count,meta.triangles*3);
+ assert.equal(body.skeleton.bones.length,16);
+ assert.equal(g.attributes.color.count,meta.vertices);
+ const n=new T.Vector3(),w=new T.Vector4();
+ for(let i=0;i<meta.vertices;i++){
+  assert.ok(Math.abs(n.fromBufferAttribute(g.attributes.normal,i).length()-1)<.009);
+  w.fromBufferAttribute(g.attributes.skinWeight,i);
+  assert.ok(Math.abs(w.x+w.y+w.z+w.w-1)<1e-5)
+ }
+});
+
+test('刺拳、后手直拳与摆拳依次伸出，手指不再拉向裤腿，收拳后复位',async()=>{
+ const {actor,body,pose,bone}=await sample();
+ const g=body.geometry,q=new T.Vector3(),p=g.attributes.position;
+ for(const [hand,reach] of [['L',-.45],['R',-.45],['L',-.31]]){
+  actor.strike();pose(.18);actor.group.updateMatrixWorld(true);
+  assert.equal(body.morphTargetInfluences[0],1);
+  const wrist=bone('hand'+hand);
+  assert.ok(wrist.z<reach&&wrist.y>1.32);
+  for(let i=0;i<p.count;i++){
+   if(Math.abs(p.getX(i))<.192||p.getY(i)<.67||p.getY(i)>.85||g.attributes.color.getX(i)<.08)continue;
+   body.getVertexPosition(i,q);
+   assert.ok(q.y>1.08&&Number.isFinite(q.z),'出拳时双手不能与裤子相连')
+  }
+  pose(.38)
+ }
+ pose(1);
+ assert.equal(body.morphTargetInfluences[0],0);
+ assert.ok(bone('handL').y<.91)
+});
+
+test('连点只暂存下一次出拳，失焦清除未完成的连击',()=>{
+ const combo=api.personBoxing();
+ combo.strike();combo.sample(.11);
+ for(let i=0;i<10;i++)combo.strike();
+ assert.equal(combo.sample(.31).side,1);
+ assert.equal(combo.sample(.51).side,1);
+ combo.relax();assert.equal(combo.sample(.01).active,false);
+ combo.strike();assert.equal(combo.sample(.11).side,-1)
+});
+
+test('支撑脚踏地，楼梯左右脚分别采样，二段跳换腿，落地屈膝回正',async()=>{
+ const {actor,point,body,pose,bone}=await sample();
+ const rest=bone('pelvis').y,p=body.geometry.attributes.position;
+ const soles=[],q=new T.Vector3();
+ for(let i=0;i<p.count;i++)if(p.getY(i)<.012)soles.push(i);
+ for(const speed of [0,2.16,3.65,9.49]){
+  for(let i=0;i<22;i++){
+   point.z-=speed/60;pose(1/60);actor.group.updateMatrixWorld(true);
+   let low=1;
+   for(const j of soles)low=Math.min(low,body.getVertexPosition(j,q).y);
+   assert.ok(Math.abs(low)<.013,'支撑脚偏差 '+low)
+  }
+ }
+ actor.pose(point,0,0,0,true,false);
+ pose(.03,0,0,0,x=>x<0?.12:0);
+ assert.ok(bone('footL').y-bone('footR').y>.11);
+ pose(.05,.58,4,1);assert.ok(bone('kneeL').y>bone('kneeR').y);
+ pose(.05,.76,5,2);assert.ok(bone('kneeR').y>bone('kneeL').y);
+ pose(.04,.15,-4,2);pose(.095);
+ assert.ok(bone('pelvis').y<rest-.05);
+ pose(.25);assert.ok(Math.abs(bone('pelvis').y-rest)<.002)
+});

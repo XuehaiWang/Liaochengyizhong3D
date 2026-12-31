@@ -24,7 +24,9 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{
  let p=activePointers.get(e.pointerId);activePointers.delete(e.pointerId);
- if(!p||touchMoved||p.pan||mode==='tour')return;
+ if(!p||touchMoved||mode==='tour')return;
+ if(e.pointerType==='mouse'&&e.button===0&&walkView.punch()){lastTap=0;return}
+ if(p.pan)return;
  let now=performance.now();
  if(now-lastTap<370&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<27){lastTap=0;land(e.offsetX,e.offsetY)}
  else{lastTap=now;lastXY=[e.clientX,e.clientY]}

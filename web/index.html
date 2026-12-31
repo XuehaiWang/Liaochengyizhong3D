@@ -134,7 +134,7 @@
  <button id="minimap" title="收起小地图" data-i="close"></button>
 </div>
 <div id="stick" hidden><div></div></div>
-<div id="vertical" class="pill stack" hidden><button id="leap" data-i="leap" title="跳跃，空中再按二段跳" hidden><span>跳跃</span></button><button id="rise" data-i="up" title="上升"></button><button id="fall" data-i="down" title="下降"></button></div>
+<div id="vertical" class="pill stack" hidden><button id="strike" data-i="strike" title="轻点出拳，连点组合拳" hidden><span>出拳</span></button><button id="leap" data-i="leap" title="跳跃，空中再按二段跳" hidden><span>跳跃</span></button><button id="rise" data-i="up" title="上升"></button><button id="fall" data-i="down" title="下降"></button></div>
 <button class="pill" id="entry" hidden><span id="entryName">走进教学楼</span> <i data-i="go"></i></button>
 <aside id="inside" hidden aria-label="教学楼分层漫游">
  <div><b id="roomName">筑梦楼</b><button id="exitBuilding" title="回到本楼门外">回到室外</button></div>
@@ -190,7 +190,7 @@
  <div class="scroll">
   <div class="spec"><b>双街老校区</b>　校园复原 · 07</div>
   <p><b>鸟瞰</b>　拖动旋转，滚轮或双指缩放，右键或双指平移。双击地面进入步行，点地标直达对应视角。</p>
-  <p><b>步行视角</b>　默认第一人称。按 V 或点上方的人称按钮，切换到橘白猫跟随视角，再按一次切回。</p>
+  <p><b>步行视角</b>　默认第一人称。按 V 或点上方的人称按钮，切换到人物跟随视角，再按一次切回。第三人称下轻点鼠标左键或触屏「出拳」，连续点按可打出刺拳、直拳和摆拳。首次点击锁定鼠标及拖动转向不会出拳。按 J 也可出拳。</p>
   <p><b>步行与飞行</b>　电脑首次点击画面或按 3 进入飞行时锁定鼠标，移动鼠标即可转向。按 F 或点上方鼠标按钮切换锁定和拖动。按 Esc 释放鼠标。手机用左侧摇杆移动，滑动画面转向。</p>
   <p><b>移动</b>　WASD 或方向键移动，Shift 加速。步行时按空格跳跃，在空中再按一次二段跳。手机点右侧「跳跃」。飞行时 E 上升、Q 下降，也可以用手机右侧的升降按钮。小地图可点选位置。</p>
   <p><b>导览</b>　自动从西门走到操场。可暂停、拖动进度条，或随时切换到步行。按 H 回到全景，L 切换地标，P 保存照片。</p>
@@ -478,6 +478,9 @@
 <script src="indoor/tour.js"></script>
 <script src="cat/gait.js"></script>
 <script src="cat.js"></script>
+<script src="person/boxing.js"></script>
+<script src="person/motion.js"></script>
+<script src="person.js"></script>
 <script src="walk-view/jump.js"></script>
 <script src="walk-view/follow.js"></script>
 <script src="walk-view/pointer-lock.js"></script>

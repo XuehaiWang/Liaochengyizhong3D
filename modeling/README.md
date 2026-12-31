@@ -12,7 +12,7 @@
 | 北院 | [大屏](north/display.py) · [楼顶红字](north/inscription.py) · [地理园](north/garden.py) · [停车棚](north/shelter.py) · [连廊](north/bridge.py) |
 | 操场与主席台 | [台口与檐顶](stadium/stage.py) · [双梯](stadium/stairs.py) · [侧楼](stadium/wings.py) · [沙坑与器械](stadium/grounds.py) |
 | 精英大道和运动区 | [道路五金](stadium/drainage.py) · [篮架、篮板和篮网](stadium/hoops.py) · [体育馆外部细节](stadium/gym.py) |
-| 南庭与角色 | [九龙池和双廊](south/) · [橘白猫](tabby/) |
+| 南庭与角色 | [九龙池和双廊](south/) · [橘白猫](tabby/) · [本机人物](person/) |
 | 共用网格 | [几何入口](geometry.py) · [材质、组批和倒角](meshkit/) |
 
 本目录的 Python 脚本生成 Blender 工程。修改公共几何或布局后可以在本地重建。网页从同一次构建读取几何与碰撞数据。
@@ -85,6 +85,8 @@ node build.mjs
 从两座转角门厅的北面进入，分别向大道走出，再反向进入。沿追梦楼南廊走到东端，在圆梦楼一层由北翼绕天井走到南翼。检查点图换位、关闭陈设、换层、门扇和栏板边界。[两楼自动测试](../tests/wings.mjs) 会逐层核对房间可达性。
 
 ## 步行角色
+
+`person` 分支的[人物模型和动作](person/README.md)使用单独的本机母版，不随全校自动重建。下方的橘白猫仍可通过 `?avatar=cat` 选择。
 
 [橘白猫](cat_build.py) 单独用 `node tools/model.mjs cat` 构建，生成可编辑的 `modeling/build/cat.blend` 与网页用的 `web/assets/cat/`。角色随步行者移动，不放入校区静态总装。用模型部件的局部原点控制步态，朝 Blender +Y 行进，导出后朝 Three.js −Z。角色脚下沿用室内楼层和室外台阶标高，第三人称镜头单独检测遮挡。检查时重点看四脚着地、贴墙收镜、楼梯和切换人称后位置是否保持。
 
