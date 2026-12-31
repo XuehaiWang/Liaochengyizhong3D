@@ -1,10 +1,9 @@
 // 室内地图的分区、点击、朝向和落点不依赖 GPU。
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readScript as read} from '../tools/modules.mjs';
 
-const read = name => readFileSync(new URL('../web/'+name, import.meta.url),'utf8');
 const T = runInNewContext(read('vendor/three.min.js')+'\nTHREE');
 function canvas(){
   const context = new Proxy({}, {get:(ctx,prop)=>ctx[prop]??(()=>{})});

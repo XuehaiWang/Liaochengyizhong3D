@@ -84,7 +84,7 @@ node tools/preview.mjs
 | 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#五个工程的总装) |
 | 修改九龙池的双廊、假山和天鹅石雕 | [南庭建模](modeling/README.md#南庭九龙池) · [照片视角](docs/tour.md#南庭九龙池) |
 | 修改教室、门窗、楼梯或楼层 | [Blender 建模源码](modeling/) · [室内交互](web/indoor/) · [网页模型](web/assets/) |
-| 改进操作、地图或页面 | [相机与导航](web/viewer.js) · [页面](web/index.html) · [样式](web/style.css) |
-| 导出模型、预览和验证 | [工具](tools/) · [测试](tests/) · [并行分工](docs/parallel.md) |
+| 改进操作、地图或页面 | [相机与导航](web/viewer/) · [操作](web/walk-view/) · [页面](web/index.html) · [样式](web/styles/) |
+| 导出模型、预览和验证 | [工具](tools/) · [测试](tests/) · [按部件找源码与并行分工](docs/parallel.md#按部件找源码) |
 
 代码与模型的许可仍待选定，第三方内容适用各自条款。见[素材清单](docs/assets/README.md)和[第三方说明](THIRD_PARTY_NOTICES.md)。

@@ -1,5 +1,6 @@
 // 各楼独立写入自己的工程、GLB 与清单。--parallel 可并行构建多栋楼。
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import {readScript} from './modules.mjs';
 import { runInNewContext } from 'node:vm';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -27,7 +28,7 @@ function build(id) {
   const script = scripts[id] || 'assemble.py';
   let argument = id;
   if (id === 'campus') {
-    const plan = readFileSync(new URL('../web/plan.js', import.meta.url),'utf8');
+    const plan = readScript('plan.js');
     const {site,south} = runInNewContext(plan+'\n({site:sitePlan,south:southPool})');
     const corner = key => [site[key][0],site[key][2]];
     argument = JSON.stringify({zhumeng:corner('build'),zhuimeng:corner('chase'),yuanmeng:corner('yuanN'),westgate:[0,0],south});

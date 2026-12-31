@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readScript} from '../tools/modules.mjs';
 import {runInNewContext} from 'node:vm';
 
-const source=readFileSync(new URL('../web/walk-view.js',import.meta.url),'utf8');
+const source=readScript('walk-view.js');
 function setup(coarse=false){
  const elements={},events={},turns=[];
  const $=id=>elements[id]??={setAttribute(){}};

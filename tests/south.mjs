@@ -1,12 +1,11 @@
 // 用网页读取路径检查共享几何、石雕朝向及南庭材质，避免预览时重复叠加简模。
-import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {T} from './support/indoor-model.mjs';
+import {readBytes as read} from '../tools/modules.mjs';
 
-const read=name=>readFileSync(new URL('../web/'+name,import.meta.url));
 const southPool=runInNewContext(read('plan.js')+'\nsouthPool');
 const source=['indoor/model.js','outdoor/south-pool.js'].map(name=>read(name).toString()).join('\n');
 const context={

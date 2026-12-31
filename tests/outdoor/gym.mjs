@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {campusScene, roundTrip} from '../support/outdoor-scene.mjs';
+const {pos, move, setWalk, allowed, gymWestSteps, sitePlan, scene, T} = campusScene;
+
+test('东翼场馆西侧低阶平稳上下，平台两侧、北面高阶和红楼外梯不可横穿', () => {
+  const {x,z,count,tread,width,height,landing,grade}=gymWestSteps;
+  const foot=x-landing-count*tread;
+  for (const dz of [0,-width/2+1,width/2-1]) {
+    const path=[[foot-1,z+dz]];
+    for(let j=0;j<count;j++) path.push([foot+(j+.5)*tread,z+dz]);
+    path.push([x-1,z+dz]);
+    roundTrip(path);
+    for(const dir of [1,-1]){
+      setWalk(dir===1?foot-.8:x-1,z+dz);
+      const n=80,dx=dir*(x-1-foot+.8)/n;
+      for(let i=0;i<n;i++){
+        const y=pos.y;
+        move(dx,0);
+        assert.ok((pos.y-y)*dir>=-1e-6 && Math.abs(pos.y-y)<.025,'踏步处视角突跳');
+      }
+      assert.ok(Math.abs(pos.y-(1.74+(dir===1?height-grade:0)))<1e-6);
+    }
+  }
+  assert.ok(!allowed(x-.48,z),'场馆玻璃门');
+  for (const s of [-1,1]) assert.ok(!allowed(x-1,z+s*width/2),'平台侧沿');
+  assert.ok(!allowed(154.4,120.3) && !allowed(173.2,115.5),'北面高阶和外梯');
+});
+
+test('东翼场馆南侧和校墙间能绕蓝顶配楼一圈，两端均不能穿进窗台',()=>{
+  const [l,r,n,s]=sitePlan.gymLow;
+  const north=sitePlan.gym[3],mid=(n+north)/2;
+  for(const z of [north+.86,mid,n-.86])roundTrip([[120,z],[183,z]]);
+  roundTrip([[120,mid],[l-1.12,mid],[l-1.12,s+1.27],[r+1.12,s+.92],
+    [r+1.12,mid],[120,mid]]);
+  for(const x of [l+1.2,(l+r)/2,r-.78]){
+    assert.ok(!allowed(x,n-.5)&&!allowed(x,s+.5));
+    assert.ok(allowed(x,s+.93));
+  }
+  for(const x of [l-.5,r+.5])assert.ok(!allowed(x,(n+s)/2));
+  setWalk(r+1.12,s+.92);
+  move(0,2);
+  assert.ok(pos.z<s+1.3&&pos.z>s+.91);
+});
+
+test('北院和东翼两座蓝顶的山墙承接屋脊，两坡由中间向两侧下降',()=>{
+  scene.updateMatrixWorld(true);
+  const pieces=scene.children.filter(m=>m.visible&&m.isInstancedMesh);
+  for(const id of ['gymLow','blue']){
+    const [l,r,n,s,count]=sitePlan[id],z=(n+s)/2,h=3.82*count;
+    const gable=scene.getObjectByName('gable-'+id);
+    assert.ok(gable);
+    for(const dir of [-1,1]){
+      const end=dir===1?r:l;
+      for(const u of [-.18,0,.18]){
+        const ray=new T.Raycaster(new T.Vector3(end+dir,h+1,z+u*(s-n)),new T.Vector3(-dir,0,0),0,2);
+        const hit=ray.intersectObject(gable,false)[0];
+        assert.ok(hit&&Math.abs(hit.point.x-end)<.001);
+      }
+      let previous=h+4;
+      for(const t of [0,.08,.22,.37,.48]){
+        const eye=new T.Vector3((l+r)/2+.28,h+4,z+dir*t*(s-n));
+        const hit=new T.Raycaster(eye,new T.Vector3(0,-1,0),0,4).intersectObjects(pieces,false)[0];
+        assert.ok(hit&&hit.point.y<previous-.05&&hit.point.y>h+.83);
+        previous=hit.point.y;
+      }
+    }
+  }
+});

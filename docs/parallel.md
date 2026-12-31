@@ -4,12 +4,46 @@
 
 | 可以同时进行的任务 | 工作文件 | 交付时核查 |
 | --- | --- | --- |
-| 追梦楼与圆梦楼的楼内衔接 | [分区](../modeling/wings/layout.py)和[构件](../modeling/wings/shapes.py) | 两个门厅均能进出，分层地图、门洞和碰撞吻合 |
+| 追梦楼与圆梦楼的楼内衔接 | [分区](../modeling/wings/layout.py)和[构件](../modeling/wings/components/) | 两个门厅均能进出，分层地图、门洞和碰撞吻合 |
 | 行知楼与折廊 | [影像记录](evidence/xingzhi.md)、[南廊](../web/indoor/south-corridors.js) | 先对照屋面转折、廊板和窗框。室内连通楼层、楼梯和教室数量待核 |
-| 东翼场馆 | [场馆主体和红楼](../web/outdoor/architecture.js) | 对照 03:37 与 05:09 两个航拍机位，另从地面检查平台、外梯与栏杆 |
-| 停车棚 | [车棚及沿街面](../web/outdoor/parking.js) | 对照 02:02 远景，分别从两处柱间进出，检查檐口、支架、红墙和绿带 |
-| 运动区与园景 | [球场](../web/outdoor/sports.js)、[园景](../web/outdoor/gardens.js)、[种植](../web/outdoor/planting.js) | 八道分别双向绕圈，地理园可绕行，双廊可穿至池畔，检查树冠与构件 |
+| 东翼场馆 | [场馆主体](../web/outdoor/architecture/gymnasium.js)和[南翼](../web/outdoor/buildings/gym-south-wing.js) | 对照 03:37 与 05:09 两个航拍机位，另从地面检查平台、外梯与栏杆 |
+| 停车棚 | [车棚及沿街面](../web/outdoor/parking/) | 对照 02:02 远景，分别从两处柱间进出，检查檐口、支架、红墙和绿带 |
+| 运动区与园景 | [球场](../web/outdoor/sports/)、[园景](../web/outdoor/gardens/)、[种植](../web/outdoor/planting/) | 八道分别双向绕圈，地理园可绕行，双廊可穿至池畔，检查树冠与构件 |
 | 漫游与测试 | [室外检查](../tests/outdoor.mjs)、[室内检查](../tests/wings.mjs) | 同时覆盖简模和三栋楼都已载入的离线版，分别试宽屏和窄屏 |
+
+## 按部件找源码
+
+从要改的部件开始。用中文、路径片段或函数名查找网页和 Blender 源文件。省略关键词会列出全部条目。命令只读本机源码。
+
+```sh
+node tools/modules.mjs 双廊
+node tools/modules.mjs 保安亭
+node tools/modules.mjs weather
+```
+
+| 想调整的部件 | 可以分给不同人的文件 | 需要一起确认的边界 |
+| --- | --- | --- |
+| 西门保安亭 | [窗](../modeling/westgate/guardhouse/windows.py)、[值班室](../modeling/westgate/guardhouse/duty.py)、[柱](../modeling/westgate/guardhouse/columns.py)、[高校牌匾](../modeling/westgate/plaques.py) | 窗洞和墙体、入口与行走范围 |
+| 九龙池 | [湖石](../modeling/south/rockery.py)、[天鹅](../modeling/south/swan.py)、[廊柱](../modeling/south/arcade.py)、[瓦面](../modeling/south/tiles.py)、[石材做旧](../web/outdoor/south-pool/weather-stone.js) | 共用水位、柱脚高度和池心 |
+| 教学楼 | [圆梦楼平面](../modeling/wings/yuanmeng.py)、[追梦楼平面](../modeling/wings/zhuimeng.py)、[筑梦楼楼梯](../modeling/zhumeng/services/stairs.py)、[课桌](../modeling/zhumeng/interiors/desks.py) | 教室模板共用，改宽度要检查三栋楼 |
+| 室内交互 | [自动门](../web/indoor/model/doors.js)、[板书](../web/indoor/classroom/blackboards.js)、[楼层图](../web/indoor/wing-map/)、[移动](../web/indoor/tour/movement.js) | 楼层标高、门槛和可走区域 |
+| 室外 | [场馆屋顶](../web/outdoor/architecture/gym-roof.js)、[篮球架](../web/outdoor/sports/hoop.js)、[车棚支架](../web/outdoor/parking/shelter-supports.js)、[西门花草](../web/outdoor/planting/west-gate.js) | [区域坐标](../web/plan/)、占地和遮挡 |
+| 操作与角色 | [键盘](../web/viewer/keyboard.js)、[摇杆](../web/viewer/joystick.js)、[鼠标锁定](../web/walk-view/pointer-lock.js)、[跟随相机](../web/walk-view/follow.js)、[猫步态](../web/cat/gait.js) | [输入和镜头状态](../web/viewer/state.js) |
+| 加载与显示 | [下载](../web/indoor/model/download.js)、[缓存](../web/indoor/model/cache.js)、[进度环](../web/styles/arrival.css)、[天空](../web/finish/sky.js)、[渲染](../web/viewer/render.js) | 首屏等待西门精模，贴图完成后才解除遮罩 |
+
+### 改已有部件
+
+直接修改对应小文件。本机预览按源文件加载，刷新页面就会重新索引。测试可以只跑一个地点，例如 `node --test tests/outdoor/jiulong.mjs tests/south.mjs`。室外各地点的检查放在 [tests/outdoor/](../tests/outdoor/)，共用一套场景装配。
+
+**同一栋楼或区域仍导出一套模型**。两人分别修改天鹅和湖石时，各自调试源码，由集成者合并两份源码后用 `node tools/model.mjs south` 统一导出。不要用其中一人的 GLB 覆盖另一人的结果。只调整网页做旧效果时不需要导出模型。
+
+### 增加部件
+
+1. 在入口的同名目录添加一个职责明确的文件，例如 `web/outdoor/south-pool/`。第一行用中文写地点和部件。Blender 部件从本区装配脚本显式导入。
+2. 网页脚本按执行顺序登记在 [index.html](../web/index.html) 对应组内。组内文件保持连续，依赖先于首次调用。网页仍用共享作用域的经典脚本，内部状态放在函数内，对外函数名带区域含义。样式按覆盖顺序登记在 [style.css](../web/style.css)。
+3. 新的室外测试在 [tests/outdoor.mjs](../tests/outdoor.mjs) 登记。运行 `node --test tests/modules.mjs` 检查文件遗漏、重复函数、装配顺序及发布包，再执行[联合检查](#合到同一版)。
+
+入口、共享坐标、材质和渲染器是共同依赖。调整这些文件时先确定影响范围。上线打包按[发布说明](../tools/deploy/README.md#网页模块打包)合并脚本，源码保持分开。
 
 ## 各自调试
 
@@ -39,10 +73,10 @@ node ../campus-gate/tools/preview.mjs --port=4192
 
 | 谁改 | 维护范围 | 单独检查 |
 | --- | --- | --- |
-| 九龙池 | [Blender 源码](../modeling/south_build.py)、[导出目录](../web/assets/south/)、[区域脚本](../web/outdoor/south-pool.js) | `node --test tests/south.mjs` |
+| 九龙池 | [Blender 源码](../modeling/south/)、[导出目录](../web/assets/south/)、[区域脚本](../web/outdoor/south-pool/) | `node --test tests/south.mjs` |
 | 西门 | [建模目录](../modeling/westgate/)、[导出目录](../web/assets/westgate/)、[精模加载](../web/outdoor/west-gate.js) | `node --test tests/westgate.mjs` |
-| 共用场景 | [总图](../web/plan.js)、[场景](../web/scene.js)、[导航和相机](../web/viewer.js)、[水面](../web/outdoor/landscape.js) | `node --test tests/outdoor.mjs` |
-| 输入与启动 | [步行视角](../web/walk-view.js)、[加载界面](../web/arrival.js)、[模型读取](../web/indoor/model.js) | `node --test tests/walk-view.mjs tests/arrival.mjs tests/brotli.mjs` |
+| 共用场景 | [总图](../web/plan.js)、[场景](../web/scene.js)、[导航和相机](../web/viewer/)、[水面](../web/outdoor/landscape.js) | `node --test tests/outdoor.mjs` |
+| 输入与启动 | [步行视角](../web/walk-view.js)、[加载界面](../web/arrival.js)、[模型读取](../web/indoor/model/) | `node --test tests/walk-view.mjs tests/arrival.mjs tests/brotli.mjs` |
 
 九龙池只对外提供 `JiulongPool`。建模者改池石、廊柱或做旧时，在本区脚本和源模型内调整。修改 Blender 源码后用 `node tools/model.mjs south` 重建本区，模型与清单一起提交。
 
@@ -50,7 +84,7 @@ node ../campus-gate/tools/preview.mjs --port=4192
 - `heightAt(x,z)` 只报告本区地面高度。区外返回 `null`，继续由其他地形处理。
 - `load()` 读取本区模型。用 `update(eye)` 根据相机位置切换远近景，并在离开时恢复阴影范围。
 
-共享入口、光照和池心坐标仍会影响其他区域。修改边界前先约定连接点与高度，改完联合测试两侧。其他区域可按同样方式逐步迁移。
+共享入口、光照和池心坐标仍会影响其他区域。修改边界前先约定连接点与高度，改完联合测试两侧。
 
 ## 并行导出
 

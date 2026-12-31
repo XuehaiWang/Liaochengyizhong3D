@@ -1,0 +1,32 @@
+/* 室内房间与楼层 */
+/* 室内控件保持在原有视口留白内。小屏只保留一排楼层。 */
+#entry,#inside{position:fixed;z-index:4;left:var(--gap);top:calc(100px + env(safe-area-inset-top));color:white;background:rgba(11,35,39,.8);backdrop-filter:blur(14px);box-shadow:0 2px 16px #0f232321,inset 0 0 0 1px #fff3}
+#entry{padding:12px 16px;gap:8px;color:#ffe0a1;font-weight:600}
+#entry svg{width:16px;height:16px}
+#inside{width:263px;border-radius:17px;padding:11px 12px;display:grid;gap:8px;font-size:13px}
+#inside>div{display:flex;align-items:center;justify-content:space-between;gap:3px}
+#roomName{font-weight:550;letter-spacing:.6px;padding-left:4px}
+#exitBuilding{font-size:12px;color:#ffdf9f;padding:3px 6px}
+.levels button{height:31px;border-radius:10px;padding:0 9px;font-size:12px;font-weight:550}
+#kit{background:#effbf018;font-weight:480}
+.levels button[aria-pressed="true"],#kit[aria-pressed="true"]{background:#ffdf9f;color:#172e2b}
+.levels button:hover,#exitBuilding:hover{box-shadow:inset 0 0 0 1px #ffffff7d}
+.roomLinks{border-bottom:1px solid #22383319;margin-bottom:6px;padding-bottom:6px}
+.roomLinks .group{color:#297061}
+.roomLinks i{margin-left:auto}
+.indoors #viewtools .stack{display:none}
+@media(max-width:740px),(pointer:coarse){
+ #entry,#inside{top:calc(78px + env(safe-area-inset-top))}
+ body:has(#entry:not([hidden])) #radar{display:none}
+ #inside{scale:.9;transform-origin:top left}
+}
+@media(max-height:540px){
+ #entry,#inside{top:calc(65px + env(safe-area-inset-top))}
+ #inside{scale:.83;transform-origin:top left}
+ .indoors #hint,.indoors #edition{display:none}
+}
+
+#cornerLinks i{margin-left:auto}
+#cornerLinks .group{color:#297061}
+#roomSource{display:block;color:#dbe4de;font-size:11.5px;letter-spacing:.5px;padding-left:4px}
+@media(max-height:440px){#roomSource{display:none}}

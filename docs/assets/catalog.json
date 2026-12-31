@@ -5,7 +5,21 @@
       "id": "campus-code",
       "kind": "authored",
       "title": "校园漫游代码与程序材质",
-      "paths": ["web/*.js", "web/outdoor/*.js", "web/indoor/*.js", "tests/*.mjs", "web/index.html", "web/style.css", "build.mjs", "tools/*.mjs"],
+      "paths": [
+        "web/*.js", "web/outdoor/*.js", "web/indoor/*.js",
+        "tests/*.mjs", "web/index.html", "web/style.css",
+        "build.mjs", "tools/*.mjs", "tests/outdoor/*.mjs",
+        "tests/support/*.mjs", "tools/deploy/*.mjs", "tools/deploy/*.py",
+        "web/cat/*.js", "web/finish/*.js", "web/indoor/classroom/*.js",
+        "web/indoor/model/*.js", "web/indoor/south-corridors/*.js", "web/indoor/tour/*.js",
+        "web/indoor/walk/*.js", "web/indoor/wing-map/*.js", "web/indoor/wing-signs/*.js",
+        "web/outdoor/architecture/*.js", "web/outdoor/buildings/*.js", "web/outdoor/campus/*.js",
+        "web/outdoor/corner-entries/*.js", "web/outdoor/details/*.js", "web/outdoor/foliage/*.js",
+        "web/outdoor/gardens/*.js", "web/outdoor/landscape/*.js", "web/outdoor/parking/*.js",
+        "web/outdoor/planting/*.js", "web/outdoor/south-pool/*.js", "web/outdoor/sports/*.js",
+        "web/outdoor/west-gate/*.js", "web/plan/*.js", "web/scene/*.js",
+        "web/styles/*.css", "web/viewer/*.js", "web/walk-view/*.js"
+      ],
       "usage": "场景、操作、程序绘制的材质与工具。边界数据、依赖与参考影像另列。",
       "status": "pending",
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
@@ -14,7 +28,10 @@
       "id": "south-garden",
       "kind": "generated",
       "title": "圆梦楼南庭 · 九龙池",
-      "paths": ["modeling/south_build.py", "web/assets/south/south.glb", "web/assets/south/manifest.json"],
+      "paths": [
+        "modeling/south_build.py", "web/assets/south/south.glb", "web/assets/south/manifest.json",
+        "modeling/south/*.py"
+      ],
       "build": "node tools/model.mjs south",
       "usage": "根据南庭全景和池畔照片独立放样。几何、顶点色和程序材质均由本项目制作，原照片不进入分发包。",
       "status": "pending",
@@ -24,7 +41,10 @@
       "id": "tabby-cat",
       "kind": "generated",
       "title": "步行角色 · 橘白猫",
-      "paths": ["modeling/cat_build.py", "web/assets/cat/cat.glb", "web/assets/cat/manifest.json"],
+      "paths": [
+        "modeling/cat_build.py", "web/assets/cat/cat.glb", "web/assets/cat/manifest.json",
+        "modeling/tabby/*.py"
+      ],
       "build": "node tools/model.mjs cat",
       "usage": "用 Blender 脚本制作形体、毛色、花纹和关节。网页根据移动距离驱动四肢和尾巴。没有引入外部模型、贴图或动作包。",
       "status": "pending",
@@ -34,7 +54,14 @@
       "id": "teaching-models",
       "kind": "generated",
       "title": "筑梦楼、追梦楼与圆梦楼 Blender 构件",
-      "paths": ["modeling/build.py", "modeling/wing_build.py", "modeling/geometry.py", "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*.glb", "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*.glb", "web/assets/zhuimeng/manifest.json", "web/assets/yuanmeng/*.glb", "web/assets/yuanmeng/manifest.json"],
+      "paths": [
+        "modeling/build.py", "modeling/wing_build.py", "modeling/geometry.py",
+        "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*.glb",
+        "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*.glb", "web/assets/zhuimeng/manifest.json",
+        "web/assets/yuanmeng/*.glb", "web/assets/yuanmeng/manifest.json", "modeling/meshkit/*.py",
+        "modeling/zhumeng/structure/*.py", "modeling/zhumeng/interiors/*.py", "modeling/zhumeng/services/*.py",
+        "modeling/wings/components/*.py"
+      ],
       "build": "node tools/model.mjs",
       "usage": "由本项目的 Python 几何脚本生成网页模型。筑梦楼三、四层及追梦楼、圆梦楼四层的相对分区参考校方考场图。走廊方向由校友补充。尺寸、门位、通道和家具为示意。",
       "status": "pending",
@@ -44,7 +71,11 @@
       "id": "westgate",
       "kind": "generated",
       "title": "西门、值班室、伸缩门与两侧外墙",
-      "paths": ["modeling/assemble.py", "modeling/westgate_build.py", "modeling/westgate/*.py", "web/assets/westgate/westgate.glb", "web/assets/westgate/manifest.json", "web/outdoor/west-letters.js"],
+      "paths": [
+        "modeling/assemble.py", "modeling/westgate_build.py", "modeling/westgate/*.py",
+        "web/assets/westgate/westgate.glb", "web/assets/westgate/manifest.json", "web/outdoor/west-letters.js",
+        "modeling/westgate/guardhouse/*.py", "modeling/westgate/lettering/*.py"
+      ],
       "build": "node tools/model.mjs westgate",
       "usage": "西门亭墙来自 LCYZ 参数建模与程序纹理。墙上“山東省聊城第一中學”九字按带校徽的照片手描并挤出浮雕，近景和远景共用排版。牌匾与校徽另见 westgate-insignia。",
       "status": "pending",

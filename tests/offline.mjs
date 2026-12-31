@@ -1,11 +1,10 @@
 // 从网页模型的原始文件往返解码，覆盖无原生 Base64 解码器的浏览器。
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {gzipSync} from 'node:zlib';
+import {readBytes as read} from '../tools/modules.mjs';
 
-const read=name=>readFileSync(new URL('../web/'+name,import.meta.url));
 const script=read('indoor/model.js').toString()+'\ndecodeModelBuffer';
 test('本机离线模型无损解压，保留原始包的读取能力',async()=>{
   const unpack=runInNewContext(script+'\nunpackModel',{atob,Blob,DecompressionStream,Response});

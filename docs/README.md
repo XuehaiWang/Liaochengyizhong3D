@@ -24,12 +24,14 @@
 
 ## 改一处细节
 
+先看[按部件找源码与多人分工](parallel.md#按部件找源码)。运行 `node tools/modules.mjs 双廊` 可检索网页和 Blender 文件。
+
 | 内容 | 入口文件 |
 | --- | --- |
 | 校园总图、入口与外墙 | [平面](../web/plan.js) · [转角门厅](../web/outdoor/corner-entries.js) · [教学楼](../web/outdoor/buildings.js) · [南廊](../web/indoor/south-corridors.js) |
 | 筑梦楼 Blender 源码 | [建模说明](../modeling/README.md) · [整楼装配](../modeling/build.py) · [构件](../modeling/zhumeng/) |
-| 追梦楼与圆梦楼 | [装配](../modeling/wing_build.py) · [分区](../modeling/wings/layout.py) · [构件](../modeling/wings/shapes.py) · [室内地图](../web/indoor/wing-map.js) · [导览牌](../web/indoor/wing-signs.js) |
-| 加载、碰撞、机位 | [模型导入](../web/indoor/model.js) · [步行](../web/indoor/walk.js) · [分层漫游](../web/indoor/tour.js) · [校园导航](../web/viewer.js) |
+| 追梦楼与圆梦楼 | [装配](../modeling/wing_build.py) · [分区](../modeling/wings/layout.py) · [构件](../modeling/wings/components/) · [室内地图](../web/indoor/wing-map.js) · [导览牌](../web/indoor/wing-signs.js) |
+| 加载、碰撞、机位 | [模型导入](../web/indoor/model/) · [步行](../web/indoor/walk.js) · [分层漫游](../web/indoor/tour.js) · [校园导航](../web/viewer/) · [操作](../web/walk-view/) · [样式](../web/styles/) |
 | 核查资料与素材 | [证据记录](evidence/) · [素材登记](assets/README.md) · [第三方说明](../THIRD_PARTY_NOTICES.md) |
 
 用 Node.js 运行 `node --test tests/*.mjs` 校验文件和路径，再执行 `node tools/check-assets.mjs` 核对素材。修改模型时先运行 `node tools/model.mjs`。推荐 Node.js 22 或更高版本。原教学楼验证版本为 Blender 5.3.1，西门、南庭及五库总装验证版本为 4.5.9 LTS。

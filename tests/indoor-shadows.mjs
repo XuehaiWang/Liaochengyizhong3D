@@ -1,11 +1,11 @@
 // 从网页载入的 GLB 独立取点，用真模型检查阴影源与三栋楼的实例变换。
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readFileSync} from 'node:fs';
+import {readScript} from '../tools/modules.mjs';
 import {runInNewContext} from 'node:vm';
 import {load,T} from './support/indoor-model.mjs';
 
-const project=runInNewContext(readFileSync(new URL('../web/indoor/classroom.js',import.meta.url),'utf8')+'\nfurnitureFootprints');
+const project=runInNewContext(readScript('indoor/classroom.js')+'\nfurnitureFootprints');
 const buildings=await Promise.all(['zhumeng','zhuimeng','yuanmeng'].map(load));
 function path(){
   return {faces:[],moveTo(x,z){this.face=[[x,z]]},lineTo(x,z){this.face.push([x,z])},closePath(){this.faces.push(this.face)}};

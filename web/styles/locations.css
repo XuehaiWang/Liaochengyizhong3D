@@ -1,0 +1,7 @@
+/* 地点列表 */
+.locations{padding:8px 10px 12px}
+.locations button{width:100%;padding:10px 12px;border-radius:11px;font-weight:500;justify-content:flex-start;gap:13px}
+.locations b{font:11px ui-monospace,Menlo,monospace;color:#82928e}
+.locations .group{color:#748680;padding:12px 12px 6px;font-size:11px;letter-spacing:2px}
+.locations svg{margin-left:auto;width:15px;color:#91a39d}
+.locations button.on{color:#1f634e;background:#e2f1ea}

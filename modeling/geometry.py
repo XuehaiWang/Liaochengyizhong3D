@@ -1,91 +1,12 @@
 """Small, metre-based mesh builder for Blender. Inputs use the web scene's Y-up axes."""
 from collections import defaultdict
 from contextlib import contextmanager
-from functools import lru_cache
 from math import cos, sin, pi, tau
 from mathutils import Vector
 import bpy
-
-
-@lru_cache(None)
-def linear(hexcode):
-    def channel(c):
-        v = int(c, 16) / 255.0
-        return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
-    return tuple(channel(hexcode[i:i+2]) for i in (1, 3, 5)) + (1.0,)
-
-
-@lru_cache(None)
-def surface(key):
-    mat = bpy.data.materials.new(key)
-    mat.use_nodes = True
-    nodes = mat.node_tree.nodes
-    attr = nodes.new('ShaderNodeVertexColor')
-    attr.layer_name = 'Color'
-    attr.location = (-430, 180)
-    shader = nodes.get('Principled BSDF')
-    mat.node_tree.links.new(attr.outputs['Color'], shader.inputs['Base Color'])
-    shader.inputs['Roughness'].default_value = .23 if key in ('glass', 'tile', 'metal') else .69
-    if key == 'glass':
-        shader.inputs['Alpha'].default_value = .22
-        mat.diffuse_color = (.48, .72, .83, .22)
-    elif key == 'light':
-        shader.inputs['Emission Color'].default_value = (1, .97, .90, 1)
-        shader.inputs['Emission Strength'].default_value = 1.25
-    return mat
-
-
-class Batch:
-    def __init__(self):
-        self.vertices, self.polys, self.colours = [], [], []
-        self.smooth_faces = []
-
-    def add(self, vertices, polygons, colour):
-        start = len(self.vertices)
-        self.vertices.extend((x, -z, y) for x, y, z in vertices)
-        self.polys.extend(tuple(start+i for i in p) for p in polygons)
-        self.colours.extend(linear(colour) * (len(self.vertices) - start))
-
-    def build(self, name, kind):
-        mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(self.vertices, [], self.polys)
-        for i in self.smooth_faces:
-            mesh.polygons[i].use_smooth = True
-        mesh.update()
-        attr = mesh.color_attributes.new(name='Color', type='FLOAT_COLOR', domain='POINT')
-        attr.data.foreach_set('color', self.colours)
-        mesh.color_attributes.active_color = attr
-        mesh.materials.append(surface(kind))
-        return mesh
-
-
-# Right-handed Y-up box corners. The sign tests in the bevel code keep every
-# polygon facing out, including at the eight corner triangles.
-CORNERS = [Vector((sx, sy, sz)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-FACES = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1),
-         (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-
-
-def chamfer(w, h, d, inset):
-    dims = (w/2, h/2, d/2)
-    pts = [Vector([s[j] * (dims[j] if j == i else dims[j]-inset) for j in range(3)])
-           for s in CORNERS for i in range(3)]
-    faces = []
-    for k, face in enumerate(FACES):
-        faces.append([3*j+k//2 for j in face])
-    for k in range(8):
-        faces.append([k*3, k*3+1, k*3+2])
-        for axis in range(3):
-            n = k ^ (4 >> axis)
-            if k >= n:
-                continue
-            i, j = (axis+1) % 3, (axis+2) % 3
-            faces.append([3*k+i, 3*n+i, 3*n+j, 3*k+j])
-    for face in faces:
-        a, b, c = (pts[j] for j in face[:3])
-        if (b-a).cross(c-a).dot(a) < 0:
-            face.reverse()
-    return pts, faces
+from meshkit.materials import linear, surface
+from meshkit.batch import Batch
+from meshkit.bevel import CORNERS, FACES, chamfer
 
 
 class Builder:
@@ -210,4 +131,3 @@ class Builder:
                 obj.scale = (scale[0], scale[2], scale[1])
             collection.objects.link(obj)
         self.placements.append([round(x, 4), round(y, 4), round(z, 4), -1 if reverse else 1, *(scale or ())])
-

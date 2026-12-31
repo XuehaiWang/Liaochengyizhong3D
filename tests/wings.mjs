@@ -1,11 +1,10 @@
 // node --test tests/wings.mjs  直接读取网页分发的 GLB 和碰撞清单。
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import {readBytes as read} from '../tools/modules.mjs';
 
-const read = path => readFileSync(new URL('../web/' + path, import.meta.url));
 const WingWalk = runInNewContext(read('indoor/walk.js') + '\nWingWalk');
 const site = runInNewContext(read('plan.js') + '\nsitePlan');
 const near = (a, b, name) => assert.ok(Number.isFinite(a) && Math.abs(a - b) < 1e-4, name + '　' + a + ' ≠ ' + b);

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {readScript as read} from '../tools/modules.mjs';
 
-const read=file=>readFileSync(new URL('../web/'+file,import.meta.url),'utf8');
 const readBytes=runInNewContext(read('indoor/model.js')+'\nreadModelBytes');
 
 test('西门进度来自每次实际读取的字节，缺包和超长均不能完成',async()=>{
