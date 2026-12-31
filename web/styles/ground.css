@@ -5,7 +5,7 @@
 body.ground .identity{background:none;box-shadow:none;padding:0;scale:1;filter:drop-shadow(0 2px 5px #0f17164d);color:#fffdf6}
 .ground h1 span,.ground .en{color:#fffdf6;border-color:#fff8}
 .ground .seal{color:#ffdf97}
-.ground .tools,.ground #viewtools,.ground .dock,.ground #places{--glass:rgba(13,33,40,.6);color:#f9fcfc;--shadow:inset 0 0 0 1px #ffffff40,0 4px 19px #0d29351c}
+.ground #vertical,.ground .tools,.ground #viewtools,.ground .dock,.ground #places{--glass:rgba(13,33,40,.6);color:#f9fcfc;--shadow:inset 0 0 0 1px #ffffff40,0 4px 19px #0d29351c}
 .ground #north{color:#1b4240}
 .ground .rule,.ground .stack button+button:before{background:#ffffff40}
 .ground .dock button[aria-pressed=true],.ground #pins[aria-pressed=true],.ground #trees[aria-pressed=true]{background:#ffdf9f;color:#22352e}

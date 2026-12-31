@@ -6,7 +6,7 @@ function indoorCameraReach({current,foot,kit},dx,dz){
   const x=pos.x+dx*i/n,z=pos.z+dz*i/n;
   const next=current?current.nav.height(x-current.ox,z-current.oz,h,kit):null;
   if(next===null){
-   if(!allowed(x,z)||wallCollision(x,z))return (i-1)/n
+   if(!allowed(x,z)||wallCollision(x,z)||!crossStandEdge(x,z,true))return (i-1)/n
   }else if(next<0)return (i-1)/n;
   else h=next
  }

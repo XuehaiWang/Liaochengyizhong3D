@@ -32,10 +32,22 @@ function buildGrandstand(){
   forbid(p.x+s*(p.wing-.05),p.z+1.72,.09,3.42)
  }
  showProxy=saved;
- forbid(p.x,p.z+p.front-.065,top*2,.18);
+ // 台口没有护栏。向下走出时进入自由落体，向上由实体台基挡住。
  forbid(p.x,backZ,2*p.wing,p.back-p.curtain,true);
  const [a,b]=p.bars;
  for(const [u,w] of [[2.46,4.92],[8.87,2.54]])forbid(a+u,b,w+.13,.16)
+}
+
+// 先检查下一步的支撑面。高低差在正常踏步范围内时沿坡行走，走出敞开台沿时保留原高度。
+// 镜头试探不能改变跳跃次数，也不能穿过脚下的实体台基。
+function crossStandEdge(x,z,probe=false){
+ const p=stadiumPlan;
+ if(z<p.z-2||z>p.z+p.back||Math.abs(x-p.x)>p.wing+2)return true;
+ const from=stadiumHeightAt(pos.x,pos.z),to=stadiumHeightAt(x,z);
+ if(from===null||to===null)return true;
+ if(to>from+.21&&to>walkJump.feet+.21)return false;
+ if(!probe&&from-to>.26)walkJump.depart(from);
+ return true
 }
 
 function stadiumHeightAt(x,z){

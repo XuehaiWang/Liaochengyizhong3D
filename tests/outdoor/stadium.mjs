@@ -27,8 +27,62 @@ test('主席台两侧均可登台往返，平台与梯口没有断层，栏杆�
   assert.equal(height(top,z+.92),deck);
   for(const [u,v] of [[6,.04],[10.64,1],[9,p.post+.2],[15.6,2.19]])assert.ok(!allowed(x+s*u,z+v));
  }
- assert.ok(!allowed(x,z+p.front)&&allowed(x,z+7)&&!allowed(x,z+p.curtain));
+ assert.ok(allowed(x,z+p.front)&&allowed(x,z+7)&&!allowed(x,z+p.curtain));
  assert.equal(height(x,0),null);
+});
+
+test('台前可以直接走落，保留一次空中跳，台基不能从下往上穿',()=>{
+ const {stadiumPlan:p,walkJump:j,move,setWalk,pos}=campusScene;
+ const {x,z,front,deck,grade}=p;
+ assert.ok(p.curtain-front>13&&z-pitchCenter[1]-inner-laneCount*laneWidth>6);
+ setWalk(x,z+front+.9);
+ move(0,-1.61);
+ assert.ok(j.airborne&&j.feet>=deck);
+ j.tick(.1);
+ assert.ok(j.velocity<0&&j.lift>2.8);
+ assert.ok(j.takeOff());
+ assert.ok(!j.takeOff());
+ for(let i=0;i<25;i++)j.tick(.08);
+ assert.ok(!j.airborne&&j.lift===0);
+ assert.ok(Math.abs(pos.y-1.74-grade)<1e-6);
+ move(0,2);
+ assert.ok(pos.z<z+front);
+ j.takeOff();j.takeOff();
+ for(let i=0;i<18;i++){
+  j.tick(.08);move(0,.2);
+  assert.ok(pos.z<z+front);
+ }
+ assert.equal(j.airborne,false)
+});
+
+test('台上助跑跳离边缘时高度连续，可以落在场前空地，两段跳在落地后恢复',()=>{
+ const {stadiumPlan:p,walkJump:j,move,setWalk,pos}=campusScene;
+ setWalk(p.x,p.z+2.4);
+ assert.ok(j.takeOff());j.tick(.1);
+ const feet=j.feet;
+ move(0,-1.58);
+ assert.ok(Math.abs(j.feet-feet)<1e-6);
+ assert.ok(j.takeOff()&&!j.takeOff());
+ for(let i=0;i<80;i++){j.tick(.02);move(0,-.07)}
+ assert.ok(pos.z<p.z&&!j.airborne);
+ assert.ok(j.takeOff());
+ setWalk(p.x,p.z+2);
+ assert.ok(!j.airborne&&j.lift===0);
+});
+
+test('人称切换不会刷新二段跳，飞行清空离地状态',()=>{
+ const {walkJump:j,walkView:view,changeMode,setWalk,stadiumPlan:p}=campusScene;
+ setWalk(p.x,p.z+9);
+ assert.ok(!view.following()&&j.takeOff());
+ j.tick(.1);
+ const height=j.feet;
+ view.perspective();
+ assert.ok(view.following()&&j.feet===height&&j.takeOff());
+ view.perspective();
+ assert.ok(!view.following()&&!j.takeOff());
+ changeMode('fly');
+ assert.ok(!j.airborne&&!j.takeOff());
+ setWalk(p.x,p.z+9);
 });
 
 test('跳远区和单杠不挡跑道，走过起跳板能踩到沙面',()=>{

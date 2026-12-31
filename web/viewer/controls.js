@@ -12,7 +12,10 @@ function ui(){
  document.body.classList.toggle('ground',mode!=='orbit'||!!study);
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode));
  $('#stick').hidden=!(coarse&&walkView.freeLook());
- $('#vertical').hidden=!(coarse&&mode==='fly');$('#radar').hidden=!walkView.freeLook();
+ $('#vertical').hidden=!(coarse&&walkView.freeLook());
+ $('#leap').hidden=mode!=='walk';
+ $('#rise').hidden=$('#fall').hidden=mode!=='fly';
+ $('#radar').hidden=!walkView.freeLook();
  $('#tourBar').hidden=mode!=='tour';
  $('#placeName').textContent=study?study.name:selected>=0?points[selected][0]:'地点导航';
  document.querySelectorAll('#placeList > button').forEach((el,i)=>el.classList.toggle('on',selected===i-1&&i>0));

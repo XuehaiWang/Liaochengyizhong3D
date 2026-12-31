@@ -29,10 +29,10 @@ function createWalkView(){
   mouse.setAttribute('aria-label',lock?'释放鼠标，改为拖动转向（F）':'锁定鼠标，移动转向（F）')
  }
  function hint(){
-  if(mode==='walk'&&(detail||lens&&!leavingShot))return coarse?'定点取景 / 推动摇杆开始步行':'定点取景 / WASD 开始步行 / V 猫视角';
-  if(coarse)return mode==='fly'?'摇杆飞行 / 滑动转向 / 右侧升降':'左侧摇杆移动 / 滑动转向 / 上方切换人称';
+  if(mode==='walk'&&(detail||lens&&!leavingShot))return coarse?'定点取景 / 推动摇杆开始步行':'定点取景 / WASD 移动 / 空格跳跃 / V 猫视角';
+  if(coarse)return mode==='fly'?'摇杆飞行 / 滑动转向 / 右侧升降':'左侧摇杆 / 滑动转向 / 右侧跳跃 · 可二段跳';
   const turn=locked()?'移动鼠标转向 / Esc 释放':capture.armed?'点击画面锁定鼠标':'拖动转向';
-  const controls=mode==='fly'?'Q 下降 / E 上升':'Shift 加速 / V 人称';
+  const controls=mode==='fly'?'Q 下降 / E 上升':'Shift 加速 / 空格跳跃 · 可二段跳 / V 人称';
   return 'WASD 移动 / '+turn+' / '+controls+(canLock?' / F 鼠标':'')
  }
  function perspective(){

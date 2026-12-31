@@ -1,5 +1,6 @@
 // 工具栏图标。
 const icons={
+ leap:'<path d="m5 10 7-7 7 7M12 4v12M4 21h16"/>',
  tabby:'<path d="M3 10V3l6 4q3-1 6 0l6-4v7c3 15-21 15-18 0Z"/><path d="M8 12v1m8-1v1m-5 3h2M12 7v2"/>',
  eye:'<path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>',
  mouse:'<rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>',

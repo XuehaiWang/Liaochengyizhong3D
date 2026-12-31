@@ -5,6 +5,7 @@ function render(){
  if(bird)pos.copy(focus).addScaledVector(direction(),-distance);
  camera.position.copy(pos);camera.rotation.set(camPitch,-camYaw,0,'YXZ');
  walkView.apply();
+ camera.position.y+=walkJump.lift;
  camera.updateMatrixWorld();
  const table=bird&&!study;
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);
@@ -31,6 +32,7 @@ function frame(now){
  handleKeys(dt);
  if(leavingShot&&lens>0){lens=Math.max(0,lens-dt/.64);if(!lens)ui();changed=true}
  if(mode==='tour'&&!paused&&!document.hidden)tourStep(dt);
+ walkJump.tick(dt);
  walkView.tick(dt);
  if(changed)render();
  requestAnimationFrame(frame)

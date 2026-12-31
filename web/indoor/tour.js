@@ -8,6 +8,7 @@ const Zhu=(()=>{
  const planControls=indoorFloorPlan(tour,inView,land);
  const {indoorNotice,paintPlan}=planControls;
  function reset(){
+  walkJump.reset();
   indoorNotice();
   tour.current=null;tour.foot=0;tour.kit=false;pending=null
  }
@@ -28,6 +29,7 @@ const Zhu=(()=>{
   const h=b.nav.floors[i];
   if(b.nav.height(x,z,h,fit)!==h){toast('这里暂时无法落脚');return}
   indoorNotice();
+  walkJump.reset();
   pending=null;switchList(false);stopInput();closeMenus();animated=null;
   lens=0;selected=-1;study=null;atHome=false;mode='walk';
   tour.current=b;tour.foot=h;tour.kit=fit;

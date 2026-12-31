@@ -8,6 +8,7 @@ function moveIndoors(tour,buildings,x,z){
  }
  if(h===null){
   if((b?.id==='zhumeng'&&tour.foot>.28)||!allowed(x,z)||wallCollision(x,z))return;
+  if(!crossStandEdge(x,z))return;
   tour.current=null;tour.foot=0;tour.kit=false
  }else if(h<0)return;
  else{tour.current=b;tour.foot=h}

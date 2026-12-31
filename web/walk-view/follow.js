@@ -21,7 +21,12 @@ function catCamera(following,onFailure){
   cat.group.visible=false;
   if(!following()){active=false;elapsed=0;return}
   const ground=Zhu.floorY(),dt=elapsed;
-  settling=cat.pose(pos,ground,camYaw,dt,!active,reduced.matches);
+  const lift=walkJump.lift;
+  // 四爪随重心离地，接触阴影留在落脚面。镜头位移由第一和第三人称共用。
+  cat.contact.position.y=.012-lift;
+  cat.contact.scale.setScalar(1/(1+lift*.72));
+  cat.contact.visible=lift<1.75;
+  settling=cat.pose(pos,ground+lift,camYaw,dt,!active,reduced.matches,lift,walkJump.velocity);
   // 立即收近，缓慢拉远。极窄处退回原视点，防止镜头穿过角色和墙。
   const pitch=clamp(camPitch-.31,-1.37,.81),dir=direction(camYaw,pitch);
   const length=Zhu.inView()?1.38:1.72;
@@ -33,6 +38,8 @@ function catCamera(following,onFailure){
   const k=clamp((d-.58)/.46,0,1);
   const height=ground+Math.max(.66-dir.y*d,.27);
   camera.position.set(pos.x-dir.x*d*k,mix(pos.y,height,k),pos.z-dir.z*d*k);
+  // 跟随镜头略低于起跳曲线，留出可见的腾空幅度，落地时自动归位。
+  if(!reduced.matches)camera.position.y-=k*Math.min(.31,lift*.16);
   camera.rotation.x=mix(camPitch,pitch,k);
   cat.group.visible=k>.5
  }

@@ -25,5 +25,5 @@ async function loadCampusCat(){
  contact.rotation.x=-pi/2;contact.position.y=.012;
  group.add(contact);group.visible=false;scene.add(group);
 
- return {group,pose:catGait(group,parts,data)}
+ return {group,contact,pose:catGait(group,parts,data)}
 }
