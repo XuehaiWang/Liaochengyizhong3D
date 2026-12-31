@@ -29,6 +29,8 @@ test('电脑和手机都从第一人称开始，飞行隐藏人称按钮，回�
  for(const coarse of [false,true]){
   const {view,mode,$,canvas}=setup(coarse);
   assert.equal(view.following(),false);
+  assert.match($('#perspective').innerHTML,/>V<\/kbd>/);
+  assert.match($('#mouseLook').innerHTML,/>F<\/kbd>/);
   view.perspective();
   assert.equal(view.following(),true);
   mode('fly');

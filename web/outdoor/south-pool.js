@@ -42,7 +42,8 @@ function updateSouthPool(eye){
  const range=Math.hypot(eye.x-southPool[0],eye.z-southPool[1],eye.y-2);
  if(!southLoading&&range<100){
   southLoading=true;
-  loadJiulongModel().then(group=>{
+  loadJiulongModel().then(async group=>{
+   await modelPrep.warm(group);
    group.visible=false;
    southDetail=group;
    scene.add(group);

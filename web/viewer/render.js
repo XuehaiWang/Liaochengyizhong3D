@@ -13,7 +13,7 @@ function render(){
  const northStart=arrival.active&&arrival.north;
  if(!northStart)updateWestGate(pos);
  updateNorth(pos);
- if(arrival.active&&!(northStart?northDetail:gateDetail))return;
+ if(arrival.active&&(!modelPrep.ready||!(northStart?northDetail:gateDetail)))return;
  JiulongPool.update(pos);
  updateStadium(pos);
  Zhu.update();
@@ -25,7 +25,10 @@ function render(){
  reflectWater();
  reflectGym();
  renderer.render(scene,camera);
- if(arrival.active&&(northStart?northDetail:gateDetail)?.visible)arrival.drawn();
+ if(arrival.active&&(northStart?northDetail:gateDetail)?.visible){
+  arrival.drawn();
+  modelPrep.beginMirrors()
+ }
  $('#needle').style.transform='rotate('+(-camYaw)+'rad)';
  positionLabels();if(!$('#radar').hidden&&!$('#radar').classList.contains('mini'))drawMap()
 }

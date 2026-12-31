@@ -1,5 +1,5 @@
 // 相同门牌只绘制一次。按图块高度排成若干行，方向牌独占一行。
-function wingSignAtlas(signs){
+function signLayout(signs){
  const tiles=new Map(),faces=signs.map(({kind,label,floor})=>{
   const key=kind+'/'+label+(kind==='floor'?'/'+floor:'');
   if(!tiles.has(key)){
@@ -17,10 +17,15 @@ function wingSignAtlas(signs){
   left+=t.w+16;row=Math.max(row,t.h+16);atlasWidth=Math.max(atlasWidth,left)
  }
  const atlasHeight=top+row;
- const map=graphic(atlasWidth,atlasHeight,c=>{
-  for(const t of tiles.values()){
-   c.save();c.translate(t.u,t.v);paintWingSign(c,t);c.restore()
-  }
- });
- return {map,faces,atlasWidth,atlasHeight}
+ return {tiles:[...tiles.values()],faces,atlasWidth,atlasHeight}
+}
+function drawSignTiles(c,tiles){
+ for(const t of tiles){
+  c.save();c.translate(t.u,t.v);paintWingSign(c,t);c.restore()
+ }
+}
+function wingSignAtlas(signs){
+ const layout=signLayout(signs);
+ const map=graphic(layout.atlasWidth,layout.atlasHeight,c=>drawSignTiles(c,layout.tiles));
+ return {...layout,map}
 }

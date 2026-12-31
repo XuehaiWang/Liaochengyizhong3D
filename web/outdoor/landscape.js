@@ -9,7 +9,7 @@ function setReflectionClip(m,plane){
 // 水面倒影的更新与绘制。
 function reflectWater(){
  for(const a of wetAreas)a.shine.nearby.value=0;
- if(seasonLight===2)return;
+ if(seasonLight===2||!modelPrep.mirrors)return;
  const forward=waterFrustum.setFromProjectionMatrix(waterMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  let nearest=null,range=76;
  for(const a of wetAreas){

@@ -40,6 +40,8 @@ const arrival=(()=>{
    case 'decode':paint(78+13*done/total,done===total?'校验'+region+'模型':'解压'+region+'模型');break;
    case 'model':paint(92,'装配'+region+'模型');break;
    case 'texture':paint(92+6*done/total,'载入砖瓦与牌匾',done+' / '+total+' 张贴图');break;
+   case 'compile':paint(98,'准备光照与材质');break;
+   case 'detail':paint(98,'载入西门近景');break;
    case 'draw':paint(99,'绘制'+region);break;
   }
  }

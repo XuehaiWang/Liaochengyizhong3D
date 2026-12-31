@@ -1,4 +1,6 @@
 // 教学楼材质分配。
+// 用实际着色片段区分程序。不同房间仍各自持有接触阴影和室内亮度等参数。
+const indoorPrograms=new Map();
 function indoorMaterialFactory(data,nav,materials,fade){
  return function material(key,part){
   const hall=key==='terrazzo';
@@ -13,7 +15,12 @@ function indoorMaterialFactory(data,nav,materials,fade){
   });
   if(!lit){
    const contact=hall?hallContact(data.size,nav.blocks[part==='ground'?0:1]):null;
-   m.customProgramCacheKey=()=>'zhumeng_'+id;
+   const surface=(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key,part))+
+    (stairs||wet?'':schoolAge(key,part))+((part==='room'||part==='desks')?indoorWindowLight:'');
+   const signature=JSON.stringify([brushed,hall,wet&&key==='metal',surface]);
+   if(!indoorPrograms.has(signature))indoorPrograms.set(signature,'building-'+indoorPrograms.size);
+   const program=indoorPrograms.get(signature);
+   m.customProgramCacheKey=()=>program;
    m.onBeforeCompile=s=>{
     s.uniforms.study=styleUniforms.modelStudy;
     s.uniforms.indoor=fade;
@@ -54,9 +61,7 @@ function indoorMaterialFactory(data,nav,materials,fade){
        float edgeBand=1.-smoothstep(.0,.125,abs(abs(ray.x)-.77));
        sheen*=.92+.33*band+.23*streak+.29*edgeBand+brush;
        diffuseColor.rgb*=mix(sheen,vec3(1.),study);
-      `:'')+(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key,part))+
-      (stairs||wet?'':schoolAge(key,part))+
-      ((part==='room'||part==='desks')?indoorWindowLight:'')+`
+      `:'')+surface+`
       if(study>0.){
        // 白模保留顶面、立面与材质原有的明暗关系，室外仍沿用校园底色。
        float value=clamp(dot(diffuseColor.rgb,vec3(.213,.715,.072)),0.,1.);

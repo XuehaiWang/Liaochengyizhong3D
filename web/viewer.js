@@ -3,6 +3,7 @@ const walkView=createWalkView();
 window.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('scroll',fitViewport);
+startPreparation();
 resize();if(!arrival.active)render()
 requestAnimationFrame(frame);
 

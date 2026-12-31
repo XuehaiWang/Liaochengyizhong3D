@@ -1,6 +1,7 @@
 // 沿用校园的天空和雾色，在现有灯光上补足金属与窗面的近似环境反射。
 // 三种模式共用材质和顶点色，不再为倒影重绘一次校园。
 function westGateFinish(shader){
+ shader.uniforms.gateWear={value:gateWearKinds.indexOf(westGateExposure(this.name))+1};
  const {modelStudy,mistColor,skyTint,grains}=styleUniforms;
  Object.assign(shader.uniforms,{modelStudy,mistColor,skyTint,grains});
  const exposed='#ifdef GATE_EXPOSED\nvarying vec3 gateP,gateAxis;\n#endif\n';
@@ -10,7 +11,7 @@ function westGateFinish(shader){
    gateP=(modelMatrix*vec4(transformed,1.)).xyz;
    gateAxis=mat3(modelMatrix)*normal;
   #endif`);
- shader.fragmentShader=exposed+'uniform sampler2D grains;\nuniform float modelStudy;\nuniform vec3 mistColor,skyTint;\n'+shader.fragmentShader
+ shader.fragmentShader=exposed+'uniform int gateWear;\nuniform sampler2D grains;\nuniform float modelStudy;\nuniform vec3 mistColor,skyTint;\n'+shader.fragmentShader
  .replace('#include <metalnessmap_fragment>',`
   #include <metalnessmap_fragment>
   ${westGateWeather}

@@ -1,7 +1,10 @@
 /* 西门沿用教学楼的 GLB 和离线包入口。Blender 已导出校园世界坐标，
    此处保留各节点的局部变换，按图元绑定内嵌的颜色、法线和金属粗糙度贴图。 */
-async function loadWestGate(model=loadModelData('westgate'),progress){
+const gateSurfaces=new WeakMap();
+async function loadWestGate(model=loadModelData('westgate'),progress,parent=null){
  const {data,buffer,g,bin,attr}=await model;
+ if(parent&&(data.base!==parent.userData.manifest.sha256||data.sha256!==parent.userData.manifest.detail))
+  throw Error('西门细节与主包版本不同');
  if(data.bytes!==buffer.byteLength)throw Error('请同步更新西门模型和清单');
  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const maps=new Map();
@@ -27,7 +30,7 @@ async function loadWestGate(model=loadModelData('westgate'),progress){
   maps.set(key,ready);
   return ready
  }
- const materials=new Map();
+ const materials=parent?gateSurfaces.get(parent):new Map();
  async function material(index,a){
   const def=g.materials[index],p=def.pbrMetallicRoughness;
   const rgba=p.baseColorFactor||[1,1,1,1];
@@ -46,10 +49,7 @@ async function loadWestGate(model=loadModelData('westgate'),progress){
   });
   // 玻璃有厚度，只绘制迎向相机的一面。正看能透进值班室，掠视时天光变强。
   const exposure=westGateExposure(def.name);
-  if(exposure){
-   m.defines.GATE_EXPOSED=1;
-   m.defines[exposure]=1
-  }
+  if(exposure)m.defines.GATE_EXPOSED=1;
   if(pane)m.defines.GATE_PANE=1;
   if(def.name==='schoolGold'||def.name==='schoolBronze')m.defines.GATE_NAME=1;
   if(def.name==='schoolGold')m.defines.GATE_GOLD=1;
@@ -64,7 +64,10 @@ async function loadWestGate(model=loadModelData('westgate'),progress){
    for(const [key,name] of Object.entries(fields))if(a[key]!=null)geometry.setAttribute(name,attr(a[key]));
    if(p.indices!=null)geometry.setIndex(attr(p.indices));
    const key=[p.material,a.COLOR_0!=null,a.TANGENT!=null].join('/');
-   if(!materials.has(key))materials.set(key,material(p.material,a));
+   if(!materials.has(key)){
+    if(parent)throw Error('西门细节材质不匹配');
+    materials.set(key,material(p.material,a))
+   }
    const m=await materials.get(key);
    const part=new T.Mesh(geometry,m);
    part.name=mesh.name;
@@ -87,9 +90,18 @@ async function loadWestGate(model=loadModelData('westgate'),progress){
   return obj
  }
  const group=new T.Group();
- group.name='westgate';
+ group.name=parent?'westdetail':'westgate';
  group.userData.manifest=data;
  for(const i of g.scenes[g.scene??0].nodes)group.add(node(i));
+ if(parent)return group;
+ if(data.detail)gateSurfaces.set(group,materials);
+ progress?.('compile');
+ await modelPrep.warm(group,!!progress);
+ if(progress)await modelPrep.background;
+ if(data.detail&&progress&&needsGateRelief(pos)){
+  progress('detail');
+  await attachGateRelief(group,true)
+ }
  scene.add(group);
  renderer.shadowMap.needsUpdate=true;
  return group

@@ -4,20 +4,27 @@ const INDOOR_PACK=null;
 
 async function loadBuilding(id){
  const {data,g,attr}=await loadModelData(id);
+ await modelPrep.pause();
  const nav=id==='zhumeng'?new BuildingWalk(data):new WingWalk(data);
  const group=new T.Group(),materials=new Map(),furniture=[],lights=[];
  const [ox,,oz]=sitePlan[{zhumeng:'build',zhuimeng:'chase',yuanmeng:'yuanN'}[id]];
  group.name=data.name||'筑梦楼';group.position.set(ox,0,oz);
  const fade={value:0};
  const material=indoorMaterialFactory(data,nav,materials,fade);
- mountIndoorInstances(group,data,g,attr,material,furniture,lights);
+ await mountIndoorInstances(group,data,g,attr,material,furniture,lights);
+ await modelPrep.pause();
  const doors=indoorDoors(group,data);
  const selectInstances=indoorVisibility(group);
+ await modelPrep.pause();
+ const atlas=await prepareClassroomArt(group,data);
+ await modelPrep.pause();
  studyDetails(data.parts.desks.at,furniture,group);
  const chooseRooms=classroomVisibility(data.parts.desks.at,furniture,ox,oz,data.level);
  const batches=furniture.map(([mesh,slots])=>({mesh,slots,shown:[]}));
  let lastMix;
- if(data.signs&&typeof wingSigns==='function')wingSigns(group,data);
+ await modelPrep.pause();
+ if(data.signs&&typeof wingSigns==='function')wingSigns(group,data,atlas);
+ await modelPrep.warm(group);
  scene.add(group);retireProxy(id);
  renderer.shadowMap.needsUpdate=true;
  return {data,group,nav,roomAt:classroomEnclosures(group),update(pos,inside,showKit,foot,view=null,room=null){

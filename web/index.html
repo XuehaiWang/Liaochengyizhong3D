@@ -83,8 +83,8 @@
   <div><h1>聊城一中<span>老校区</span></h1><div class="en">LIAOCHENG NO.1 HIGH SCHOOL</div></div>
  </div>
  <div id="walkTools" class="pill" role="group" aria-label="视角控制" hidden>
-  <button id="perspective" aria-pressed="false" title="切换第一、第三人称（V）"></button>
-  <button id="mouseLook" aria-pressed="false" title="切换鼠标锁定与拖动转向（F）"></button>
+  <button id="perspective" aria-keyshortcuts="V" aria-pressed="false" title="切换第一、第三人称（V）"></button>
+  <button id="mouseLook" aria-keyshortcuts="F" aria-pressed="false" title="切换鼠标锁定与拖动转向（F）"></button>
  </div>
  <div class="tools">
   <button class="pill" id="mood" title="切换晴日、夕照和白模（M）" data-i="sun"><span>晴日</span></button>
@@ -224,6 +224,8 @@
 <div id="error" hidden>当前浏览器未能启动 WebGL。请用启用了硬件加速的新版 Chrome、Safari 或 Edge 打开。</div>
 <noscript><style>#arrival{display:none}</style>请在浏览器中启用 JavaScript 来打开三维校园。</noscript>
 <!-- indoor/model -->
+<script src="indoor/model/art-worker.js"></script>
+<script src="indoor/model/preparation.js"></script>
 <script src="indoor/model/offline.js"></script>
 <script src="indoor/model/brotli-worker.js"></script>
 <script src="indoor/model/download.js"></script>
@@ -452,6 +454,7 @@
 <script src="indoor/wing-signs.js"></script>
 <!-- outdoor/west-gate -->
 <script src="outdoor/west-gate.js"></script>
+<script src="outdoor/west-gate/relief.js"></script>
 <script src="outdoor/west-gate/loader.js"></script>
 <script src="outdoor/west-gate/weather.js"></script>
 <script src="outdoor/west-gate/materials.js"></script>
@@ -496,6 +499,7 @@
 <script src="viewer/capture.js"></script>
 <script src="viewer/minimap.js"></script>
 <script src="viewer/links.js"></script>
+<script src="viewer/warmup.js"></script>
 <script src="viewer/render.js"></script>
 <script src="viewer.js"></script>
 </body>

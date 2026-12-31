@@ -30,7 +30,8 @@ function updateStadium(eye){
                       Math.hypot(eye.x-sand[0],eye.z-sand[1],eye.y)+44);
  if(!standLoading&&range<159){
   standLoading=true;
-  loadStandModel().then(group=>{
+  loadStandModel().then(async group=>{
+   await modelPrep.warm(group);
    group.visible=false;
    scene.add(group);standModel=group;
    changed=true

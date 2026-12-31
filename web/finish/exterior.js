@@ -1,8 +1,12 @@
 // 局部坐标以米计。纵向水迹沿外墙落下，泛碱和泥水局限在墙根。
-function exteriorFinish(key,material,body,bump){
+function exteriorFinish(key,material,body,bump,variant=null){
  material.customProgramCacheKey=()=> 'exterior-'+key;
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,styleUniforms);
+  if(variant!==null){
+   shader.uniforms.weatherKind={value:variant};
+   shader.fragmentShader='uniform int weatherKind;\n'+shader.fragmentShader
+  }
   shader.vertexShader='varying vec3 arenaPoint,arenaAxis;\n'+shader.vertexShader.replace('#include <project_vertex>',`
    #ifdef USE_INSTANCING
     arenaPoint=(instanceMatrix*vec4(transformed,1.)).xyz;

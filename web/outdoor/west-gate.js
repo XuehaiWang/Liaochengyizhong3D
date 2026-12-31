@@ -19,6 +19,8 @@ function updateWestGate(eye){
   })
  }
  if(!gateDetail)return;
+ if(gateSurfaces.has(gateDetail)&&!arrival.active&&needsGateRelief(eye))
+  attachGateRelief(gateDetail,false);
  const detailed=range<(gateDetail.visible?150:136);
  if(gateDetail.visible===detailed)return;
  gateDetail.visible=detailed;

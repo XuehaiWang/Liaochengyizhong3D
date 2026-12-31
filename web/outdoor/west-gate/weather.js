@@ -6,6 +6,8 @@ function westGateExposure(name){
  if(['jade','mossGlaze','ridgeGlaze','drip','bottle'].includes(name))return 'GATE_TILE';
 }
 
+// 仅切换材质参数，共享同一组顶点色、贴图及光照代码。
+const gateWearKinds=['GATE_MASONRY','GATE_EAVES','GATE_TIMBER','GATE_TILE'];
 const westGateWeather=`
  #ifdef GATE_EXPOSED
   vec3 axis=abs(normalize(gateAxis));
@@ -19,7 +21,7 @@ const westGateWeather=`
   float foot=1.-smoothstep(.07,.88,gateP.y+.36*field+.19*roughPatch);
   float lip=smoothstep(1.76,2.41,gateP.y+.32*field);
   float salts=smoothstep(.31,.59,roughPatch+.53*field+.22*drip);
-  #ifdef GATE_MASONRY
+  if(gateWear==1){
    // 檐下积灰、窗台冲刷、近地返潮。校名中段有意留出较干净的砖面。
    float below=1.-smoothstep(.50,.91,gateP.y);
    float trails=drip*(.13+.58*lip+.44*below)*(1.-axis.y);
@@ -29,13 +31,13 @@ const westGateWeather=`
    diffuseColor.rgb*=patina;
    diffuseColor.rgb+=vec3(.096,.087,.063)*salts*(.72*foot+.44*lip);
    roughnessFactor=mix(roughnessFactor,.94,clamp(foot+trails,.0,1.));
-  #endif
-  #ifdef GATE_EAVES
+  }
+  if(gateWear==2){
    float dirt=.24+.55*drip+.23*salts+.17*field;
    diffuseColor.rgb*=mix(vec3(1.),vec3(.46,.421,.336),dirt);
    roughnessFactor=max(.8,roughnessFactor);
-  #endif
-  #ifdef GATE_TIMBER
+  }
+  if(gateWear==3){
    float fade=smoothstep(.16,.69,field+.36*roughPatch+.38*track);
    float loss=smoothstep(.34,.47,field+.63*roughPatch+.23*foot+.155*drip);
    float chip=smoothstep(.45,.515,field+.71*roughPatch+.23*foot+.155*drip);
@@ -44,13 +46,13 @@ const westGateWeather=`
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.102,.044,.022),loss*.82);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.161,.084)*(.87+.59*roughPatch),chip*.84);
    roughnessFactor=mix(roughnessFactor,.89,max(loss,.53*fade));
-  #endif
-  #ifdef GATE_TILE
+  }
+  if(gateWear==4){
    float tarnish=smoothstep(.095,.51,field+.46*roughPatch+.13*drip);
    float scale=smoothstep(.34,.57,field+.46*roughPatch+.26*fleck.b)*axis.y;
    diffuseColor.rgb*=.91+.12*field+.112*roughPatch-.21*drip;
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.065,.075,.026),.66*tarnish);
    diffuseColor.rgb+=vec3(.138,.117,.071)*scale;
    roughnessFactor=mix(roughnessFactor,.84,max(scale,tarnish*.63));
-  #endif
+  }
  #endif`;

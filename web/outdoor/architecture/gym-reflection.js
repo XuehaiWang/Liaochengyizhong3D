@@ -15,7 +15,7 @@ function registerReflection(center,dir,width,height,reach,active){
   clipped:[],shine:{projection:gymUniforms.gymProjection}})
 }
 function reflectGym(){
- if(study||seasonLight===2)return;
+ if(study||seasonLight===2||!modelPrep.mirrors)return;
  const forward=waterFrustum.setFromProjectionMatrix(waterMatrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  let range=Infinity,wall=null;
  for(const item of gymViews){

@@ -1,9 +1,9 @@
 /* 追梦楼、圆梦楼的漫游指引。图标、配色为示意，位置由楼内模型给出。
    坐标是墙面上牌子的中心，局部 +Z 指向读者。每幢楼共用一张图集。 */
-function wingSigns(group,data){
+function wingSigns(group,data,atlas){
  const signs=data.signs;
  if(!signs?.length)return;
- const {map,faces,atlasWidth,atlasHeight}=wingSignAtlas(signs);
+ const {map,faces,atlasWidth,atlasHeight}=atlas||wingSignAtlas(signs);
 
  // 全楼两次绘制。背板实例化，正面按各自的图集坐标拼成一个网格。
  const backs=new THREE.InstancedMesh(new THREE.BoxGeometry(),

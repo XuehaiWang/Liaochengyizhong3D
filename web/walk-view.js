@@ -21,10 +21,10 @@ function createWalkView(){
    return
   }
   const on=following(),lock=locked();
-  view.innerHTML=svg(on?'tabby':'eye')+'<span>'+(on?'第三人称':'第一人称')+'</span>';
+  view.innerHTML=svg(on?'tabby':'eye')+'<span>'+(on?'第三人称':'第一人称')+'</span><kbd aria-hidden="true">V</kbd>';
   view.setAttribute('aria-pressed',String(on));
   view.setAttribute('aria-label',on?'切换到第一人称（V）':'切换到猫的第三人称（V）');
-  mouse.innerHTML=svg(lock||armed?'mouse':'hand')+'<span>'+(lock?'已锁定 · F':pending?'锁定中':armed?'点击锁定':'拖动转向')+'</span>';
+  mouse.innerHTML=svg(lock||armed?'mouse':'hand')+'<span>'+(lock?'已锁定':pending?'锁定中':armed?'点击锁定':'拖动转向')+'</span><kbd aria-hidden="true">F</kbd>';
   mouse.setAttribute('aria-pressed',String(lock));
   mouse.setAttribute('aria-label',lock?'释放鼠标，改为拖动转向（F）':'锁定鼠标，移动转向（F）')
  }

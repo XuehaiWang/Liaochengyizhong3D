@@ -1,6 +1,7 @@
 // 仅由 campus.py pack 对独立发布目录调用。Git 和本机 web/ 保留 Blender 原始产物。
 import {existsSync,readFileSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {publishWestGate} from './westgate.mjs';
 import {createHash} from 'node:crypto';
 import {brotliCompressSync,constants,crc32} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
@@ -15,6 +16,7 @@ const wasm=readFileSync(decoder+'_bg.wasm');
 const wasmVersion=createHash('sha256').update(wasm).digest('hex').slice(0,16);
 await init({module_or_path:wasm});
 
+if(existsSync(asset('westgate')))publishWestGate(asset(''));
 let before=0,after=0;
 for(const id of readdirSync(asset('')).sort()){
  const dir=asset(id),path=join(dir,id+'.glb');
@@ -24,7 +26,9 @@ for(const id of readdirSync(asset('')).sort()){
  const hash=createHash('sha256').update(original).digest('hex');
  if(data.sha256!==hash||data.localArtwork||data.bytes!=null&&data.bytes!==original.length)
   throw Error('请检查模型清单或本机专用内容 '+id);
- const packed=brotliCompressSync(original,{params:{[constants.BROTLI_PARAM_QUALITY]:5}});
+ // 仅为西门的两份大包增加构建时间，浏览器仍使用同一解码器。
+ const quality=id==='westgate'||id==='westdetail'?10:5;
+ const packed=brotliCompressSync(original,{params:{[constants.BROTLI_PARAM_QUALITY]:quality}});
  if(packed.length>=original.length)continue;
  const crc=crc32(original);
  const check=decodeGLB(packed,original.length,crc);

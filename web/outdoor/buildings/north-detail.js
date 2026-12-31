@@ -22,8 +22,13 @@ function updateNorth(eye){
  const primary=arrival.active&&arrival.north;
  if(northRequested||(!primary&&range>99))return;
  northRequested=true;
- loadNorthModel(primary?arrival.take():undefined).then(group=>{
-  if(primary)arrival.progress('draw');
+ loadNorthModel(primary?arrival.take():undefined).then(async group=>{
+  if(primary)arrival.progress('compile');
+  await modelPrep.warm(group,primary);
+  if(primary){
+   await modelPrep.background;
+   arrival.progress('draw')
+  }
   scene.add(group);
   northDetail=group;
   retireProxy('north');

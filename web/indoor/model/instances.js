@@ -1,5 +1,5 @@
 // 装配重复构件与家具实例。
-function mountIndoorInstances(group,data,g,attr,material,furniture,lights){
+async function mountIndoorInstances(group,data,g,attr,material,furniture,lights){
  const appearances=g.meshes.map(()=>[]);
  for(const node of g.nodes){
   if(node.mesh==null)continue;
@@ -7,7 +7,8 @@ function mountIndoorInstances(group,data,g,attr,material,furniture,lights){
   appearances[node.mesh].push(node)
  }
  const marker=new T.Object3D();
- g.meshes.forEach(({name,primitives},i)=>{
+ for(const [i,{name,primitives}] of g.meshes.entries()){
+  await modelPrep.pause();
   const [part,finish]=name.split('.'),item=primitives[0],a=item.attributes;
   if(primitives.length!==1||!data.parts[part]||a.COLOR_0==null)throw Error('请同步构建模型和清单 '+name);
   let geo=new T.BufferGeometry().setIndex(attr(item.indices));
@@ -42,5 +43,5 @@ function mountIndoorInstances(group,data,g,attr,material,furniture,lights){
   if(kit){furniture.push([m,slots]);m.frustumCulled=false;m.visible=false}
   if(finish==='light'){m.renderOrder=-1;lights.push(m)}
   group.add(m)
- });
+ }
 }

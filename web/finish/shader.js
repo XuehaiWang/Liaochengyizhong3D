@@ -52,6 +52,7 @@ const surfaceGLSL=()=>`
   added=mix(room,skyGlass,.086+grazing*.38+.48*haze)+glint*vec3(.92,.76,.56);
   added*=.72+.31*smoothstep(.03,.13,min(vPane.x,1.-vPane.x));
   shine=.91;
+ #ifdef CAMPUS_DETAILS
  }else if(id==4){
   ${streetFinish}
  }else if(id==21){
@@ -60,8 +61,10 @@ const surfaceGLSL=()=>`
   ${gymWallFinish}
  }else if(id==23){
   ${gymPaneFinish}
+ #endif
  }else if(id==24){
   ${gymEaveFinish}
+ #ifdef CAMPUS_DETAILS
  }else if(id==25){
   ${courtFinish()}
  }else if(id==26){
@@ -88,6 +91,7 @@ const surfaceGLSL=()=>`
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.086,.079,.052),min(.69,band*(.46+.5*dirty)));
  }else if(id==34){
   ${gardenFooting}
+ #endif
  }else if(id==5){
   k=tilework(uvw,vec2(.72,.366),.009,.5,.18)+powder*1.4+(rough.g-.5)*.18;
  }else if(id==6||id==13){
