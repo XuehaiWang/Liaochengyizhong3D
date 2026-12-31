@@ -11,6 +11,16 @@
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
     },
     {
+      "id": "south-garden",
+      "kind": "generated",
+      "title": "圆梦楼南庭 · 九龙池",
+      "paths": ["modeling/south_build.py", "web/assets/south/south.glb", "web/assets/south/manifest.json"],
+      "build": "node tools/model.mjs south",
+      "usage": "根据南庭全景和池畔照片独立放样。几何、顶点色和程序材质均由本项目制作，原照片不进入分发包。",
+      "status": "pending",
+      "review": "随项目自制模型一并确定源文件和导出资源的许可。"
+    },
+    {
       "id": "tabby-cat",
       "kind": "generated",
       "title": "步行角色 · 橘白猫",

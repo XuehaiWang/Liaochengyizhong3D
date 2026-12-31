@@ -192,7 +192,9 @@ function geographyGarden(){
 }
 
 function southGarden(){
- const mid=-40.6;
+ const [mid,poolZ]=southPool;
+ const first=scene.children.length;
+ showProxy='south';
  // 航拍中两廊顶端各有攒尖顶，廊间池边留有步道。
  pad(mid,117.25,18.8,40.42,0xd2cec3,.07);
  for(let x of [-47.42,-33.78]){
@@ -220,15 +222,18 @@ function southGarden(){
   disc(x,.16,end,2.56,.24,0xe5d5be);
   for(let j=0;j<6;j++){
    const a=j*pi/3;
-   woodPost(x+Math.cos(a)*1.95,end+Math.sin(a)*1.95,3.25,.14);
+   const p=t=>[x+Math.cos(t)*1.95,end+Math.sin(t)*1.95];
+   woodPost(...p(a),3.25,.14);
+   // 亭座只占四条斜边，廊心及南北出入口保持畅通。
+   if(j%3!==1)row(...p(a),...p(a+pi/3),8,(u,v)=>forbid(u,v,.265,.265));
   }
   box(x,3.41,end,4.41,.25,4.41,timber);
   hip(x,end,3.46,5.57,5.57,2.6,.17,.17,0xc16b3b,.96);
   cyl(x,6.15,end,.095,.6,timber);ball(x,6.36,end,.159,0xbd7943)
  }
- const poolZ=118.25;
- box(mid,.19,poolZ,4.47,.33,17.74,0xa4a9a3);
- addWater(new T.PlaneGeometry(3.86,17.14).rotateX(-pi/2).translate(mid,.369,poolZ),.369);forbid(mid,poolZ,4.12,17.39);
+
+ box(mid,.19,poolZ,3.99,.33,17.74,0xa4a9a3);
+ forbid(mid,poolZ,4.36,17.84);
  // B 03:58、04:15 可见长池和横向铺地分带。石块压顶分段留缝，尺度为估计值。
  function coping(x,z,dx,dz,n){
   box(x,.389,z,dx,.14,dz,mute);
@@ -239,17 +244,37 @@ function southGarden(){
   }
  }
  for(let s of [-1,1]){
-  coping(mid+s*2.1,poolZ,.37,17.04,16);
-  coping(mid,poolZ+8.705*s,4.57,.37,4);
+  coping(mid+s*1.83,poolZ,.366,17.04,16);
+  coping(mid,poolZ+8.705*s,4.03,.37,4);
   for(let offset of [8.93,12.02])pad(mid,poolZ+offset*s,9.81,.162,slate,.079);
   let zz=poolZ+s*14.36;
   bed(mid,zz,2.13,4.23,true);
+  forbid(mid,zz,2.58,4.68);
+  forbid(mid,zz+s*1.91,2.4,2.46);
   disc(mid,.21,zz+s*1.86,1.29,.22,white);disc(mid,.34,zz+s*1.86,1.01,.1,grass)
  }
  for(let i=0;i<55*3;i++)rnd();
  for(let [dx,dz,h,r] of [[.68,-3.9,1.36,.53],[-.27,-2.72,2.2,.89],[.4,-1.29,1.64,.72],[-.5,-.46,2.99,.88],[.15,1.12,2.02,1],[.67,2.47,1.78,.59],[-.42,3.1,1.14,.69],[-.84,4.15,.86,.39]]){
   crag(mid+dx,poolZ+dz,h,r,dz<0?0x85857d:0x737c77)
  }
+ proxyMeshes.south.push(...scene.children.slice(first));
+ showProxy=false;
+ addWater(new T.PlaneGeometry(3.34,17.15).rotateX(-pi/2).translate(mid,.369,poolZ),.369,true);
+ // 树荫探到瓦檐，留出池面、两廊入口及东西穿行的视线。
+ const saved=seed;
+ for(const [x,z,h,r] of [[-51.3,108.3,10.2,4.28],[-51.92,113.65,10.4,3.48],[-51.71,122.2,11.8,3.85],[-51.81,130.1,10.4,3.24],[-29.74,113.33,10.33,3.34],[-29.76,119.7,11.3,4.33],[-29.8,125.2,11.9,3.9],[-30.6,131.5,10.3,3.5]])tree(x,z,h,r,0,4.35);
+ // 在原有树冠下穿插一层小枝叶，打破规整的廊檐轮廓。
+ for(const [x,z,y,r] of [[-50.25,106.7,5.64,2.32],[-50.6,112.6,6.1,2.57],[-50.8,119,5.2,2.28],[-50.8,127,5.2,2.62],[-31.4,117,5.6,2.5],[-31.9,120,6.6,2.46],[-30.88,125,5.85,2.64]]){
+  for(let k=0;k<22;k++){
+   const a=k*2.4,l=Math.sqrt(k/22)*r;
+   const h=y+rnd(-.48,.77);
+   const extent=rnd(.51,1.19);
+   const m=batch('leaf'+k%4,x+Math.cos(a)*l,h,z+Math.sin(a)*l,extent,.81*extent,extent,
+    [0x536b35,0x4d6833,0x345636,0x61733d,0x456233][k%5],a,true,null,'crown');
+   clearCanopy(m,k%4,4.28)
+  }
+ }
+ seed=saved;
  for(let [x,z,w] of [[-58,116.9,14.6],[-20.75,117.62,19.2]]){
   bed(x,z,w,33.3);
   pathRibbon([[x-1,z-17.1],[x-3,z-11],[x+.66,z-4],[x+2,z+4],[x-1.26,z+10],[x+.4,z+17.2]],1.65,.187,plaster);

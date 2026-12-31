@@ -12,7 +12,7 @@ node --test tests/*.mjs
 node build.mjs
 ```
 
-运行前将手工编辑的工程另存。默认构建三栋楼、西门和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
+运行前将手工编辑的工程另存。默认构建三栋楼、西门、南庭和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -105,8 +105,16 @@ node tools/preview.mjs --local
 
 文件仅含牌面、题字、徽章的局部顶点、明暗和面索引。核实来源和展示范围后再替换 `modeling/westgate/plaques.npz`，更新[素材清单](../docs/assets/catalog.json)的摘要，运行 `node tools/model.mjs westgate --assemble`。使用相同版本的 Blender 比对公开版与本机对照版的 GLB，勿复制对照版清单。
 
-## 四个工程的总装
+## 南庭九龙池
 
-先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。已有三个楼的工程时可以直接运行 `node tools/model.mjs westgate --assemble`，只重建西门后刷新总装。
+[南庭建模脚本](south_build.py) 由 `node tools/model.mjs south` 单独重建，生成 `modeling/build/south.blend` 和 `web/assets/south/` 下的 GLB 与清单。在 Blender 4.5.9 LTS 验证。石雕、瓦坡等重复构件共用网格。石面和天鹅烘入局部遮蔽。网页在[精模加载器](../web/outdoor/south-pool.js)中添加积尘、雨痕、日晒褪色及水线，水面沿用实时反射。资源只含几何、法线与顶点色，程序纹理按空间坐标采样。
 
-[总装脚本](assemble.py) 将四份本地工程的可见根集合相对链接到 `modeling/build/campus.blend`。三栋楼的位置取自网页 `sitePlan`，分别对应 build、chase、yuanN，转换为 Blender 的 (X, −Z, 0)。西门按原点直接链接。打开总装核对位置，到各自工程修改构件。新增、删除或改名顶层集合后重新运行总装命令。移动时五个文件应放在同一个目录内。此总装用来核对四项 Blender 资产，网页生成的道路、桥、园景和导航仍在浏览器查看。
+- 原点在池心，场地定位见 [southPool](../web/plan.js)。脚本按东、南、高放样，写入 Blender 时南轴取负。直廊轴线在池心东西两侧各约 6.82 米，廊基高约 0.29 米，池沿高约 0.52 米。尺寸、石背、木构做法和风化程度依据照片估计。
+- 近景参考中，池沿两侧各有六座天鹅石雕，成组睡莲之间留水面。提示牌的字迹无法辨认，暂留空。旧园花坛与藤架不用于推定新园布局。
+- 核对[地面简模与碰撞](../web/outdoor/gardens.js)、[踏面高度](../web/outdoor/corner-entries.js)及[实机机位](../docs/tour.md#南庭九龙池)。两廊可纵向步行，从柱间过道横穿到池边，东廊出口外保留长椅。调整尺寸后运行 `node --test tests/south.mjs tests/outdoor.mjs`。
+
+## 五个工程的总装
+
+先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。已有三栋楼和西门工程时，运行 `node tools/model.mjs south --assemble`，只重建南庭后刷新总装。
+
+[总装脚本](assemble.py) 将五份本地工程的可见根集合相对链接到 `modeling/build/campus.blend`。三栋楼的位置取自网页 `sitePlan`，分别对应 build、chase、yuanN，转换为 Blender 的 (X, −Z, 0)。西门按原点直接链接，南庭按池心定位。打开总装核对位置，到各自工程修改构件。新增、删除或改名顶层集合后重新运行总装命令。移动时六个文件应放在同一个目录内。此总装用来核对五项 Blender 资产，网页生成的道路、桥、其余园景和导航仍在浏览器查看。

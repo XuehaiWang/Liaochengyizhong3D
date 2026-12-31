@@ -2,6 +2,13 @@
    本地 u 从靠街墙向楼身内侧递增，l 从北墙向南递增。外挑和门扇尺寸按图估算。 */
 const entrySteps=[],porchSteps=[];
 function cornerStepHeight(x,z){
+ // 廊基比池边铺装高一阶。相机在踏上边缘时平滑抬升。
+ const lane=Math.abs(Math.abs(x-southPool[0])-6.82);
+ if(lane<3&&z>100&&z<136){
+  const inside=Math.max(2.59-Math.hypot(lane,z-132.4),Math.min(1.9-lane,z-100.65,130.75-z));
+  return .07+.216*clamp((inside+.135)/.27,0,1)
+ }
+ if(Math.abs(x-southPool[0])<=9.4&&z>=97.04&&z<=137.46)return .07;
  if(x<=-avenueEdge&&x>=-43.52&&z>=10.56&&z<=49.44)return gardenWalkHeight(x,z);
  const a=eastCourt.stage;
  if(Math.abs(x-a.x)<=a.half&&z>=a.back&&z<=a.foot+a.tread/2){

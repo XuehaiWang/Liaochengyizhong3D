@@ -36,6 +36,8 @@ const groundLenses={0:.964,6:.644,11:.72,20:.243};
 // 对照原片的机位草图，方位与焦距由人工对画面估计。
 // 上空视角用地面目标、方位、下俯角、视距、垂直视场角描述，可继续平移缩放。
 const filmViews={
+ poolcourt:{name:'九龙池双廊',label:'全景',aspect:4/3,shot:[-43.588,3.381,115.479,177.673,25.888,22.229,55.64]},
+ pondswan:{name:'石雕与睡莲',label:'近景',aspect:4/3,shot:[-39.982,.774,112.719,-159.342,35.119,12.226,35.25]},
  gate:{name:'校名墙',t:'00:27',point:0,pose:[-56.21,16.6,-45,3.46,9.91]},
  garden:{name:'地理园俯瞰',t:'00:30',shot:[-18.61,0,31.8,113,88.1,52.6,38]},
  link:{name:'廊下回望',t:'00:39',point:11},
@@ -102,7 +104,7 @@ const points=[
  ['东翼广场',155,100.4,155,10.65,133],
  ['东侧停车棚',eastBay.eyeX,eastBay.roadZ+.51,eastBay.eyeX-100,4.13,eastBay.roadZ+1.36],
  ['停车棚下',eastBay.x+17,eastBay.z+1.52,eastBay.x+4,1.82,eastBay.z+5.64],
- ['双廊石池',-40.57,129.58,-40.62,2.16,113],
+ ['九龙池',-40.57,129.58,-40.62,2.16,113],
  ['场馆西侧',97,155.65,128,10.56,151.36],
  ['筑梦楼东门',91.75,107.25,80.65,4.05,107.25],
  ['连廊北侧双门厅',.64,41.4,.88,4.9,58.1],
@@ -132,7 +134,7 @@ const points=[
 ];
 const marks=[
  ['西门',-44,8,-9,0],['玻璃连廊',avenueCenter,avenueLink.deck,(avenueLink.north+avenueLink.south)/2,10],['田径场',pitchCenter[0],0,pitchCenter[1],16],['东侧停车棚',eastBay.x,3.52,eastBay.z,parkingShot],['办公楼',-5,12,-36,3],
- ['筑梦楼',51,17,106,14],['地理园',-27,7,25,5],['双廊石池',-40.6,4,118.25,22],['篮球场',hoops.x,1.2,hoops.z,18],['逸夫教学楼',68,17,-11,4],
+ ['筑梦楼',51,17,106,14],['地理园',-27,7,25,5],['九龙池',-40.6,4,118.25,22],['篮球场',hoops.x,1.2,hoops.z,18],['逸夫教学楼',68,17,-11,4],
  ['圆梦楼',-46,17,78,8],['行知楼',55,22,24,7],['追梦楼',56,17,62,9],['主席台',stageX,10,240,17],['东翼场馆',155,27,151,19]
 ].map(([name,x,y,z,i],k)=>{
  let el=document.createElement('button');el.className='mark'+(!k?' first':'');el.textContent=name;el.hidden=true;el.title='前往'+name;
@@ -178,7 +180,7 @@ function setFov(){
   const depth=Math.max(1,-47-selectedSpot[0]);
   fov=Math.max(fov,Math.min(103,2*Math.atan(5.35*oh/(ow*depth))/rad))
  }
- if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,1.62*oh/ow))/rad);
+ if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,(study.aspect||1.62)*oh/ow))/rad);
  if(lens){
   const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
   fov=mix(fov,shotFov,lens*lens*(3-2*lens))
@@ -254,6 +256,7 @@ function render(){
  scene.fog.density=table?.00027:bird?.00159:.00375;
  updateWestGate(pos);
  if(arrival.active&&!gateDetail)return;
+ if(typeof updateSouthPool==='function')updateSouthPool(pos);
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
  reflectWater();
@@ -632,14 +635,25 @@ function switchList(film){
  $('#onFilm').setAttribute('aria-pressed',String(film))
 }
 $('#onFoot').onclick=()=>switchList(false);$('#onFilm').onclick=()=>switchList(true);
-for(const [key,view] of Object.entries(filmViews)){
+const filmAreas=[
+ ['校门外 · 西门',['gate']],
+ ['地理园与栋梁大道',['garden','link']],
+ ['教学区与东侧停车棚',['courts','yards','parking']],
+ ['圆梦楼南侧 · 九龙池',['poolcourt','pondswan','gardens']],
+ ['运动区',['aerial','gym']]
+];
+for(const [area,keys] of filmAreas){
  const l=$('#filmList');
- if(key==='gate'||key==='gym')l.insertAdjacentHTML('beforeend','<div class="group">'+(key==='gate'?'回忆聊城一中 · 2020':'聊城一中航拍 · 2021')+'</div>');
- const button=document.createElement('button');
- button.dataset.view=key;
- button.innerHTML='<b>'+view.t+'</b>'+view.name+svg('go');
- button.onclick=()=>{showFilm(key);if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)};
- l.append(button)
+ l.insertAdjacentHTML('beforeend','<div class="group">'+area+'</div>');
+ for(const key of keys){
+  const view=filmViews[key],button=document.createElement('button');
+  button.dataset.view=key;
+  const type=view.label||(view.shot?'航拍':'地面');
+  if(view.t)button.title='原片约 '+view.t;
+  button.innerHTML='<b>'+type+'</b>'+view.name+svg('go');
+  button.onclick=()=>{showFilm(key);if(location.hash!=='#'+key)history.replaceState(null,'','#'+key)};
+  l.append(button)
+ }
 }
 // 对照页记录位置与目标（米），可附加光照编号及落叶开关。旧的六项链接沿用当前光照。
 function inspectionView(key){

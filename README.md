@@ -6,7 +6,7 @@
 
 [浏览十张大图](docs/gallery.md) · **[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md)
 
-<a href="http://39.106.255.92/"><img src="docs/assets/preview/campus.gif" width="100%" alt="点击进入国内站在线漫游。从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和双廊石池"></a>
+<a href="http://39.106.255.92/"><img src="docs/assets/preview/campus.gif" width="100%" alt="点击进入国内站在线漫游。从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和九龙池"></a>
 
 ## 一起复原老校区
 
@@ -35,7 +35,7 @@
     <td align="center"><a href="docs/assets/preview/courtyard.jpg"><img src="docs/assets/preview/courtyard.jpg" width="320" alt="从三层东侧走廊望向圆梦楼天井"></a><br>圆梦楼天井</td>
     <td align="center"><a href="docs/assets/preview/stairs.jpg"><img src="docs/assets/preview/stairs.jpg" width="320" alt="筑梦楼的折返楼梯与绿色栏杆"></a><br>筑梦楼楼梯间</td>
     <td align="center"><a href="docs/assets/preview/classroom.jpg"><img src="docs/assets/preview/classroom.jpg" width="320" alt="窗边课桌、黑板与讲台的陈设示意"></a><br>筑梦楼三层教室</td>
-    <td align="center"><a href="docs/assets/preview/pool.jpg"><img src="docs/assets/preview/pool.jpg" width="320" alt="两排红廊之间的山石与水面倒影"></a><br>双廊石池</td>
+    <td align="center"><a href="docs/assets/preview/pool.jpg"><img src="docs/assets/preview/pool.jpg" width="320" alt="两排红廊之间的山石与水面倒影"></a><br>九龙池</td>
     <td align="center"><a href="docs/assets/preview/track.jpg"><img src="docs/assets/preview/track.jpg" width="320" alt="夕照下的蓝色跑道和篮球场"></a><br>东弯道</td>
     <td align="center"><a href="docs/assets/preview/gate.jpg"><img src="docs/assets/preview/gate.jpg" width="320" alt="晚霞下的西门和金色校名"></a><br>西门夕照</td>
   </tr>
@@ -50,8 +50,8 @@
 
 | 动图机位 | 走进校园 | 进入追梦楼 | 课后散步 |
 | --- | --- | --- | --- |
-| 国内站 | [西门](http://39.106.255.92/#gate) → [栋梁大道](http://39.106.255.92/#avenue) | [南廊](http://39.106.255.92/#chasecorridor) → [二层教室](http://39.106.255.92/#chaseclass) | [田径场](http://39.106.255.92/#aerial) → [双廊石池](http://39.106.255.92/#pool) |
-| GitHub Pages | [西门](https://xuehaiwang.github.io/Liaochengyizhong3D/#gate) → [栋梁大道](https://xuehaiwang.github.io/Liaochengyizhong3D/#avenue) | [南廊](https://xuehaiwang.github.io/Liaochengyizhong3D/#chasecorridor) → [二层教室](https://xuehaiwang.github.io/Liaochengyizhong3D/#chaseclass) | [田径场](https://xuehaiwang.github.io/Liaochengyizhong3D/#aerial) → [双廊石池](https://xuehaiwang.github.io/Liaochengyizhong3D/#pool) |
+| 国内站 | [西门](http://39.106.255.92/#gate) → [栋梁大道](http://39.106.255.92/#avenue) | [南廊](http://39.106.255.92/#chasecorridor) → [二层教室](http://39.106.255.92/#chaseclass) | [田径场](http://39.106.255.92/#aerial) → [九龙池](http://39.106.255.92/#pool) |
+| GitHub Pages | [西门](https://xuehaiwang.github.io/Liaochengyizhong3D/#gate) → [栋梁大道](https://xuehaiwang.github.io/Liaochengyizhong3D/#avenue) | [南廊](https://xuehaiwang.github.io/Liaochengyizhong3D/#chasecorridor) → [二层教室](https://xuehaiwang.github.io/Liaochengyizhong3D/#chaseclass) | [田径场](https://xuehaiwang.github.io/Liaochengyizhong3D/#aerial) → [九龙池](https://xuehaiwang.github.io/Liaochengyizhong3D/#pool) |
 
 电脑和手机均从西门以第一人称开始步行。按 V 或点顶部的人称按钮切换橘白猫跟随视角。电脑用 WASD 移动，Shift 加速，按 3 飞行，按 2 返回步行。首次点击画面或进入飞行时锁定鼠标，按 F 切换锁定和拖动，Esc 释放鼠标。手机用摇杆移动、滑动转向。
 
@@ -81,7 +81,8 @@ node tools/preview.mjs
 | --- | --- |
 | 认领问题、补充证据、查看复查结果 | [修复清单](polish/) · [共创指南](CONTRIBUTING.md) |
 | 调整位置、建筑外观、树木和操场 | [共用总图](web/plan.js) · [室外场景](web/outdoor/) |
-| 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#四个工程的总装) |
+| 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#五个工程的总装) |
+| 修改九龙池的双廊、假山和天鹅石雕 | [南庭建模](modeling/README.md#南庭九龙池) · [照片视角](docs/tour.md#南庭九龙池) |
 | 修改教室、门窗、楼梯或楼层 | [Blender 建模源码](modeling/) · [室内交互](web/indoor/) · [网页模型](web/assets/) |
 | 改进操作、地图或页面 | [相机与导航](web/viewer.js) · [页面](web/index.html) · [样式](web/style.css) |
 | 导出模型、预览和验证 | [工具](tools/) · [测试](tests/) · [并行分工](docs/parallel.md) |
