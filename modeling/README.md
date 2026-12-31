@@ -53,6 +53,8 @@ node build.mjs
 
 台面和墙面已有分缝，网页只对地面另加方砖纹理。调整盆间距或镜框时，同步校正 [盥洗区材质](../web/indoor/model/washroom-finish.js)中 `washroomFinish` 的接触阴影和镜面投影。用 `node tools/model.mjs zhumeng` 重建本楼，运行 `node --test tests/indoor-wash.mjs tests/walk.mjs tests/model.mjs` 核对留孔覆盖、排水口与出水嘴、台面通行和陈设开关。
 
+[西门风化](../web/outdoor/west-gate/weather.js)按外露材质名选择，避免改变金字、校徽、校牌及玻璃。九龙池的[石材](../web/outdoor/south-pool/weather-stone.js)按池心水位和石面坡度着色，[漆柱](../web/outdoor/south-pool/weather-timber.js)与[地砖](../web/outdoor/south-pool/weather-paving.js)共用双廊柱距。调整池廊尺寸时同步检查水线、柱脚阴影和磨损位置。
+
 ## 室内可见性
 
 [实例可见性](../web/indoor/model/instance-visibility.js)在楼内按每个实例的包围盒判断是否落在主相机视野中。走进教室后，`classroomEnclosures` 根据实际的旋转和缩放定位两面实墙、地板和天花板。朝走廊和外窗的两面始终当作整面开口，保留透过玻璃看到的其他楼层。靠近门槛时退出遮挡判断。透明材质保持原来的绘制顺序，水面倒影和太阳阴影仍读取全组实例。

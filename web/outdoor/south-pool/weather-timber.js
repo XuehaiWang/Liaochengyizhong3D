@@ -1,3 +1,21 @@
+// 柱子经历日晒、反复碰擦和近地水溅。漆面破损集中在少数小片内。
+const columnWear=`
+   vec2 centre=vec2(sign(p.x)*(abs(p.x)<6.82?5.36:8.28),-16.98+round((p.z+16.98)/3.20778)*3.20778);
+   float pick=lot(floor(centre*8.));
+   vec3 local=vec3(p.x-centre.x,p.y,p.z-centre.y);
+   float mark=dot(local.xz,vec2(cos(pick*6.28),sin(pick*6.28)));
+   float rub=smoothstep(.13,.87,belt*.95+.57*mark+.41*grain);
+   float weather=texture2D(grains,vec2(p.x+p.z*.67,p.y)*vec2(1.27,.98)).b;
+   float knocks=weather*.21+.49*grain+.19*split+.12*run+.071*grit;
+   float baseWear=1.-smoothstep(.46,.82,p.y+.08*weather);
+   float bare=knocks+.155*rub+.268*baseWear+.66*mark+.075*pick;
+   float ragged=smoothstep(.374,.422,bare);
+   float inner=smoothstep(.429,.461,bare);
+   base*=.88+.12*weather-.16*baseWear-.13*ragged;
+   base=mix(base,vec3(.415,.125,.055),rub*.32);
+   base=mix(base,vec3(.066,.019,.009),ragged*.84);
+   base=mix(base,vec3(.294,.157,.082)*(.93+.87*split+.37*grain),inner*.91);`;
+
 // 木构雨痕与瓦面积尘。
 const poolTimberWeather={
  wood:`
@@ -14,12 +32,28 @@ const poolTimberWeather={
    float chip=smoothstep(.47,.58,.22*grit+.225*runOff+.35*grain+.21*cloud+.13*splash);
    base=mix(base,vec3(.237,.171,.114),chip*.73);
    base*=.88+.12*smoothstep(.4,.8,p.y);
-   base=mix(base,vec3(.256,.196,.142),smoothstep(.36,.57,grain*.8+grit*.37)*splash*.7);`,
+   // 红漆先失光褪色，再于柱脚、扶手和顺纹开裂处露出木底。
+   float belt=1.-smoothstep(.03,.37,abs(p.y-1.17+.12*grain));
+   float split=texture2D(grains,q*vec2(4.8,.176)).g-.5;
+   float loss=.71*grain+.53*cloud+.27*grit+.47*run+.32*split+.19*splash+.098*belt;
+   float peeled=smoothstep(.23,.297,loss);
+   float timber=smoothstep(.303,.351,loss);
+   base*=.928+.128*split-.18*smoothstep(.51,.83,runOff+.22*cloud)-.24*splash;
+   base=mix(base,vec3(.31,.089,.046),smoothstep(.02,.51,loss)*.29);
+   base=mix(base,vec3(.064,.025,.013),.81*peeled);
+   base=mix(base,vec3(.27,.146,.071)*(.71+.86*split+.24*grain),timber*.88);
+   float ring=1.-smoothstep(.01,.15,abs(p.y-.485+.081*grain));
+   base*=1.-.37*smoothstep(.16,.39,run+.35*grain)*splash-.34*ring;
+   base*=.9+.13*run;
+   base+=vec3(.06,.027,.012)*belt*max(.0,grit+.31);`,
  clay:`
    float stain=smoothstep(.13,.51,cloud+grain*.7+grit*.15);
    float dust=smoothstep(.1,.48,n.y*.35+grain*.5);
-   base*=.89+.21*grain+.21*cloud+.16*grit;
-   base=mix(base,vec3(.758,.503,.321),dust*.157);
+   base*=.821+.24*grain+.27*cloud+.18*grit;
+   base=mix(base,vec3(.57,.345,.19),dust*.123);
+   float growth=smoothstep(.17,.37,grain*.59+cloud*.5+grit*.17+.18*runOff);
+   base=mix(base,vec3(.067,.074,.027),growth*.78);
+   base+=vec3(.09,.079,.045)*n.y*n.y*smoothstep(.41,.56,.33*grit+.45*grain+.42*cloud);
    float grime=smoothstep(.34,.71,.36*runOff+.42*grain+cloud*.48+.28*grit);
    base=mix(base,base*vec3(.37,.475,.469),stain*.85);
    base*=.99-.35*grime-.15*(1.-smoothstep(-.75,.25,n.y));

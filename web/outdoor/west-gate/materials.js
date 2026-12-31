@@ -1,11 +1,19 @@
 // 沿用校园的天空和雾色，在现有灯光上补足金属与窗面的近似环境反射。
 // 三种模式共用材质和顶点色，不再为倒影重绘一次校园。
 function westGateFinish(shader){
- const {modelStudy,mistColor,skyTint}=styleUniforms;
- Object.assign(shader.uniforms,{modelStudy,mistColor,skyTint});
- shader.fragmentShader='uniform float modelStudy;\nuniform vec3 mistColor,skyTint;\n'+shader.fragmentShader
+ const {modelStudy,mistColor,skyTint,grains}=styleUniforms;
+ Object.assign(shader.uniforms,{modelStudy,mistColor,skyTint,grains});
+ const exposed='#ifdef GATE_EXPOSED\nvarying vec3 gateP,gateAxis;\n#endif\n';
+ shader.vertexShader=exposed+shader.vertexShader.replace('#include <begin_vertex>',`
+  #include <begin_vertex>
+  #ifdef GATE_EXPOSED
+   gateP=(modelMatrix*vec4(transformed,1.)).xyz;
+   gateAxis=mat3(modelMatrix)*normal;
+  #endif`);
+ shader.fragmentShader=exposed+'uniform sampler2D grains;\nuniform float modelStudy;\nuniform vec3 mistColor,skyTint;\n'+shader.fragmentShader
  .replace('#include <metalnessmap_fragment>',`
   #include <metalnessmap_fragment>
+  ${westGateWeather}
   float tone=dot(diffuseColor.rgb,vec3(.213,.715,.072));
   #ifdef GATE_NAME
    // 白模用深浅两级灰区分字面与铜边，避免字和砖墙同亮。

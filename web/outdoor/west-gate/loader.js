@@ -45,6 +45,11 @@ async function loadWestGate(model=loadModelData('westgate'),progress){
    side:def.doubleSided&&!pane?T.DoubleSide:T.FrontSide
   });
   // 玻璃有厚度，只绘制迎向相机的一面。正看能透进值班室，掠视时天光变强。
+  const exposure=westGateExposure(def.name);
+  if(exposure){
+   m.defines.GATE_EXPOSED=1;
+   m.defines[exposure]=1
+  }
   if(pane)m.defines.GATE_PANE=1;
   if(def.name==='schoolGold'||def.name==='schoolBronze')m.defines.GATE_NAME=1;
   if(def.name==='schoolGold')m.defines.GATE_GOLD=1;

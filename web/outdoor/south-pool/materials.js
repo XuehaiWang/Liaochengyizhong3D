@@ -3,12 +3,12 @@
 const poolWeather={...poolPavingWeather,...poolStoneWeather,...poolTimberWeather,...poolOrnamentsWeather};
 function jiulongFinish(key){
  const clay=['Tiles','Spire','Finial','Ridge'].includes(key);
- const wood=['Lacquer','Timber','Bench','Pavilion'].includes(key);
+ const wood=['Timber','Bench','Pavilion'].includes(key);
  const family=clay?'clay':wood?'wood':key;
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:key==='Swan'?.66:clay?.77:.91,
   side:key==='Lily'?T.DoubleSide:T.FrontSide});
  mat.customProgramCacheKey=()=> 'south-weather-'+family;
- const surface=poolWeather[family]||'base*=.905+.27*grain+.19*cloud+.27*grit;';
+ const surface=key==='Lacquer'?poolWeather.wood+columnWear:poolWeather[family]||'base*=.905+.27*grain+.19*cloud+.27*grit;';
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,styleUniforms);
   s.vertexShader='varying vec3 poolPoint,poolAxis;\n'+s.vertexShader.replace('#include <project_vertex>',`
