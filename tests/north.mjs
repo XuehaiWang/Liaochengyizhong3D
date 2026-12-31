@@ -24,7 +24,7 @@ test('北院清单、模型、总图同版，实例保留法线、顶点色和�
  assert.equal(part('RafterEnds').count,50);
  assert.equal(part('ShelterClips').count,2*(plan.shelter.bays+1));
  assert.equal(part('Condenser').count,45);
- assert.ok(part('GardenRock')&&part('Meridian'));
+ assert.ok(part('GardenRock')&&part('BridgeSills')&&part('Soffit')&&part('Meridian'));
  const temp=new T.Matrix4();
  for(let i=0;i<s.pots;i++){
   part('Pot').getMatrixAt(i,temp);
@@ -45,4 +45,5 @@ test('北院清单、模型、总图同版，实例保留法线、顶点色和�
  assert.equal(plan.letters.text,'山东省聊城第一中学');
  assert.ok(letters.max.y-letters.min.y>1.65&&letters.min.y>plan.letters.floor+.63);
  assert.ok(letters.min.z>-25.3&&letters.max.z<13.2);
+ assert.ok(part('BridgeSills').boundingBox.min.y>5);
 });

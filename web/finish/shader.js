@@ -74,6 +74,8 @@ const surfaceGLSL=()=>`
   ${northBrick}
  }else if(id==30){
   ${northMetal}
+ }else if(id==31){
+  ${northSill}
  }else if(id==32){
   ${northStone}
  }else if(id==33){

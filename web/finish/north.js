@@ -45,6 +45,16 @@ const northMetal=`
  diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.73,.72,.66),vec3(.235,.093,.036),loss*(.41+.34*ankle+.16*seamRust));
  k=(.93+.31*(fine.g-.47)+.22*(dust-.5)+powder*1.46)*(1.-.41*ankle);
 `;
+const northSill=`
+ float y=vSite.y;
+ float along=texture2D(grains,vec2(vSite.x*.41,y*.025)).g;
+ float rain=smoothstep(.42,.702,along+.36*(fine.g-.5));
+ float drips=exp(-abs(6.14-y)*3.5)+exp(-abs(10.41-y)*5.8)+exp(-abs(15.91-y)*3.2);
+ float joint=seam((vSite.x+6.65)/1.07857,.009);
+ float bottom=1.-smoothstep(4.98,5.52,y);
+ k=1.+.69*powder+.16*(fine.g-.5)-.13*rain-.13*joint-.38*drips*rain-.17*bottom;
+ diffuseColor.rgb*=vec3(.94,.952,.92);
+`;
 const gardenFooting=`
  float damp=1.-smoothstep(.24,.47,vSite.y+.31*(fine.g-.52)+.26*(rough.g-.55));
  float stain=smoothstep(.17,.31,.41*(rough.g-.5)+fine.g-.5+powder*.49);

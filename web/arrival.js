@@ -7,7 +7,7 @@ const arrival=(()=>{
  const key=location.hash.slice(1);
  const west=['','walk','gate','westgate','guard','plaques','window','duty','schoolwall','tsinghua'];
  const [x,y,z]=key.startsWith('look=')?key.slice(5).split(',').map(Number):[];
- const north=['forecourt','globe','garden','parking','shelter','baywest'].includes(key);
+ const north=['forecourt','globe','garden','parking','shelter','baywest','entries','link'].includes(key);
  const region=north?'北院':'西门';
  if(north)meter.setAttribute('aria-label','北院加载进度');
  let active=north||west.includes(key)||Math.hypot(x+45,y-3,z)<136;

@@ -1,4 +1,4 @@
-"""前庭大屏、地理园、停车棚。独立导出，不改动西门、教学楼或运动区。"""
+"""西门内前庭、地理园、停车棚和连廊。独立导出，不改动西门、教学楼或运动区。"""
 from pathlib import Path
 import hashlib
 import json
@@ -11,21 +11,18 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from south.mesh import Part
-from north import display, flowers, inscription, garden, stones, shelter
+from north import display, flowers, inscription, garden, stones, shelter, bridge
 
 plan = json.loads(sys.argv[sys.argv.index('--')+1])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
 scene = bpy.context.scene
-scene.name = '前庭大屏、地理园、停车棚'
+scene.name = '前庭、地理园、停车棚与跨街连廊'
 scene.unit_settings.system = 'METRIC'
 for label, module, key in [
-    ('01 · 屏体与独柱', display, 'screen'),
-    ('02 · 花盆与花冠', flowers, 'screen'),
-    ('03 · 楼顶校名', inscription, 'letters'),
-    ('04 · 地理园', garden, 'grove'),
-    ('04b · 置石', stones, 'grove'),
-    ('05 · 车棚与临街设备', shelter, 'shelter'),
+    ('01 · 屏体与独柱', display, 'screen'), ('02 · 花盆与花冠', flowers, 'screen'),
+    ('03 · 楼顶校名', inscription, 'letters'), ('04 · 地理园', garden, 'grove'),
+    ('04b · 置石', stones, 'grove'), ('05 · 车棚与临街设备', shelter, 'shelter'), ('06 · 两层连廊', bridge, 'link')
 ]:
     collection = bpy.data.collections.new(label)
     scene.collection.children.link(collection)
