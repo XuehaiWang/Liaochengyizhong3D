@@ -253,17 +253,19 @@ function render(){
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);
  scene.fog.density=table?.00027:bird?.00159:.00375;
  updateWestGate(pos);
+ if(arrival.active&&!gateDetail)return;
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
  reflectWater();
  renderer.render(scene,camera);
+ if(arrival.active&&gateDetail?.visible)arrival.drawn();
  $('#needle').style.transform='rotate('+(-camYaw)+'rad)';
  positionLabels();if(!$('#radar').hidden&&!$('#radar').classList.contains('mini'))drawMap()
 }
 window.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('resize',resize);
 window.visualViewport?.addEventListener('scroll',fitViewport);
-resize();render()
+resize();if(!arrival.active)render()
 
 
 // 地表命中与步行碰撞。小地图与双击均使用同一套边界约束。
@@ -489,6 +491,7 @@ for(let sign of [-1,1]){
 }
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('keydown',e=>{
+ if(arrival.active)return;
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.code==='Escape'){if(!$('#directory').hidden||!$('#about').hidden)closeMenus();else if(walkView.freeLook())walkView.release();else if(mode==='tour')changeMode('walk');else home();return}
  if(e.target.tagName==='INPUT'&&['ArrowRight','ArrowLeft'].includes(e.code))return;
@@ -674,8 +677,11 @@ function openView(){
 document.querySelectorAll('[data-approach]').forEach(el=>el.onclick=()=>{
  history.replaceState(null,'','#'+el.dataset.approach);openView()
 });
-window.addEventListener('hashchange',openView);
-Zhu.init();
+window.addEventListener('hashchange',()=>{
+ if(arrival.active)location.reload();else openView()
+});
+// 从西门进入时先留出带宽和解码器给首屏。直达教室仍立即初始化。
+if(arrival.active)arrival.ready.then(Zhu.init);else Zhu.init();
 if(location.hash)openView();
 else{
  jump(0,true);

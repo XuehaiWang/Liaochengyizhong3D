@@ -2,15 +2,20 @@
 let gateRequested=false, gateDetail=null;
 function updateWestGate(eye){
  const range=Math.hypot(eye.x+45,eye.y-3,eye.z);
+ // 无效的自定义坐标会落回全景，不能等待一个在此距离永远不可见的精模。
+ if(arrival.active&&range>=136)arrival.skip();
  if(!gateRequested&&range<165){
   gateRequested=true;
-  loadWestGate().then(group=>{
+  const report=arrival.active?arrival.progress:null;
+  loadWestGate(arrival.take()??undefined,report).then(group=>{
+   report?.('draw');
    gateDetail=group;
    group.visible=false;
    changed=true
   }).catch(error=>{
    console.error('西门精模未加载',error);
-   toast('西门精模加载失败，保留室外简模')
+   if(arrival.active)arrival.fail('西门加载失败，请检查网络');
+   else toast('西门精模加载失败，保留室外简模')
   })
  }
  if(!gateDetail)return;
@@ -23,11 +28,12 @@ function updateWestGate(eye){
 
 /* 西门沿用教学楼的 GLB 和离线包入口。Blender 已导出校园世界坐标，
    此处保留各节点的局部变换，按图元绑定内嵌的颜色、法线和金属粗糙度贴图。 */
-async function loadWestGate(){
- const {data,buffer,g,bin,attr}=await loadModelData('westgate');
+async function loadWestGate(model=loadModelData('westgate'),progress){
+ const {data,buffer,g,bin,attr}=await model;
  if(data.bytes!==buffer.byteLength)throw Error('请同步更新西门模型和清单');
  const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const maps=new Map();
+ let texturesReady=0;
  function texture(slot,color=false){
   if(!slot)return null;
   const item=g.textures[slot.index];
@@ -43,6 +49,7 @@ async function loadWestGate(){
    map.wrapS=map.wrapT=T.RepeatWrapping;
    map.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;
    map.anisotropy=anisotropy;
+   progress?.('texture',++texturesReady,maps.size);
    return map
   }).finally(()=>URL.revokeObjectURL(url));
   maps.set(key,ready);

@@ -198,11 +198,13 @@ const decodePublishedModel=(()=>{
   for(const job of jobs.values()){clearTimeout(job.timer);job.reject(reason)}
   jobs.clear()
  }
- function launch(){
-  const current=new Worker('indoor/brotli.js',{type:'module'});
-  current.onmessage=({data:{key,buffer,error}})=>{
+ function launch(version){
+  const suffix=/^[a-f0-9]{16}$/.test(version)?'?wasm='+version:'';
+  const current=new Worker('indoor/brotli.js'+suffix,{type:'module'});
+  current.onmessage=({data:{key,buffer,error,decoded}})=>{
    const job=jobs.get(key);
    if(!job)return;
+   if(decoded!=null){job.progress?.('decode',decoded,job.bytes);return}
    jobs.delete(key);clearTimeout(job.timer);
    if(error)job.reject(Error(error));else job.resolve(buffer);
    if(!jobs.size)idle=setTimeout(()=>close(),5000)
@@ -212,26 +214,59 @@ const decodePublishedModel=(()=>{
   };
   return current
  }
- return (input,data)=>new Promise((resolve,reject)=>{
+ const decode=(input,data,progress)=>new Promise((resolve,reject)=>{
   clearTimeout(idle);
-  worker??=launch();
+  worker??=launch(data.brotli.wasm);
   const key=++next,timer=setTimeout(()=>close(Error('Brotli 解码超时')),30000);
-  jobs.set(key,{resolve,reject,timer});
-  try{worker.postMessage({key,input,bytes:data.bytes,crc:data.brotli.crc},[input])}
+  jobs.set(key,{resolve,reject,timer,progress,bytes:data.bytes});
+  try{worker.postMessage({key,input,bytes:data.bytes,crc:data.brotli.crc,report:!!progress},[input])}
   catch(err){close(err)}
- })
+ });
+ decode.prepare=version=>{
+  if(worker)return;
+  worker=launch(version);
+  idle=setTimeout(()=>close(),90000)
+ };
+ return decode
 })();
+
+// 清单给出解开 HTTP 传输编码后的字节数，适用于二进制包、本机 GLB 与缓存响应。
+async function readModelBytes(response,size,stage,progress){
+ if(!progress||!size)return response.arrayBuffer();
+ progress(stage,0,size);
+ if(!response.body?.getReader){
+  const buffer=await response.arrayBuffer();
+  progress(stage,buffer.byteLength,size);
+  return buffer
+ }
+ const bytes=new Uint8Array(size),reader=response.body.getReader();
+ let offset=0;
+ try{
+  for(;;){
+   const {value,done}=await reader.read();
+   if(done)break;
+   if(offset+value.byteLength>size)throw Error('模型超出清单长度');
+   bytes.set(value,offset);offset+=value.byteLength;
+   progress(stage,offset,size)
+  }
+ }finally{reader.releaseLock()}
+ if(offset!==size)throw Error('模型不完整');
+ return bytes.buffer
+}
 
 // 大模型有时不会留在浏览器的普通 HTTP 缓存里。每个站点、每个模型只保留一份
 // 通过解码和 CRC 校验的压缩包。文件名含内容摘要，改动一个模型不会清掉其他模型。
-async function readPublishedModel(path,data,read){
+async function readPublishedModel(path,data,read,progress){
  const br=data.brotli;
  async function decode(input){
   if(input.byteLength!==br.bytes)throw Error('压缩模型长度不符');
-  const buffer=await decodePublishedModel(input,data);
+  progress?.('decode',0,data.bytes);
+  const buffer=await decodePublishedModel(input,data,progress);
   if(buffer.byteLength!==data.bytes)throw Error('还原长度不符');
   return buffer
  }
+ // 仅首屏提前启动后台解码器，让初始化与模型传输重叠。
+ if(progress)decodePublishedModel.prepare(br.wasm);
  let cache,url;
  try{
   if(globalThis.caches){
@@ -240,12 +275,12 @@ async function readPublishedModel(path,data,read){
    cache=await caches.open('lcyz-model-v1:'+folder.pathname);
    const hit=await cache.match(url);
    if(hit){
-    try{return await decode(await hit.arrayBuffer())}
+    try{return await decode(await readModelBytes(hit,br.bytes,'cache',progress))}
     catch{await cache.delete(url)}
    }
   }
  }catch{cache=null} // 禁用站点存储仍可正常从网络加载。
- const input=await read(br.file);
+ const input=await read(br.file,false,br.bytes,'network');
  // 发送给 Worker 后原 ArrayBuffer 会被移交，提前用 Response 保留压缩字节。
  const response=cache?new Response(input):null;
  const buffer=await decode(input);
@@ -258,30 +293,32 @@ async function readPublishedModel(path,data,read){
  return buffer
 }
 
-async function loadModelData(id){
+async function loadModelData(id,progress){
  const path='assets/'+id+'/',pack=INDOOR_PACK?.[id];
- async function read(file,json=false){
-  const res=await fetch(path+file);
+ async function read(file,json=false,size,stage){
+  const options=progress?{priority:'high',signal:globalThis.AbortSignal?.timeout?.(90000)}:undefined;
+  const res=await fetch(path+file,options);
   if(!res.ok)throw Error(file+' '+res.status);
-  return json?res.json():res.arrayBuffer()
+  return json?res.json():readModelBytes(res,size,stage,progress)
  }
  const data=pack?pack.meta:await read('manifest.json',true);
  let buffer;
- if(pack)buffer=await unpackModel(pack);
+ if(pack){progress?.('offline');buffer=await unpackModel(pack)}
  else{
   // 只有发布目录的清单带 brotli。本机预览和旧版清单仍用原路径。
   const br=data.brotli;
   if(br&&typeof Worker==='function'&&typeof WebAssembly==='object'){
    try{
     if(br.file!==id+'.'+data.sha256.slice(0,16)+'.br.bin')throw Error('压缩文件名与版本不符');
-    buffer=await readPublishedModel(path,data,read)
+    buffer=await readPublishedModel(path,data,read,progress)
    }catch(error){
     console.warn(id+' 压缩资源不可用，改读原始 GLB',error);
     buffer=null
    }
   }
-  if(!buffer)buffer=await read(id+'.glb')
+  if(!buffer)buffer=await read(id+'.glb',false,data.bytes,'raw')
  }
+ progress?.('model');
  const view=new DataView(buffer),word=i=>view.getUint32(i,true);
  if(word(0)!==0x46546c67||word(4)!==2||data.schema!==1||word(8)!==buffer.byteLength||(data.id||'zhumeng')!==id)throw Error(id+' 资源版本不符');
  const bin=28+word(12),g=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,word(12))));

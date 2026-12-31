@@ -9,6 +9,66 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="arrival" aria-label="进入聊城一中老校区">
+ <svg class="willow" viewBox="0 0 500 570" fill="none" aria-hidden="true">
+  <defs>
+   <path id="leaf" d="M0 0Q-15 26 16 60Q5 40 0 0" fill="currentColor"/>
+   <g id="sprig" stroke="currentColor" stroke-width="1.25">
+    <path d="M0 0Q-34 99 -12 176T-1 356"/>
+    <use href="#leaf" x="-9" y="32"/><use href="#leaf" transform="translate(-15 55) scale(-1 1) rotate(-12)"/>
+    <use href="#leaf" transform="translate(-18 77) rotate(-12)"/><use href="#leaf" transform="translate(-19 94) scale(-1 1) rotate(-19)"/>
+    <use href="#leaf" x="-18" y="112"/><use href="#leaf" transform="translate(-14 149) scale(-1 1) rotate(-9)"/>
+    <use href="#leaf" transform="translate(-10 177) rotate(-22)"/><use href="#leaf" transform="translate(-2 204) scale(-1 1)"/>
+    <use href="#leaf" transform="translate(3 235) rotate(-13)"/><use href="#leaf" transform="translate(6 261) scale(-1 1) rotate(-4)"/>
+    <use href="#leaf" x="6" y="287"/><use href="#leaf" transform="translate(2 320) scale(-1 .9)"/>
+    <use href="#leaf" transform="translate(-1 351) rotate(9)"/>
+   </g>
+  </defs>
+  <g opacity=".62"><use href="#sprig" transform="translate(84 16) rotate(4) scale(1.26)"/><use href="#sprig" transform="translate(136 -42) rotate(-3)"/><use href="#sprig" transform="translate(208 -120) scale(.97)"/><use href="#sprig" transform="translate(240 -81) rotate(-5) scale(.68)"/></g>
+  <path stroke="currentColor" stroke-width="3" d="M-20 143Q77 76 130 41T311 -21M80 71Q104 41 121 -8"/>
+  <use href="#sprig" transform="translate(32 110) rotate(-3)"/><use href="#sprig" transform="translate(98 62) scale(.76)"/>
+  <use href="#sprig" transform="translate(165 21) rotate(-9) scale(.86)"/><use href="#sprig" transform="translate(249 -5) rotate(-6) scale(.78)"/>
+  <use href="#sprig" transform="translate(318 -34) scale(.6)"/><use href="#sprig" transform="translate(391 -55) rotate(-12) scale(.53)"/>
+ </svg>
+ <svg class="willow opposite" fill="none" viewBox="0 0 500 570" aria-hidden="true"><use href="#sprig" transform="translate(59 -52) scale(1.24)"/><use href="#sprig" transform="translate(101 -20) rotate(-5) scale(.77)"/><use href="#sprig" transform="translate(157 -27) scale(.97)"/><use href="#sprig" transform="translate(216 -77) rotate(-12) scale(.8)"/><use href="#sprig" transform="translate(318 -103) scale(.52)"/></svg>
+ <div class="arrival-center">
+  <div id="gateMeter" role="progressbar" aria-label="西门加载进度" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+   <svg viewBox="0 0 260 260" fill="none" aria-hidden="true">
+    <defs>
+     <linearGradient id="gateGold" x2="1" y2=".6"><stop stop-color="#bd8c4e"/><stop offset=".5" stop-color="#ffedb8"/><stop offset="1" stop-color="#eab568"/></linearGradient>
+     <linearGradient id="gateRoof" x2="0" y2="1"><stop stop-color="#699990"/><stop offset="1" stop-color="#214f49"/></linearGradient>
+     <g id="gateTiles" stroke="#9fc1a7" stroke-width=".7">
+      <path d="M141 70Q150 90 166 96M138 71Q145 92 153 99M134 73Q138 91 142 100M148 81Q160 91 175 94M155 86Q167 90 179 91"/>
+      <path d="M154 128Q168 143 195 146M150 130Q162 146 183 149M145 130Q155 146 169 151M140 130Q148 147 156 153M135 131L143 154M165 136L204 144"/>
+     </g>
+     <g id="gateWing" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M130 101V67Q154 98 182 88Q177 99 130 101M130 157V126L157 125Q175 143 214 140Q203 153 130 157" fill="url(#gateRoof)"/>
+      <use href="#gateTiles"/>
+      <path stroke="#ecd49b" stroke-width="1.65" d="M130 65Q157 98 184 85L180 88Q187 88 189 82M130 100Q183 98 184 85M130 126L158 124Q185 145 212 138Q217 138 219 133M130 155Q209 154 214 138"/>
+      <path stroke="#caa972" d="M130 104Q175 103 182 91M130 159Q199 157 211 144M164 104L166 109L170 104M193 154L197 158L199 153"/>
+      <path d="M138 106V130M161 104V127" stroke="#e38d58" stroke-width="4"/>
+      <path d="M130 110H163M130 114H158M143 114V118H156V115M146 118V114M153 118V114" stroke="#d6be87" stroke-width="1"/>
+     </g>
+    </defs>
+    <circle cx="130" cy="130" r="126" stroke="#c5d3aa" stroke-opacity=".22" stroke-width=".75"/>
+    <circle cx="130" cy="130" r="109" stroke="#d9cf9e" stroke-opacity=".42" stroke-width="3.6" pathLength="120" stroke-dasharray=".12 .88"/>
+    <circle cx="130" cy="130" r="118" stroke="#85b0a3" stroke-opacity=".24" stroke-width="3"/>
+    <circle id="gateArc" cx="130" cy="130" r="118" stroke="url(#gateGold)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 130 130)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    <g id="gateTip"><circle cx="130" cy="12" r="8" fill="#f5c779" opacity=".2"/><circle cx="130" cy="12" r="3.8" fill="#ffe3a6"/></g>
+    <circle cx="158" cy="78" r="20" fill="#efbe72"/>
+    <g stroke="#bfd6b0" stroke-opacity=".64" stroke-linecap="round"><path d="M62 79H91M79 74H107M166 74H194M175 78H185M51 117H96M63 112H82M172 122H211M186 117H204"/></g>
+    <g stroke="#efd197"><path d="M130 48V67M130 65V100M130 126V155"/><path d="M126 66L130 58L134 66Z" fill="#edca88"/><circle cx="130" cy="56" r="2.1" fill="#edca88"/></g>
+    <use href="#gateWing"/><use href="#gateWing" transform="translate(260 0) scale(-1 1)"/>
+   </svg>
+   <div class="reading"><span id="gateValue">0</span><span>%</span></div>
+  </div>
+  <div class="arrival-title">聊城一中<span>老校区</span></div>
+  <div id="gateStatus" role="status">正在准备校园</div>
+  <div id="gateBytes"></div>
+  <button id="gateRetry" hidden>重新加载</button>
+ </div>
+</div>
+<div id="campusApp" inert>
 <canvas id="world" aria-label="聊城一中老校区三维校园与三栋教学楼室内模型，可拖动旋转，双击地面进入步行" tabindex="0"></canvas>
 <div class="shadeUI"></div>
 <div id="labels"></div>
@@ -160,8 +220,11 @@
  </div>
 </section>
 <div class="pill" id="toast" role="status" hidden></div>
+</div>
 <div id="error" hidden>当前浏览器未能启动 WebGL。请用启用了硬件加速的新版 Chrome、Safari 或 Edge 打开。</div>
-<noscript>请在浏览器中启用 JavaScript 来打开三维校园。</noscript>
+<noscript><style>#arrival{display:none}</style>请在浏览器中启用 JavaScript 来打开三维校园。</noscript>
+<script src="indoor/model.js"></script>
+<script src="arrival.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="scene.js"></script>
 <script src="finish.js"></script>
@@ -182,7 +245,6 @@
 <script src="indoor/classroom.js"></script>
 <script src="indoor/wing-map.js"></script>
 <script src="indoor/wing-signs.js"></script>
-<script src="indoor/model.js"></script>
 <script src="outdoor/west-gate.js"></script>
 <script src="indoor/walk.js"></script>
 <script src="indoor/tour.js"></script>

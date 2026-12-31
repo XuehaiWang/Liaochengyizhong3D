@@ -10,7 +10,7 @@ const canvas=$('#world');
 let renderer;
 try{
  renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
-}catch(err){$('#error').hidden=false;throw err}
+}catch(err){$('#arrival').hidden=true;$('#error').hidden=false;throw err}
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;
