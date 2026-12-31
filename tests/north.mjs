@@ -21,6 +21,8 @@ test('北院清单、模型、总图同版，实例保留法线、顶点色和�
  const s=plan.screen;
  assert.equal(part('Pot').count,s.pots);
  assert.equal([0,1,2].reduce((n,j)=>n+part('Petals'+j).count,0),s.pots);
+ assert.equal(part('RafterEnds').count,50);
+ assert.ok(part('GardenRock')&&part('Meridian'));
  const temp=new T.Matrix4();
  for(let i=0;i<s.pots;i++){
   part('Pot').getMatrixAt(i,temp);

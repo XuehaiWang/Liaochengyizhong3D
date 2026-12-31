@@ -15,5 +15,5 @@ function crag(x,z,h,r,col){
   vs.push(...p[i],...q[i],...p[j],...p[j],...q[i],...q[j]);
   if(k===rings.length-1)vs.push(...q[i],x,.15+h,z,...q[j])
  }
- faces(vs,col)
+ return faces(vs,col)
 }

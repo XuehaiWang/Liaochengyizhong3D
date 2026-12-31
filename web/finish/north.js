@@ -1,4 +1,37 @@
 // 四处室外近景。底座返潮、风雨面褪色、管卡锈斑分别取样，避免把所有表面染成同一种灰。
+const northWood=`
+ vec2 r=vSite.xz-vec2(-25.1,28.4);
+ float radius=length(r),arc=atan(r.y,r.x)*5.64;
+ bool pavilion=distance(vSite.xz,vec2(-16.65,38.6))<2.97;
+ vec2 q=vec2(uvw.x,vSite.y);
+ if(vSite.y>3.012&&!pavilion)q=vec2(vn.y>.65?arc:vSite.y,radius);
+ else if(vSite.y>2.8&&!pavilion)q=vec2(vn.y>.65?radius:vSite.y,arc);
+ else if(vSite.y<1.19&&radius>5.85&&!pavilion)q=vec2(vn.y>.65?radius:vSite.y,arc);
+ if(pavilion&&vn.y>.65)q=vSite.xz;
+ float b=texture2D(grains,q*vec2(2.34,.216)).g-.5;
+ float knot=texture2D(grains,q*vec2(11.,.29)+vec2(b*.19,0.)).g-.5;
+ float fibres=sin(q.x*490.+b*12.+knot*5.)*(1.-smoothstep(.003,.019,length(fwidth(q))));
+ float topcoat=smoothstep(-.19,.31,b+.35*rough.g+.49*knot+.46*(fine.g-.6));
+ float exposed=.15+.44*max(0.,norm.y)+.25*step(3.,vSite.y);
+ float rot=1.-smoothstep(.49,.96,vSite.y+.27*b);
+ vec3 old=mix(diffuseColor.rgb*vec3(.67,.72,.77),vec3(.36,.241,.146),.36*topcoat);
+ old=mix(old,vec3(.29,.224,.167),exposed*(.29+.49*topcoat));
+ diffuseColor.rgb=old*mix(vec3(1.),vec3(.39,.54,.39),rot);
+ k=.95+.18*powder+.43*b+.25*knot+.103*fibres-.13*seam(q.x*14.+b*.11,.015);
+`;
+const gardenFooting=`
+ float damp=1.-smoothstep(.24,.47,vSite.y+.31*(fine.g-.52)+.26*(rough.g-.55));
+ float stain=smoothstep(.17,.31,.41*(rough.g-.5)+fine.g-.5+powder*.49);
+ k=.976+.25*(rough.g-.5)+powder*2.6+.29*(fine.g-.53)-.32*damp-.12*stain;
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.57,.62,.36),damp*(.33+stain*.66));
+`;
+const northStone=`
+ float border=min(min(vPane.x,1.-vPane.x),min(vPane.y,1.-vPane.y));
+ float wet=1.-smoothstep(.006,.18,border+.13*(fine.g-.5));
+ float moss=smoothstep(.51,.7,fine.g+.42*(rough.g-.5))*wet;
+ k=.86+.29*(fine.g-.5)+powder*2.1-.32*wet;
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.097,.036),moss*.65);
+`;
 
 // 与运动区复用顶点色网格的噪声、微法线和白模切换，构件按自身的受雨方式分组。
 function northMaterial(name){
@@ -7,6 +40,18 @@ function northMaterial(name){
  const shell=name==='ScreenHousing';
  const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:flowers?.91:shell?.49:paint?.43:tile?.85:.66,
   metalness:tile||flowers||wood||pot?0:shell?.38:.24,side:flowers||paint?T.DoubleSide:T.FrontSide});
+ if(name==='GardenRock'){
+  mat.roughness=.97;mat.metalness=.013;
+  return exteriorFinish('north-rock',mat,`
+   float ledge=texture2D(grains,vec2(p.x*.27+p.z*.21,1.71*p.y+.23*grain+.48*cloud)).g-.5;
+   float bed=texture2D(grains,vec2((p.x+p.z)*.21,p.y*1.36)).g;
+   float moss=smoothstep(.06,.43,grain+.42*cloud+.19*grit-.13*n.y+.36*(1.-smoothstep(.29,.92,p.y)));
+   base*=.89+.24*ledge+.41*grain+.49*grit+.46*cloud+.2*(bed-.5);
+   base*=.81+.22*smoothstep(-.54,.41,n.y+grain*.64);
+   base=mix(base,base*vec3(.46,.751,.29),moss);
+   base+=vec3(.073,.066,.049)*smoothstep(.67,.94,bed+.25*grit)*max(0.,n.y);
+  `,'.39')
+ }
  if(paint)mat.emissive.setHex(0x4f0502);
  const finish=flowers?'base*=1.+grain*.16+grit*.082;':
   paint?'base*=1.+.122*grain+.08*grit;':

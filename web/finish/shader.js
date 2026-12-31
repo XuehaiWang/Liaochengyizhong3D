@@ -68,6 +68,12 @@ const surfaceGLSL=()=>`
   ${gymClothFinish}
  }else if(id==27){
   ${curbFinish}
+ }else if(id==28){
+  ${northWood}
+ }else if(id==32){
+  ${northStone}
+ }else if(id==34){
+  ${gardenFooting}
  }else if(id==5){
   k=tilework(uvw,vec2(.72,.366),.009,.5,.18)+powder*1.4+(rough.g-.5)*.18;
  }else if(id==6||id==13){
