@@ -1,5 +1,17 @@
 # 校园漫游双站发布
 
+## 原仓库的自动触发规则
+
+| 事件 | 工作流 | 操作 |
+| --- | --- | --- |
+| 推送到 `dev` | [check.yml](../../.github/workflows/check.yml) | 检查、打包并上传腾讯云试玩站 |
+| 合并到 `main` 或直接推送到 `main` | [pages.yml](../../.github/workflows/pages.yml) | 检查、发布 GitHub Pages 并核对国内站 |
+| 新建、更新或重开 PR，推送其他分支 | 无 | 不单独运行检查或发布 |
+
+PR 打开期间推送到 `dev` 仍会触发一次试玩站构建。合并检查发生在 `main` 已更新之后，失败会阻止本次发布，无法阻止合并。合并前可在 Actions 手动运行检查工作流，手动检查不会部署。
+
+## 正式站
+
 推送到 `main` 后，[发布工作流](../../.github/workflows/pages.yml) 测试网页，将 `web/` 的发布副本和同内容的 ZIP 一起发布到 GitHub Pages。构建时还会生成 `version.json`，记录提交、工作流运行序号和压缩包的 SHA-256 摘要。
 
 国内站的 `lcyz-sync.timer` 每分钟检查一次新版本。网页内容相同时，只更新版本清单，无需重新下载模型或重启网站。网页有变化时，`lcyz-sync.service` 用临时账户通过 HTTPS 下载并校验压缩包，在临时目录展开和预压缩网页。下载失败时，线上版本保持不变，下次会重试。
@@ -25,6 +37,8 @@ python -m http.server 4190 --bind 127.0.0.1 --directory output/pages-preview
 
 原仓库的 `dev` 发布到 [lcyz.jiahaomax.com](https://lcyz.jiahaomax.com/#schoolwall)。[检查工作流](../../.github/workflows/check.yml) 在 push 后跑路线测试、Brotli 打包和素材检查，随后只将静态 ZIP 传给独立发布任务。该任务不检出代码，使用 GitHub OIDC 短期身份，凭证绑定本次 ZIP 摘要。PR、fork、手动检查和 `main` 都不能走这个发布入口。无需把 SSH 私钥写入 GitHub，无需轮询分支。
 
+连续推送时，新一轮构建会取消尚未完成的旧 `dev` 构建，已开始的上传可完成。手动检查和正式发布使用独立的并发组。取消的运行仍保留历史记录。
+
 [接收程序](dev_receiver.py) 只接受指定仓库、工作流和分支签发的身份，校验包摘要、文件路径和模型清单。它在独立目录写入新版本，验证通过后整体切换 `current` 并保留 `previous`。旧任务不能覆盖新版本。核对[测试站版本](https://lcyz.jiahaomax.com/version.json)的 `commit` 与本次提交。上传遇到临时故障时可重跑该次 push 的失败任务；要回退已发布的内容，请在 dev 提交还原改动。
 
 - 静态服务器对带内容摘要的 `.br.bin` 发送一年不可变缓存，保留上一版压缩模型供切换中的浏览器读取。网页与清单每次核对缓存，未改变的文件沿用原修改时间。增量粒度为单个模型或文件。单个 GLB 变动后需重新获取它的整个压缩包。
@@ -35,9 +49,9 @@ python -m http.server 4190 --bind 127.0.0.1 --directory output/pages-preview
 
 在自己的公开 fork 开启 Actions，在 Settings → Pages 选择 GitHub Actions。已经登记发布工作流时，可在 Actions 里手动选择预览分支。
 
-若首次打开 Actions 显示没有工作流，在该 fork 的 Settings → Secrets and variables → Actions → Variables 新建仓库变量 `PAGES_PREVIEW_BRANCH`，填入完整分支名（例如 `modify-controls`）。下次推送该分支的提交即可启动检查和发布。清空变量可停止预览分支自动发布。先确认目标分支含这版工作流，避免把私人文件放进 `web/`。
+这版发布工作流只在推送 `main` 时自动运行，已停用 `PAGES_PREVIEW_BRANCH`。如需手动预览，先确认 fork 默认分支和目标分支都包含支持手动触发的 `pages.yml`，并确认 `web/` 中只有公开材料。
 
-预览会替换该 fork 现有的 Pages 站点。若给 `github-pages` 环境设置了分支限制，需要允许对应分支。原仓库仍只从 `main` 发布，国内站核对步骤只在原仓库执行。PR 检查会运行相同的双站打包步骤，不会发布。
+预览会替换该 fork 现有的 Pages 站点。若给 `github-pages` 环境设置了分支限制，需要允许对应分支。原仓库仍只从 `main` 发布，国内站核对步骤只在原仓库执行。
 
 ## 核对上线结果
 

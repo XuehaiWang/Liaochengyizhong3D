@@ -1,13 +1,16 @@
-name: 检查校园模型和站点
+name: 检查并部署 dev 试玩站
 on:
   push:
     branches: [dev]
-  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   campus:
+    # 新推送只取消同分支的旧构建，手动检查和已经开始的上传互不干扰。
+    concurrency:
+      group: campus-build-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -24,7 +27,7 @@ jobs:
           done
       - name: 校验导出文件与步行路线
         run: node --test tests/*.mjs
-      - name: 按 Pages 正式流程压缩、解码并打包双站文件
+      - name: 生成并校验试玩站 Brotli 静态包
         run: python3 -I tools/deploy/campus.py pack "$RUNNER_TEMP/campus" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
       - name: 打包离线网页
         run: node build.mjs

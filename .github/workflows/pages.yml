@@ -2,7 +2,7 @@ name: 发布校园漫游到 GitHub Pages 和国内站
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   workflow_dispatch:
 
 permissions: {}
@@ -13,12 +13,11 @@ concurrency:
 
 jobs:
   check:
-    # 新 fork 未登记工作流时，可显式指定首次发布的分支。原仓库只从 main 发布。
+    # 原仓库只发布 main。fork 可手动选择其他分支预览。
     if: >-
-      github.ref == 'refs/heads/main' ||
-      (github.event.repository.fork && github.ref_type == 'branch' &&
-        (github.event_name == 'workflow_dispatch' ||
-          (!github.event.deleted && github.ref_name == vars.PAGES_PREVIEW_BRANCH)))
+      (github.ref == 'refs/heads/main' && !github.event.deleted) ||
+      (github.event_name == 'workflow_dispatch' && github.event.repository.fork &&
+        github.ref_type == 'branch')
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:
@@ -35,11 +34,12 @@ jobs:
       - name: 检查网页、模型与漫游路线
         run: |
           test -s web/index.html
-          for file in web/*.js web/indoor/*.js web/outdoor/*.js; do
+          for file in web/*.js web/indoor/*.js web/outdoor/*.js tools/*.mjs; do
             node --check "$file"
           done
           node --test tests/*.mjs
           node tools/check-assets.mjs
+          node build.mjs
       - name: 为两个站点打包同一份网页
         id: bundle
         run: |
