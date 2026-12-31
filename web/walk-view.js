@@ -4,14 +4,17 @@ function createWalkView(){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const canLock=typeof canvas.requestPointerLock==='function'&&(!coarse||matchMedia('(any-pointer: fine)').matches);
  const locked=()=>document.pointerLockElement===canvas;
- let third=!coarse,armed=canLock&&!coarse,pending=false,accept=false;
+ const freeLook=()=>mode==='walk'||mode==='fly';
+ let third=false,armed=canLock&&!coarse,pending=false,accept=false;
  let cat=null,loading=false,active=false,reach=0,extending=false,elapsed=0;
  // 直接打开西门细节时保留原有近景，起步后恢复所选人称。
  let detail=false,settling=false;
  const following=()=>mode==='walk'&&third&&!lens&&!detail;
  function frameDetail(value){detail=value}
  function sync(){
-  bar.hidden=mode!=='walk';
+  view.hidden=mode!=='walk';
+  mouse.hidden=!canLock;
+  bar.hidden=!freeLook()||(view.hidden&&mouse.hidden);
   document.body.classList.toggle('walking',!bar.hidden);
   if(bar.hidden){
    if(pending||locked())release();
@@ -21,16 +24,16 @@ function createWalkView(){
   view.innerHTML=svg(on?'tabby':'eye')+'<span>'+(on?'第三人称':'第一人称')+'</span>';
   view.setAttribute('aria-pressed',String(on));
   view.setAttribute('aria-label',on?'切换到第一人称（V）':'切换到猫的第三人称（V）');
-  mouse.hidden=!canLock;
   mouse.innerHTML=svg(lock||armed?'mouse':'hand')+'<span>'+(lock?'已锁定 · F':pending?'锁定中':armed?'点击锁定':'拖动转向')+'</span>';
   mouse.setAttribute('aria-pressed',String(lock));
   mouse.setAttribute('aria-label',lock?'释放鼠标，改为拖动转向（F）':'锁定鼠标，移动转向（F）')
  }
  function hint(){
-  if(detail||lens&&!leavingShot)return coarse?'定点取景 / 推动摇杆开始步行':'定点取景 / WASD 开始步行 / V 猫视角';
-  if(coarse)return '左侧摇杆移动 / 滑动转向 / 上方切换人称';
+  if(mode==='walk'&&(detail||lens&&!leavingShot))return coarse?'定点取景 / 推动摇杆开始步行':'定点取景 / WASD 开始步行 / V 猫视角';
+  if(coarse)return mode==='fly'?'摇杆飞行 / 滑动转向 / 右侧升降':'左侧摇杆移动 / 滑动转向 / 上方切换人称';
   const turn=locked()?'移动鼠标转向 / Esc 释放':armed?'点击画面锁定鼠标':'拖动转向';
-  return 'WASD 移动 / Shift 加速 / '+turn+' / V 人称'+(canLock?' / F 鼠标':'')
+  const controls=mode==='fly'?'Q 下降 / E 上升':'Shift 加速 / V 人称';
+  return 'WASD 移动 / '+turn+' / '+controls+(canLock?' / F 鼠标':'')
  }
  function perspective(){
   if(mode!=='walk')return;
@@ -41,24 +44,29 @@ function createWalkView(){
  function release(){
   armed=false;accept=false;
   if(locked())document.exitPointerLock();
-  else if(mode==='walk')ui()
+  else if(freeLook())ui()
  }
  function rejected(){
   if(!pending)return;
   pending=false;
-  const notify=accept&&mode==='walk';
+  const notify=accept&&freeLook();
   accept=false;
-  if(notify){ui();toast('鼠标未锁定，可以拖动画面转向，或按 F 重试')}
+  if(freeLook())ui();
+  if(notify)toast('鼠标未锁定，可以拖动画面转向，或按 F 重试')
  }
  function toggleMouse(){
-  if(mode!=='walk'||!canLock)return;
+  if(!freeLook()||!canLock)return;
   if(locked()||pending){release();return}
   closeMenus();activePointers.clear();canvas.focus({preventScroll:true});
   armed=false;pending=accept=true;sync();
   try{canvas.requestPointerLock()?.catch(rejected)}catch{rejected()}
  }
+ // 仅在用户主动进入飞行时申请。保留已选的拖动方式，打开取景链接不锁鼠标。
+ function enterFlight(e){
+  if(armed&&e?.isTrusted&&(!e.pointerType||e.pointerType==='mouse'))toggleMouse()
+ }
  function pointer(e){
-  if(mode!=='walk')return false;
+  if(!freeLook())return false;
   if(locked()||pending)return true;
   if(!armed||e.pointerType!=='mouse'||e.button!==0)return false;
   toggleMouse();return true
@@ -68,12 +76,12 @@ function createWalkView(){
  document.addEventListener?.('pointerlockerror',rejected);
  document.addEventListener?.('pointerlockchange',()=>{
   pending=false;
-  if(locked()&&(!accept||mode!=='walk'||document.hidden)){release();return}
+  if(locked()&&(!accept||!freeLook()||document.hidden)){release();return}
   if(!locked()){armed=accept=false;stopInput()}
-  if(mode==='walk')ui()
+  if(freeLook())ui()
  });
  document.addEventListener?.('mousemove',e=>{
-  if(locked()&&accept&&mode==='walk')tilt(-e.movementX,-e.movementY)
+  if(locked()&&accept&&freeLook())tilt(-e.movementX,-e.movementY)
  });
  function suspend(){
   if(locked()||pending)release();
@@ -114,5 +122,5 @@ function createWalkView(){
   camera.rotation.x=mix(camPitch,pitch,k);
   cat.group.visible=k>.5
  }
- return {sync,hint,frameDetail,get detail(){return detail},perspective,toggleMouse,pointer,release,tick,apply,following}
+ return {sync,hint,frameDetail,get detail(){return detail},perspective,toggleMouse,enterFlight,pointer,release,tick,apply,following,freeLook}
 }

@@ -158,18 +158,17 @@ function ui(){
  });
  document.body.classList.toggle('ground',mode!=='orbit'||!!study);
  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode));
- $('#stick').hidden=!(coarse&&['walk','fly'].includes(mode));
- $('#vertical').hidden=!(coarse&&mode==='fly');$('#radar').hidden=!['walk','fly'].includes(mode);
+ $('#stick').hidden=!(coarse&&walkView.freeLook());
+ $('#vertical').hidden=!(coarse&&mode==='fly');$('#radar').hidden=!walkView.freeLook();
  $('#tourBar').hidden=mode!=='tour';
  $('#placeName').textContent=study?study.name:selected>=0?points[selected][0]:'地点导航';
  document.querySelectorAll('#placeList > button').forEach((el,i)=>el.classList.toggle('on',selected===i-1&&i>0));
  walkView.sync();
- $('#hint').innerHTML=({
+ const hint=walkView.freeLook()?walkView.hint():({
   orbit:coarse?'拖动旋转 / 双指缩放与平移 / 双击地面步行':'拖动旋转 / 滚轮缩放 / 右键平移 / 双击地面步行',
-  walk:walkView.hint(),
-  fly:coarse?'摇杆飞行 / 拖动转向 / 右侧升降':'WASD 移动 / 拖动转向 / Q 下降 / E 上升',
   tour:'西门 → 栋梁大道 → 田径场'
- })[mode].split(' / ').join('<i></i>');
+ })[mode];
+ $('#hint').innerHTML=hint.split(' / ').join('<i></i>');
  changed=true
 }
 function setFov(){
@@ -323,7 +322,7 @@ const keys=new Set(),activePointers=new Map(),joy={x:0,z:0,lift:0};
 function stopInput(){
  keys.clear();activePointers.clear();joy.x=joy.z=joy.lift=0;$('#stick div').style.transform=''
 }
-function changeMode(next){
+function changeMode(next,event){
  if(Zhu.inView()&&next==='walk'){closeMenus();return}
  Zhu.reset();
  closeMenus();stopInput();animated=null;
@@ -339,7 +338,8 @@ function changeMode(next){
   }else if(mode!=='fly'){pos.y=31;camPitch=-.53}
   mode='fly';atHome=false;selected=-1
  }else if(next==='tour'){mode='tour';atHome=false;paused=false;elapsed=0;selected=-1;$('#pause').innerHTML=svg('pause');tourStep(0)}
- ui()
+ ui();
+ if(next==='fly')walkView.enterFlight(event)
 }
 function move(dx,dz,dy=0){
  if(dx||dz){
@@ -490,15 +490,15 @@ for(let sign of [-1,1]){
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
- if(e.code==='Escape'){if(!$('#directory').hidden||!$('#about').hidden)closeMenus();else if(mode==='walk')walkView.release();else if(mode==='tour')changeMode('walk');else home();return}
+ if(e.code==='Escape'){if(!$('#directory').hidden||!$('#about').hidden)closeMenus();else if(walkView.freeLook())walkView.release();else if(mode==='tour')changeMode('walk');else home();return}
  if(e.target.tagName==='INPUT'&&['ArrowRight','ArrowLeft'].includes(e.code))return;
  if(['Space','ArrowUp','ArrowDown','ArrowRight','ArrowLeft'].includes(e.code))e.preventDefault();
  if(e.repeat)return;
  if(mode==='walk'&&e.code==='KeyV'){walkView.perspective();return}
- if(mode==='walk'&&e.code==='KeyF'){walkView.toggleMouse();return}
+ if(e.code==='KeyF'){walkView.toggleMouse();return}
  if(mode==='tour'&&e.code==='Space'){pauseTour();return}
  if(e.code==='KeyH')home();else if(e.code==='KeyM')$('#mood').click();else if(e.code==='KeyT')$('#trees').click();else if(e.code==='KeyL')$('#pins').click();else if(e.code==='KeyP')capture();
- else if(/^Digit[1234]$/.test(e.code))changeMode(['orbit','walk','fly','tour'][Number(e.key)-1]);
+ else if(/^Digit[1234]$/.test(e.code))changeMode(['orbit','walk','fly','tour'][Number(e.key)-1],e);
  else if(e.code==='Equal')zoom(.82);else if(e.code==='Minus')zoom(1.22);
  else keys.add(e.code)
 });
@@ -510,7 +510,7 @@ function toggle(id){
  if(id==='#directory')$('#places').setAttribute('aria-expanded',String(open));
 }
 document.querySelectorAll('.x').forEach(el=>el.onclick=closeMenus);
-document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>changeMode(el.dataset.mode));
+document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=e=>changeMode(el.dataset.mode,e));
 $('#places').onclick=()=>toggle('#directory');$('#help').onclick=()=>toggle('#about');
 const groupNames={0:'入口与北院',5:'园景与主路',8:'楼群与连廊',15:'运动区及东翼',20:'行知楼与追梦楼东侧',22:'南庭与场馆',24:'教学楼入口',26:'教室外走廊',29:'圆梦楼西侧与南庭',31:'停车棚与楼东步道',35:'运河西岸（推定）',37:'筑梦楼与球场（推定）',39:'小球场（推定）',41:'园路和跑道（推定）',44:'西门近景'};
 for(let i=-1;i<points.length;i++){
