@@ -1,10 +1,9 @@
 // 教室实例有南北两种朝向和多组开间比例，所有断言均使用当前分发清单。
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {readScript as read} from '../tools/modules.mjs';
 
-const read = file => readFileSync(new URL('../web/'+file,import.meta.url),'utf8');
 const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance}=runInNewContext(
   read('indoor/walk.js')+'\n'+read('indoor/wing-map.js')+
   '\n({BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance})'

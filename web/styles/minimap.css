@@ -1,0 +1,5 @@
+/* 小地图 */
+#radar{left:var(--gap);bottom:calc(117px + env(safe-area-inset-bottom));border-radius:18px;padding:6px}
+#map{display:block;width:203px;height:auto;cursor:crosshair}
+#minimap{position:absolute;top:8px;right:8px;width:26px;height:26px}#minimap svg{width:16px}
+#radar.mini{padding:0;border-radius:24px}#radar.mini #map{display:none}#radar.mini #minimap{position:static;width:43px;height:43px;background:white}#radar.mini #minimap svg{width:20px}

@@ -1,0 +1,62 @@
+/* 窄屏及横屏适配 */
+#error{position:fixed;left:10%;width:80%;top:38%;z-index:20;background:white;padding:32px;text-align:center}
+body.ground .identity{background:#fffffff0;padding:9px 15px 9px 13px;border-radius:16px;box-shadow:var(--shadow);scale:.88;transform-origin:top left}
+body.ground #edition,body.ground #hint{padding:4px 10px;background:#ffffffdc;border-radius:12px;height:auto}
+body.ground .controls,body.ground .lower{bottom:calc(13px + env(safe-area-inset-bottom));gap:11px}
+body.ground:has(#radar:not([hidden])) #viewtools .stack{display:none}
+@media(hover:hover){button.round:hover,.dock button:not([aria-pressed=true]):hover,.stack button:hover,.locations button:hover,#places:hover,#tourBar button:hover{background:#e8f3ed;color:var(--active)}}
+@media(max-width:900px){
+ #viewtools{bottom:125px;right:14px}.lower,body.ground .lower{bottom:calc(125px + env(safe-area-inset-bottom))}#edition{display:none}
+ #radar{bottom:185px}#directory{bottom:183px;max-height:calc(var(--visibleHeight,100dvh) - 275px)}
+ #tourBar{bottom:189px}
+}
+@media(pointer:coarse){#radar{bottom:auto;top:110px}#map{width:155px}body.ground #viewtools{bottom:265px}#vertical{right:23px}}
+@media(max-width:740px){
+ :root{--gap:15px}
+ header{align-items:center;top:calc(16px + env(safe-area-inset-top))}
+ .identity{gap:8px}.seal{width:36px;height:38px}h1{font-size:21px;letter-spacing:.05em}h1 span{font-size:13px;padding-left:7px;margin-left:6px}.en{letter-spacing:1px;font-size:7.1px;margin-top:4px}
+ .round{width:36px;height:36px}.tools{gap:6px}button svg{width:18px;height:18px}#expand{display:none}
+ .lower,body.ground .lower{bottom:calc(112px + env(safe-area-inset-bottom));gap:0}
+ #places{height:38px;padding:0 13px;font-size:12px;gap:7px}#places svg{width:17px}
+ #viewtools{gap:8px;right:12px;bottom:calc(112px + env(safe-area-inset-bottom))}#north,#north svg{width:46px;height:46px}
+ .stack button{width:32px;height:34px}
+ .controls,body.ground .controls{gap:11px;bottom:calc(13px + env(safe-area-inset-bottom))}
+ .dock{padding:5px;gap:0}.dock button{font-size:13px;padding:0 clamp(8px,2.83vw,17px);height:39px;gap:5px}
+ .rule{margin:0 2px}#hint{font-size:11px;letter-spacing:0}#hint i{margin:0 7px}
+ .mark{font-size:11px;padding:5px 8px;border-radius:6px}
+ #directory,#about{bottom:calc(105px + env(safe-area-inset-bottom));width:auto;left:15px;right:15px;top:auto;max-height:calc(var(--visibleHeight,100dvh) - 205px)}
+ #radar{bottom:auto;top:calc(76px + env(safe-area-inset-top))}#map{width:129px}#minimap{width:21px;height:21px}
+ body.ground .identity{padding:6px 9px;border-radius:11px;scale:.92}
+ #tourBar{bottom:calc(170px + env(safe-area-inset-bottom));gap:3px;padding:8px;font-size:12px}
+ #progress{width:185px}#toast{top:calc(75px + env(safe-area-inset-top));font-size:12px}
+ #stick{bottom:calc(174px + env(safe-area-inset-bottom));left:20px;width:94px;height:94px}
+ #vertical{right:17px;bottom:165px}
+}
+@media(max-height:540px){.identity{scale:.75;transform-origin:top left}header{top:10px}#viewtools,#stick,#vertical{scale:.8;transform-origin:bottom right}#viewtools{bottom:100px!important}#stick{bottom:95px;left:130px}#radar{display:none}#vertical{bottom:90px;right:94px}.lower,body.ground .lower{bottom:22px}#places{font-size:12px}#directory,#about{max-height:calc(var(--visibleHeight,100dvh) - 35px);bottom:15px;top:auto}#tourBar{bottom:103px}#hint,#edition{display:none}}
+
+
+.pick{display:flex;gap:3px;margin:11px 17px 4px;background:#eaf0ed;padding:3px;border-radius:12px}
+.pick button{flex:1;font-weight:550;border-radius:9px;font-size:13px;padding:8px 0;color:#6b7d78}
+.pick [aria-pressed=true]{background:white;color:#1f634e;box-shadow:0 2px 5px #19342914}
+#filmList b{color:#317963;letter-spacing:.5px}
+#filmList .group{letter-spacing:1px}
+
+@media(max-width:419px){
+ .tools{gap:5px}.tools button{width:34px;height:34px}
+ .identity{gap:6px}.seal{width:30px}h1{font-size:18px}.en{font-size:6.5px;letter-spacing:.61px}
+ h1 span{font-size:12px;padding-left:5px;margin-left:4px}
+}
+@media(max-width:359px){
+ :root{--gap:11px}.tools{gap:4px}.tools button{width:31px;height:31px}
+ .seal{display:none}.dock button{gap:4px;padding:0 7px}.dock{gap:1px}
+ h1{font-size:17px}
+}
+
+@media(max-height:540px) and (max-width:850px){
+ .lower,body.ground .lower{left:12px;bottom:83px}
+ #directory{top:12px;bottom:12px;max-height:calc(var(--visibleHeight,100dvh) - 24px)}
+ #viewtools,body.ground #viewtools{bottom:85px!important}
+ #tourBar{bottom:133px}
+}
+#mood{padding:0 15px;height:44px;font-weight:600;gap:8px;white-space:nowrap}
+@media(max-width:740px){#mood{position:fixed;top:calc(69px + env(safe-area-inset-top));right:var(--gap);height:34px;padding:0 11px;font-size:12px;width:auto}}

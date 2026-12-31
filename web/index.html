@@ -9,6 +9,66 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="arrival" aria-label="进入聊城一中老校区">
+ <svg class="willow" viewBox="0 0 500 570" fill="none" aria-hidden="true">
+  <defs>
+   <path id="leaf" d="M0 0Q-15 26 16 60Q5 40 0 0" fill="currentColor"/>
+   <g id="sprig" stroke="currentColor" stroke-width="1.25">
+    <path d="M0 0Q-34 99 -12 176T-1 356"/>
+    <use href="#leaf" x="-9" y="32"/><use href="#leaf" transform="translate(-15 55) scale(-1 1) rotate(-12)"/>
+    <use href="#leaf" transform="translate(-18 77) rotate(-12)"/><use href="#leaf" transform="translate(-19 94) scale(-1 1) rotate(-19)"/>
+    <use href="#leaf" x="-18" y="112"/><use href="#leaf" transform="translate(-14 149) scale(-1 1) rotate(-9)"/>
+    <use href="#leaf" transform="translate(-10 177) rotate(-22)"/><use href="#leaf" transform="translate(-2 204) scale(-1 1)"/>
+    <use href="#leaf" transform="translate(3 235) rotate(-13)"/><use href="#leaf" transform="translate(6 261) scale(-1 1) rotate(-4)"/>
+    <use href="#leaf" x="6" y="287"/><use href="#leaf" transform="translate(2 320) scale(-1 .9)"/>
+    <use href="#leaf" transform="translate(-1 351) rotate(9)"/>
+   </g>
+  </defs>
+  <g opacity=".62"><use href="#sprig" transform="translate(84 16) rotate(4) scale(1.26)"/><use href="#sprig" transform="translate(136 -42) rotate(-3)"/><use href="#sprig" transform="translate(208 -120) scale(.97)"/><use href="#sprig" transform="translate(240 -81) rotate(-5) scale(.68)"/></g>
+  <path stroke="currentColor" stroke-width="3" d="M-20 143Q77 76 130 41T311 -21M80 71Q104 41 121 -8"/>
+  <use href="#sprig" transform="translate(32 110) rotate(-3)"/><use href="#sprig" transform="translate(98 62) scale(.76)"/>
+  <use href="#sprig" transform="translate(165 21) rotate(-9) scale(.86)"/><use href="#sprig" transform="translate(249 -5) rotate(-6) scale(.78)"/>
+  <use href="#sprig" transform="translate(318 -34) scale(.6)"/><use href="#sprig" transform="translate(391 -55) rotate(-12) scale(.53)"/>
+ </svg>
+ <svg class="willow opposite" fill="none" viewBox="0 0 500 570" aria-hidden="true"><use href="#sprig" transform="translate(59 -52) scale(1.24)"/><use href="#sprig" transform="translate(101 -20) rotate(-5) scale(.77)"/><use href="#sprig" transform="translate(157 -27) scale(.97)"/><use href="#sprig" transform="translate(216 -77) rotate(-12) scale(.8)"/><use href="#sprig" transform="translate(318 -103) scale(.52)"/></svg>
+ <div class="arrival-center">
+  <div id="gateMeter" role="progressbar" aria-label="西门加载进度" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+   <svg viewBox="0 0 260 260" fill="none" aria-hidden="true">
+    <defs>
+     <linearGradient id="gateGold" x2="1" y2=".6"><stop stop-color="#bd8c4e"/><stop offset=".5" stop-color="#ffedb8"/><stop offset="1" stop-color="#eab568"/></linearGradient>
+     <linearGradient id="gateRoof" x2="0" y2="1"><stop stop-color="#699990"/><stop offset="1" stop-color="#214f49"/></linearGradient>
+     <g id="gateTiles" stroke="#9fc1a7" stroke-width=".7">
+      <path d="M141 70Q150 90 166 96M138 71Q145 92 153 99M134 73Q138 91 142 100M148 81Q160 91 175 94M155 86Q167 90 179 91"/>
+      <path d="M154 128Q168 143 195 146M150 130Q162 146 183 149M145 130Q155 146 169 151M140 130Q148 147 156 153M135 131L143 154M165 136L204 144"/>
+     </g>
+     <g id="gateWing" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M130 101V67Q154 98 182 88Q177 99 130 101M130 157V126L157 125Q175 143 214 140Q203 153 130 157" fill="url(#gateRoof)"/>
+      <use href="#gateTiles"/>
+      <path stroke="#ecd49b" stroke-width="1.65" d="M130 65Q157 98 184 85L180 88Q187 88 189 82M130 100Q183 98 184 85M130 126L158 124Q185 145 212 138Q217 138 219 133M130 155Q209 154 214 138"/>
+      <path stroke="#caa972" d="M130 104Q175 103 182 91M130 159Q199 157 211 144M164 104L166 109L170 104M193 154L197 158L199 153"/>
+      <path d="M138 106V130M161 104V127" stroke="#e38d58" stroke-width="4"/>
+      <path d="M130 110H163M130 114H158M143 114V118H156V115M146 118V114M153 118V114" stroke="#d6be87" stroke-width="1"/>
+     </g>
+    </defs>
+    <circle cx="130" cy="130" r="126" stroke="#c5d3aa" stroke-opacity=".22" stroke-width=".75"/>
+    <circle cx="130" cy="130" r="109" stroke="#d9cf9e" stroke-opacity=".42" stroke-width="3.6" pathLength="120" stroke-dasharray=".12 .88"/>
+    <circle cx="130" cy="130" r="118" stroke="#85b0a3" stroke-opacity=".24" stroke-width="3"/>
+    <circle id="gateArc" cx="130" cy="130" r="118" stroke="url(#gateGold)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 130 130)" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+    <g id="gateTip"><circle cx="130" cy="12" r="8" fill="#f5c779" opacity=".2"/><circle cx="130" cy="12" r="3.8" fill="#ffe3a6"/></g>
+    <circle cx="158" cy="78" r="20" fill="#efbe72"/>
+    <g stroke="#bfd6b0" stroke-opacity=".64" stroke-linecap="round"><path d="M62 79H91M79 74H107M166 74H194M175 78H185M51 117H96M63 112H82M172 122H211M186 117H204"/></g>
+    <g stroke="#efd197"><path d="M130 48V67M130 65V100M130 126V155"/><path d="M126 66L130 58L134 66Z" fill="#edca88"/><circle cx="130" cy="56" r="2.1" fill="#edca88"/></g>
+    <use href="#gateWing"/><use href="#gateWing" transform="translate(260 0) scale(-1 1)"/>
+   </svg>
+   <div class="reading"><span id="gateValue">0</span><span>%</span></div>
+  </div>
+  <div class="arrival-title">聊城一中<span>老校区</span></div>
+  <div id="gateStatus" role="status">正在准备校园</div>
+  <div id="gateBytes"></div>
+  <button id="gateRetry" hidden>重新加载</button>
+ </div>
+</div>
+<div id="campusApp" inert>
 <canvas id="world" aria-label="聊城一中老校区三维校园与三栋教学楼室内模型，可拖动旋转，双击地面进入步行" tabindex="0"></canvas>
 <div class="shadeUI"></div>
 <div id="labels"></div>
@@ -91,7 +151,7 @@
 </aside>
 <section id="directory" class="panel" hidden>
  <div class="head"><h2>地点导航</h2><button class="x" data-i="close" title="关闭"></button></div>
- <div class="pick"><button id="onFoot" aria-pressed="true">步行地点</button><button id="onFilm" aria-pressed="false">视频机位</button></div>
+ <div class="pick"><button id="onFoot" aria-pressed="true">步行地点</button><button id="onFilm" aria-pressed="false">取景地点</button></div>
  <div id="placeList" class="locations">
   <div id="cornerLinks">
    <div class="group">栋梁大道 · 转角门厅</div>
@@ -135,7 +195,7 @@
   <p><b>移动</b>　WASD 或方向键移动，Shift 加速。飞行时 E 上升、Q 下降，也可以用手机右侧的升降按钮。小地图可点选位置。</p>
   <p><b>导览</b>　自动从西门走到操场。可暂停、拖动进度条，或随时切换到步行。按 H 回到全景，L 切换地标，P 保存照片。</p>
   <p><b>进教学楼</b>　从栋梁大道进入追梦楼西北角、圆梦楼东北角，或沿筑梦楼东门台阶向西直走。地点导航也能直达室内。点 1F 至 4F 换层，筑梦楼还可走楼梯。打开本层平面，点教室或走廊换位置。陈设示意可随时关闭。</p>
-  <p><b>视频机位</b>　在左下角地点导航里选择视频机位。时间是原片的近似位置。停车棚机位按冬季截图默认显示树枝。用右上角树形按钮或 T 键切换树冠。地面取景移动后恢复正常视角，航拍取景可拖动、缩放和双击落地。</p>
+  <p><b>取景地点</b>　在左下角的地点导航里按区域选择照片或视频机位。停车棚机位按冬季截图默认显示树枝。用右上角树形按钮或 T 键切换树冠。地面取景移动后恢复正常视角，航拍取景可拖动、缩放和双击落地。</p>
   <p><b>光线与材质</b>　点右上角晴日或按 M，在晴日、夕照和白模之间切换。白模保留玻璃、树木与标牌等辨识线索。</p>
   <h3>复原依据</h3>
   <p>按 2025 年校方示意图确定主要楼名和层数，室外细节参考 2020、2021 年发布的视频及校方照片。比例、立面、树木与场线均为估算。筑梦楼三、四层的分区参考考场图。东门通长廊、两侧有教室来自校友回忆。匾额题字未确认，一、二层隔墙、楼梯形状、卫生间细节和家具均为推定。下方开关可查看尚待确认的主要部分。</p>
@@ -160,34 +220,263 @@
  </div>
 </section>
 <div class="pill" id="toast" role="status" hidden></div>
+</div>
 <div id="error" hidden>当前浏览器未能启动 WebGL。请用启用了硬件加速的新版 Chrome、Safari 或 Edge 打开。</div>
-<noscript>请在浏览器中启用 JavaScript 来打开三维校园。</noscript>
+<noscript><style>#arrival{display:none}</style>请在浏览器中启用 JavaScript 来打开三维校园。</noscript>
+<!-- indoor/model -->
+<script src="indoor/model/offline.js"></script>
+<script src="indoor/model/brotli-worker.js"></script>
+<script src="indoor/model/download.js"></script>
+<script src="indoor/model/cache.js"></script>
+<script src="indoor/model/glb.js"></script>
+<script src="indoor/model/classroom-occlusion.js"></script>
+<script src="indoor/model/instance-visibility.js"></script>
+<script src="indoor/model/stair-finish.js"></script>
+<script src="indoor/model/washroom-finish.js"></script>
+<script src="indoor/model/hall-contact.js"></script>
+<script src="indoor/model/surface-finish.js"></script>
+<script src="indoor/model/window-light.js"></script>
+<script src="indoor/model/materials.js"></script>
+<script src="indoor/model/instances.js"></script>
+<script src="indoor/model/doors.js"></script>
+<script src="indoor/model/furniture-visibility.js"></script>
+<script src="indoor/model.js"></script>
+<script src="arrival.js"></script>
 <script src="vendor/three.min.js"></script>
+<!-- scene -->
 <script src="scene.js"></script>
+<script src="scene/lights.js"></script>
+<script src="scene/geometry.js"></script>
+<script src="scene/proxies.js"></script>
+<script src="scene/primitives.js"></script>
+<script src="scene/paving.js"></script>
+<script src="scene/surfaces.js"></script>
+<script src="scene/plaques.js"></script>
+<script src="scene/batches.js"></script>
+<script src="scene/layout.js"></script>
+<!-- finish -->
 <script src="finish.js"></script>
+<script src="finish/noise.js"></script>
+<script src="finish/contact.js"></script>
+<script src="finish/shader.js"></script>
+<script src="finish/materials.js"></script>
+<script src="finish/sky.js"></script>
+<!-- outdoor/foliage -->
+<script src="outdoor/foliage/leaf-texture.js"></script>
+<script src="outdoor/foliage/branch-fan.js"></script>
+<script src="outdoor/foliage/materials.js"></script>
 <script src="outdoor/foliage.js"></script>
+<!-- outdoor/landscape -->
+<script src="outdoor/landscape/water-surface.js"></script>
+<script src="outdoor/landscape/frustum-clipping.js"></script>
+<script src="outdoor/landscape/reflection-crop.js"></script>
 <script src="outdoor/landscape.js"></script>
+<script src="outdoor/landscape/horizon.js"></script>
+<!-- plan -->
 <script src="plan.js"></script>
+<script src="plan/west-gate.js"></script>
+<script src="plan/avenue.js"></script>
+<script src="plan/chase-lane.js"></script>
+<script src="plan/build-lane.js"></script>
+<script src="plan/west-shelter.js"></script>
+<script src="plan/xingzhi.js"></script>
+<script src="plan/sports.js"></script>
+<!-- outdoor/campus -->
 <script src="outdoor/campus.js"></script>
+<script src="outdoor/campus/terrain.js"></script>
+<script src="outdoor/campus/fence-collision.js"></script>
+<script src="outdoor/campus/fences.js"></script>
+<script src="outdoor/campus/west-street.js"></script>
+<script src="outdoor/campus/canal-bridge.js"></script>
+<script src="outdoor/campus/roads.js"></script>
+<script src="outdoor/campus/plazas.js"></script>
+<script src="outdoor/campus/winter-branches.js"></script>
+<script src="outdoor/campus/canopy-clearance.js"></script>
+<script src="outdoor/campus/trees.js"></script>
+<script src="outdoor/campus/planting-beds.js"></script>
+<script src="outdoor/campus/lamps.js"></script>
+<script src="outdoor/campus/benches.js"></script>
+<script src="outdoor/campus/street-trees.js"></script>
+<script src="outdoor/campus/avenue-layout.js"></script>
+<script src="outdoor/campus/campus-tree-rows.js"></script>
+<script src="outdoor/campus/opposite-bank.js"></script>
+<!-- outdoor/gardens -->
+<script src="outdoor/gardens/paths.js"></script>
+<script src="outdoor/gardens/rocks.js"></script>
+<script src="outdoor/gardens/timber-post.js"></script>
+<script src="outdoor/gardens/benches.js"></script>
+<script src="outdoor/gardens/geography-paths.js"></script>
+<script src="outdoor/gardens/walking-height.js"></script>
+<script src="outdoor/gardens/avenue-approaches.js"></script>
+<script src="outdoor/gardens/geography-garden.js"></script>
 <script src="outdoor/gardens.js"></script>
+<!-- outdoor/south-pool -->
+<script src="outdoor/south-pool/twin-corridors.js"></script>
+<script src="outdoor/south-pool/basin.js"></script>
+<script src="outdoor/south-pool/canopy.js"></script>
+<script src="outdoor/south-pool/shadows.js"></script>
+<script src="outdoor/south-pool/weather-paving.js"></script>
+<script src="outdoor/south-pool/weather-stone.js"></script>
+<script src="outdoor/south-pool/weather-timber.js"></script>
+<script src="outdoor/south-pool/weather-ornaments.js"></script>
+<script src="outdoor/south-pool/materials.js"></script>
+<script src="outdoor/south-pool/loader.js"></script>
+<script src="outdoor/south-pool.js"></script>
+<!-- outdoor/architecture -->
+<script src="outdoor/architecture/avenue-glazing.js"></script>
+<script src="outdoor/architecture/avenue-bridge.js"></script>
+<script src="outdoor/architecture/roof-edge.js"></script>
+<script src="outdoor/architecture/open-gallery.js"></script>
+<script src="outdoor/architecture/yuanmeng-courtyard.js"></script>
+<script src="outdoor/architecture/east-courtyard.js"></script>
+<script src="outdoor/architecture/riverside-shelter.js"></script>
+<script src="outdoor/architecture/xingzhi-canopy.js"></script>
 <script src="outdoor/architecture.js"></script>
+<script src="outdoor/architecture/gym-roof.js"></script>
+<script src="outdoor/architecture/gym-entrances.js"></script>
+<script src="outdoor/architecture/gymnasium.js"></script>
+<script src="outdoor/architecture/gym-annex.js"></script>
+<!-- outdoor/corner-entries -->
+<script src="outdoor/corner-entries/step-height.js"></script>
 <script src="outdoor/corner-entries.js"></script>
+<!-- indoor/south-corridors -->
+<script src="indoor/south-corridors/room-face.js"></script>
+<script src="indoor/south-corridors/xingzhi-gallery.js"></script>
 <script src="indoor/south-corridors.js"></script>
 <script src="outdoor/west-letters.js"></script>
+<!-- outdoor/buildings -->
+<script src="outdoor/buildings/east-outlet.js"></script>
+<script src="outdoor/buildings/building-shell.js"></script>
+<script src="outdoor/buildings/hip-roof.js"></script>
+<script src="outdoor/buildings/pavilion.js"></script>
+<script src="outdoor/buildings/entrance-portal.js"></script>
+<script src="outdoor/buildings/glass-link.js"></script>
+<script src="outdoor/buildings/west-gate-proxy.js"></script>
+<script src="outdoor/buildings/metal-gable.js"></script>
+<script src="outdoor/buildings/gym-south-wing.js"></script>
+<script src="outdoor/buildings/north-court.js"></script>
 <script src="outdoor/buildings.js"></script>
+<script src="outdoor/buildings/garden-layout.js"></script>
+<script src="outdoor/buildings/east-wing.js"></script>
+<!-- outdoor/sports -->
+<script src="outdoor/sports/oval.js"></script>
+<script src="outdoor/sports/field-lines.js"></script>
+<script src="outdoor/sports/running-track.js"></script>
+<script src="outdoor/sports/goal.js"></script>
+<script src="outdoor/sports/football.js"></script>
+<script src="outdoor/sports/finish-line.js"></script>
+<script src="outdoor/sports/grandstand.js"></script>
+<script src="outdoor/sports/track-lighting.js"></script>
+<script src="outdoor/sports/hoop.js"></script>
+<script src="outdoor/sports/basketball.js"></script>
+<script src="outdoor/sports/net-material.js"></script>
+<script src="outdoor/sports/small-courts.js"></script>
+<script src="outdoor/sports/track-fence.js"></script>
 <script src="outdoor/sports.js"></script>
+<!-- outdoor/parking -->
+<script src="outdoor/parking/east-walk.js"></script>
+<script src="outdoor/parking/tree-grate.js"></script>
+<script src="outdoor/parking/paving.js"></script>
+<script src="outdoor/parking/roadside-beds.js"></script>
+<script src="outdoor/parking/chase-lane.js"></script>
+<script src="outdoor/parking/build-approach.js"></script>
+<script src="outdoor/parking/shelter-layout.js"></script>
+<script src="outdoor/parking/shelter-paving.js"></script>
+<script src="outdoor/parking/shelter-signs.js"></script>
+<script src="outdoor/parking/shelter-roof.js"></script>
+<script src="outdoor/parking/shelter-supports.js"></script>
+<script src="outdoor/parking/red-facade.js"></script>
+<script src="outdoor/parking/facade-verge.js"></script>
+<script src="outdoor/parking/utilities.js"></script>
+<script src="outdoor/parking/junction.js"></script>
+<script src="outdoor/parking/plane-trees.js"></script>
+<script src="outdoor/parking/link-glazing.js"></script>
 <script src="outdoor/parking.js"></script>
+<!-- outdoor/planting -->
+<script src="outdoor/planting/edging.js"></script>
+<script src="outdoor/planting/clearance.js"></script>
+<script src="outdoor/planting/scatter.js"></script>
+<script src="outdoor/planting/avenue.js"></script>
+<script src="outdoor/planting/garden-beds.js"></script>
+<script src="outdoor/planting/west-gate.js"></script>
+<script src="outdoor/planting/geometry.js"></script>
+<script src="outdoor/planting/instances.js"></script>
+<script src="outdoor/planting/patches.js"></script>
 <script src="outdoor/planting.js"></script>
+<!-- outdoor/details -->
+<script src="outdoor/details/roof-equipment.js"></script>
+<script src="outdoor/details/facade.js"></script>
+<script src="outdoor/details/garden-shrubs.js"></script>
 <script src="outdoor/details.js"></script>
+<!-- indoor/classroom -->
+<script src="indoor/classroom/furniture-shadows.js"></script>
+<script src="indoor/classroom/panels.js"></script>
+<script src="indoor/classroom/lesson-graph.js"></script>
+<script src="indoor/classroom/blackboards.js"></script>
+<script src="indoor/classroom/rear-board.js"></script>
+<script src="indoor/classroom/display.js"></script>
+<script src="indoor/classroom/lectern-shadow.js"></script>
+<script src="indoor/classroom/shadow-atlas.js"></script>
+<script src="indoor/classroom/desk-geometry.js"></script>
+<script src="indoor/classroom/visibility.js"></script>
 <script src="indoor/classroom.js"></script>
+<!-- indoor/wing-map -->
+<script src="indoor/wing-map/position.js"></script>
+<script src="indoor/wing-map/base-layer.js"></script>
+<script src="indoor/wing-map/zones.js"></script>
+<script src="indoor/wing-map/room-view.js"></script>
+<script src="indoor/wing-map/destinations.js"></script>
+<script src="indoor/wing-map/clearance.js"></script>
 <script src="indoor/wing-map.js"></script>
+<!-- indoor/wing-signs -->
+<script src="indoor/wing-signs/paint.js"></script>
+<script src="indoor/wing-signs/atlas.js"></script>
 <script src="indoor/wing-signs.js"></script>
-<script src="indoor/model.js"></script>
+<!-- outdoor/west-gate -->
 <script src="outdoor/west-gate.js"></script>
+<script src="outdoor/west-gate/loader.js"></script>
+<script src="outdoor/west-gate/materials.js"></script>
+<!-- indoor/walk -->
 <script src="indoor/walk.js"></script>
+<script src="indoor/walk/wing.js"></script>
+<!-- indoor/tour -->
+<script src="indoor/tour/routes.js"></script>
+<script src="indoor/tour/floor-plan.js"></script>
+<script src="indoor/tour/movement.js"></script>
+<script src="indoor/tour/camera.js"></script>
+<script src="indoor/tour/entrances.js"></script>
+<script src="indoor/tour/status.js"></script>
 <script src="indoor/tour.js"></script>
+<script src="cat/gait.js"></script>
 <script src="cat.js"></script>
+<script src="walk-view/follow.js"></script>
+<script src="walk-view/pointer-lock.js"></script>
 <script src="walk-view.js"></script>
+<!-- viewer -->
+<script src="viewer/icons.js"></script>
+<script src="viewer/state.js"></script>
+<script src="viewer/film.js"></script>
+<script src="viewer/seasons.js"></script>
+<script src="viewer/locations.js"></script>
+<script src="viewer/labels.js"></script>
+<script src="viewer/controls.js"></script>
+<script src="viewer/camera.js"></script>
+<script src="viewer/viewport.js"></script>
+<script src="viewer/collision.js"></script>
+<script src="viewer/teleport.js"></script>
+<script src="viewer/modes.js"></script>
+<script src="viewer/movement.js"></script>
+<script src="viewer/orbit.js"></script>
+<script src="viewer/route.js"></script>
+<script src="viewer/pointer.js"></script>
+<script src="viewer/joystick.js"></script>
+<script src="viewer/keyboard.js"></script>
+<script src="viewer/directory.js"></script>
+<script src="viewer/navigation.js"></script>
+<script src="viewer/capture.js"></script>
+<script src="viewer/minimap.js"></script>
+<script src="viewer/links.js"></script>
+<script src="viewer/render.js"></script>
 <script src="viewer.js"></script>
 </body>
 </html>

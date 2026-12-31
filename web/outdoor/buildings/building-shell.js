@@ -1,0 +1,120 @@
+// 教学楼外壳和窗格。
+function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
+ const skin=style===2?faceTile:style===1?cladding:white;
+ let floor=style===2?3.95:3.82,H=floor*n,skyline=H+base;
+ if(passage){
+  const wall=(d-passage)*.5;
+  box(x,(H+floor)/2,z,w,H-floor,d,skin);footprints.push([x,z,w,d,false]);
+  for(let s of [-1,1]){
+   const a=z+s*(passage+wall)*.5;
+   box(x,floor*.5,a,w,floor,wall,skin);
+   box(x,.41,a,w+.15,.74,wall+.12,trim);
+   forbid(x,a,w,wall)
+  }
+  approx(()=>{
+   box(x,floor-.1,z,w+.48,.22,passage+.48,plaster);
+   pad(x,z,w+2,passage,stone,.064);
+   for(let k of [-1,1])for(let s of [-1,1])box(x+s*w/2,1.87,z+k*passage/2,.43,3.74,.38,white)
+  })
+ }else box(x,base+H/2,z,w,H,d,skin);
+ if(!base&&!passage){
+  forbid(x,z,w,d,true);
+  box(x,.41,z,w+.18,.74,d+.18,0xd3d9d6);
+  ao(x,z,w*1.56+6,d*1.48+6,.065);
+  for(let s of [-1,1]){
+   row(x-w*.48,z+s*d/2,x+w*.48,z+s*d/2,Math.floor(w/4)+1,(a,b)=>ao(a,b,11.8,6,.051));
+   row(x+w*.5*s,z-d*.46,x+w*.5*s,z+d*.46,Math.floor(d/4)+1,(a,b)=>ao(a,b,6,11,.051))
+  }
+ }
+ if(style===2)box(x,base+3*floor-.04,z,w+.055,1.01,d+.055,0xb0b9d4,0,false);
+ else for(let t=1;t<n;t++){
+  box(x,base+t*floor,z,w+.33,style===1?.32:.18,d+.33,style===1?0xd6cabc:plaster,0,false);
+  box(x,base+t*floor-.18,z,w+.2,.046,d+.2,0xa59f92,0,false)
+ }
+ box(x,skyline-.05,z,w+.68,.35,d+.68,lip);
+ const deck=style===2||z>82&&z<86&&x>0?0x828486:z<0&&x<31?0x837e72:style===1||x<0&&z>65?0xd5ccb8:roof;
+ box(x,skyline+.16,z,w-.45,.15,d-.45,deck);
+ for(let s of [-1,1]){
+  box(x+w*.5*s,skyline+.36,z,.29,.82,d+.3,white);
+  box(x,skyline+.36,z+d*.5*s,w+.17,.82,.29,white);
+  box(x,skyline+.78,z+d*.5*s,w+.31,.063,.418,0xe4dccf);
+ }
+ let bay=style===1?3.4:style===3?4.4:3.68;
+ for(let [side,angle,len,offset] of [['s',0,w,d/2],['n',pi,w,d/2],['e',east,d,w/2],['w',westFace,d,w/2]]){
+  if(!sides.includes(side))continue;
+  const count=Math.max(1,Math.floor((len-.8)/bay)),span=(len-1.18)/count;
+  const b=local(x,z,angle),r=offset+.04;
+  // 北墙与南墙的局部横轴相反，先按世界坐标裁去与邻楼共墙的窗洞。
+  const sign=side==='n'||side==='e'?-1:1;
+  const limit=(side==='s'?facade.southWindowEnd:side==='n'?facade.northWindowEnd:null)??Infinity;
+  const axis=u=>(side==='s'||side==='n'?x:z)+sign*u;
+  const entry=facade.entry?.side===side?facade.entry:null;
+  const atDoor=(u,width)=>entry&&Math.abs(axis(u)-entry.center)<(entry.width+width)/2;
+  const frame=style===2?0x275e59:style===1?0x455455:0x546162;
+  for(let j=0;j<=count;j+=5){
+   const u=-len/2+.38+span*j;
+   if((passage&&Math.abs(u)<passage*.5+.19)||axis(u)+.07>limit||atDoor(u,.12))continue;
+   b(u,base+H/2,r+.174,.093,H,.105,0xb5ad9e);
+   if(facade.eastDrain&&side==='e')approx(()=>eastOutlet(x+w/2,axis(u),.106));
+   if(facade.gutter&&(side==='n'||side==='s')){
+    b(u,skyline+.367,r+.265,.112,.705,.119,trim);
+    b(u,skyline+.503,r+.272,.159,.055,.167,slate);
+    b(u,skyline+.66,r+.265,.17,.129,.168,trim);
+    b(u,.061,r+.292,.54,.033,.38,0x455253,false);
+    for(let j=-3;j<=3;j++)b(u+j*.07,.084,r+.292,.028,.021,.347,slate,false)
+   }
+   for(let q=0;q<n;q++)b(u,base+q*floor+.88,r+.138,.121,.075,.362,0x766f63,false)
+  }
+  for(let j=0;j<count;j++){
+   const center=-len/2+.59+span*(j+.5),stair=style===1&&(j%6===4);
+   const size=span*(style===1?(stair?.61:.79):style===3?.82:.654);
+   const cut=Math.max(0,axis(center)+size/2+.14-limit);
+   const W=size-cut,u=center-sign*cut/2;
+   // 不生成细缝窗，仍保留原先的随机调用顺序，以免改变其它楼和树的外观。
+   if(W<.72){for(let i=0;i<n;i++)rnd();continue}
+   const overDoor=atDoor(u,W+.28);
+   if(stair&&!passage){b(u,base+H*.5,r+.01,W+.72,H-.68,.12,trim);b(u,base+H*.5,r+.12,W-.33,H-.83,.18,glass,false)}
+   if(style===1&&j%3===0&&!passage){
+    const start=atDoor(center-span/2,.32)?4.615:0;
+    b(center-span/2,base+(H+start)*.5,r+.075,.32,H-start,.4,white)
+   }
+   for(let i=0;i<n;i++){
+    const y=base+floor*(i+.52)+.12+(i===1&&overDoor?.055:0),wh=style===1?2.36:style===3?2.59:1.98;
+    let windowColor=[0x718b8e,0x8fa1a4,0x768e92,0x81999b,0x72868a][Math.floor(rnd(0,5))];
+    if(!i&&overDoor)continue;
+    if(passage&&!i&&Math.abs(u)<passage*.5+W*.48)continue;
+    if(stair&&!passage){b(u,y,r+.228,.1,3.7,.07,white,false);b(u,y-1.19,r+.22,W,1,.09,white,false);continue}
+    b(u,y,r,W+.16,wh+.19,.115,frame,false);
+    b(u,y,r+.052,W,wh,.112,windowColor,false);
+    b(u,y-wh/2-.093,r+.093,W+.28,.106,.29,style===2?0xc1c4bc:0xebe3d6);
+    b(u,y+wh/2+.05,r+.106,W+.14,.082,.156,frame,false);
+    for(let k of [-1,1]){
+     b(u+W*.258*k,y,r+.139,.077,wh,.071,frame,false);
+     if(style===2){
+      b(u+W*.377*k,y+.49,r+.149,W*.237,.072,.061,frame,false);
+      if((j+i+k*3)%4)b(u+W*.377*k,y-wh*.13,r+.123,W*.202,wh*.69,.018,0x565754,false)
+     }
+    }
+    if(style!==2)b(u,y+.49,r+.135,W,.069,.07,frame,false);
+    if(i>0&&n>=3&&style!==3&&(style===2?j%3!==0:j%3===1)){
+     const side=j%3===1?1:-1;
+     const X=u+(style===2?.443:.353)*W*side,Y=y-wh*.5-.405;
+     if(axis(X)+.51>limit||(i===1&&atDoor(X,1.03)))continue;
+     b(X,Y,r+.323,.864,.584,.448,0xeceadd);
+     b(X,Y,r+.555,.842,.544,.021,0xe6e2d5,false);
+     for(let k of [-1,1])b(X+.292*k,Y-.327,r+.264,.055,.068,.627,slate,false);
+     b(X+.489*side,Y+.91,r+.143,.027,1.79,.033,0x4e5050,false)
+    }
+   }
+  }
+ }
+ if(w>24&&n>2&&z<5&&style!==3){
+  for(const s of [-1,1]){
+   const a=x+s*(w/2-4.15);
+   box(a,skyline+1,z,5.34,1.78,d*.52,plaster);box(a,skyline+1.97,z,5.68,.21,d*.52+.46,white);
+   for(let k of [-1.4,0,1.4])box(a+k,skyline+1.02,z+d*.26+.042,.75,.52,.1,slate)
+  }
+  for(let i=-w/2+8;i<w/2-7;i+=5.5)box(x+i,skyline+.25,z,.053,.04,d-.13,trim,0,false);
+ }
+ return skyline
+}

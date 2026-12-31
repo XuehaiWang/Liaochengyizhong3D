@@ -2,15 +2,17 @@
 import fs from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
+import {stylesheet,validateModules} from './tools/modules.mjs';
+validateModules();
 const localArt=process.argv.includes('--local');
 const src=name=>fs.readFileSync(new URL('web/'+name,import.meta.url),'utf8');
 const bundle = src('index.html')
- .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+src('style.css')+'\n</style>')
+ .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+stylesheet()+'\n</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
    let js=src(file);
    if(file==='indoor/model.js'){
      const pack={};
-     for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat']){
+     for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat','south']){
        const localGate=localArt&&id==='westgate';
        const dir=new URL(localGate?'modeling/build/local/':'web/assets/'+id+'/',import.meta.url);
        const meta=JSON.parse(fs.readFileSync(new URL('manifest.json',dir),'utf8'));

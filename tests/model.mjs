@@ -1,11 +1,10 @@
 // node tests/model.mjs 直接检查随网页分发的文件，不启动 Blender 或浏览器。
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import {readBytes as read} from '../tools/modules.mjs';
 
-const read = name => readFileSync(new URL('../web/' + name, import.meta.url));
 const data = JSON.parse(read('assets/zhumeng/manifest.json'));
 const glb = read('assets/zhumeng/zhumeng.glb');
 const word = offset => glb.readUInt32LE(offset);

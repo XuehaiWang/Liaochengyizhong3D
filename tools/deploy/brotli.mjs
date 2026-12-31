@@ -11,7 +11,9 @@ const asset=name=>join(root,'assets',name);
 const decoder=join(root,'vendor/brotli/brotli_dec_wasm');
 const {default:init}=await import(pathToFileURL(decoder+'.js'));
 const {decodeGLB}=await import(pathToFileURL(join(root,'indoor/brotli.js')));
-await init({module_or_path:readFileSync(decoder+'_bg.wasm')});
+const wasm=readFileSync(decoder+'_bg.wasm');
+const wasmVersion=createHash('sha256').update(wasm).digest('hex').slice(0,16);
+await init({module_or_path:wasm});
 
 let before=0,after=0;
 for(const id of readdirSync(asset('')).sort()){
@@ -30,7 +32,7 @@ for(const id of readdirSync(asset('')).sort()){
  const file=id+'.'+hash.slice(0,16)+'.br.bin';
  writeFileSync(join(dir,file),packed,{flag:'wx'});
  data.bytes=original.length;
- data.brotli={file,bytes:packed.length,crc};
+ data.brotli={file,bytes:packed.length,crc,wasm:wasmVersion};
  writeFileSync(manifest,JSON.stringify(data)+'\n');
  before+=original.length;after+=packed.length;
  console.log(id,original.length,'->',packed.length,'bytes')

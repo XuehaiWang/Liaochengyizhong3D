@@ -1,5 +1,15 @@
 # 双街老校区教学楼建模
 
+先按[部件分工](../docs/parallel.md#按部件找源码)定位源文件。装配入口和导出命令保留，修改部件时优先在对应的小文件里工作。
+
+| 区域 | 部件源码 |
+| --- | --- |
+| 筑梦楼 | [楼层编排](zhumeng/layout.py) · [墙体和门窗](zhumeng/structure/) · [楼梯和盥洗区](zhumeng/services/) · [教室与办公室](zhumeng/interiors/) |
+| 两翼教学楼 | [追梦楼](wings/zhuimeng.py) · [圆梦楼](wings/yuanmeng.py) · [共用构件](wings/components/) |
+| 西门 | [保安亭](westgate/guardhouse/) · [校名轮廓与简模](westgate/lettering/) · [牌墙](westgate/plaques.py) |
+| 南庭与角色 | [九龙池和双廊](south/) · [橘白猫](tabby/) |
+| 共用网格 | [几何入口](geometry.py) · [材质、组批和倒角](meshkit/) |
+
 本目录的 Python 脚本生成 Blender 工程。修改公共几何或布局后可以在本地重建。网页从同一次构建读取几何与碰撞数据。
 
 ## 重建
@@ -12,7 +22,7 @@ node --test tests/*.mjs
 node build.mjs
 ```
 
-运行前将手工编辑的工程另存。默认构建三栋楼、西门和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
+运行前将手工编辑的工程另存。默认构建三栋楼、西门、南庭和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -26,23 +36,23 @@ node build.mjs
 
 - 以筑梦楼西北角为局部原点，网页坐标 X 向东、Y 向上、Z 向南。导入 Blender 时映射成 `(x, -z, y)`。校园锚点取自 [sitePlan.build](../web/plan.js)。
 - 建筑外轮廓暂定 71 × 19.3 米，首层地面高 1.10 米，层高 3.72 米。走廊在局部 Z 的 8.0 至 11.3 米之间。这些数字只用于复原估算。
-- [build.py](build.py) 按楼层、南北排和开间决定各构件是否生成。房间局部 Z 从走廊指向外窗，北排整体绕竖轴转半圈。校方考场图中的留白不作为功能标注。
-- [shell.py](zhumeng/shell.py) 控制门洞、墙体、屋面和材质分区。[study.py](zhumeng/study.py) 负责教室和办公室样件。[facilities.py](zhumeng/facilities.py) 负责两段楼梯与盥洗设施。修改课桌排距时同步调整 [classroom.js](../web/indoor/classroom.js) 里的投影。
+- [build.py](build.py) 调用[楼层编排](zhumeng/layout.py)，按楼层、南北排和开间决定各构件是否生成。房间局部 Z 从走廊指向外窗，北排整体绕竖轴转半圈。校方考场图中的留白不作为功能标注。
+- [shell.py](zhumeng/shell.py) 控制门洞、墙体、屋面和材质分区。[study.py](zhumeng/study.py) 负责教室和办公室样件。[facilities.py](zhumeng/facilities.py) 负责两段楼梯与盥洗设施。修改课桌排距时同步调整 [桌椅阴影](../web/indoor/classroom/furniture-shadows.js)。
 - [geometry.py](geometry.py) 汇总相同材质的网格。阻挡行走的实体使用 `solid=True` 或明确添加 `block`。灯管、门楣和高窗无需设置地面阻挡。
-- 三栋楼都调用 `shell.room_frame`。教室门扇的玻璃和五金由 `classroom_door` 生成，外观[暂作示意](../docs/evidence/classroom.md)。调整锁板或玻璃压条时，同步更新 [model.js](../web/indoor/model.js) 中木纹材质的阴影范围，再运行 `node --test tests/indoor-light.mjs tests/indoor-clearance.mjs` 检查开间两端、玻璃封边和前后门通行。
+- 三栋楼都调用 `shell.room_frame`。教室门扇的玻璃和五金由 `classroom_door` 生成，外观[暂作示意](../docs/evidence/classroom.md)。调整锁板或玻璃压条时，同步更新 [表面着色](../web/indoor/model/surface-finish.js)中木纹材质的阴影范围，再运行 `node --test tests/indoor-light.mjs tests/indoor-clearance.mjs` 检查开间两端、玻璃封边和前后门通行。
 - 教学楼读取扁平节点、未压缩三角形、顶点色和常规实例变换。西门另有带内嵌贴图的材质路径。新格式需要同步加载器和测试。
 
-教室挂钟和两只音箱单独复用网格。`study.wall_equipment` 按房间的 Z 缩放量定位各自的中心，挂件本身按 `[sx, sy, sy]` 缩放，让表盘和扬声器在不同开间保持圆形。调整局部 Z 坐标 6.52、0.751、7.249 或安装高度时，同步修改 [classroom.js](../web/indoor/classroom.js) 的挂件阴影。运行 `node --test tests/indoor-equipment.mjs tests/indoor-kit.mjs` 检查各楼安装方向、尺寸和陈设开关。
+教室挂钟和两只音箱单独复用网格。`study.wall_equipment` 按房间的 Z 缩放量定位各自的中心，挂件本身按 `[sx, sy, sy]` 缩放，让表盘和扬声器在不同开间保持圆形。调整局部 Z 坐标 6.52、0.751、7.249 或安装高度时，同步修改 [教室阴影图集](../web/indoor/classroom/shadow-atlas.js)。运行 `node --test tests/indoor-equipment.mjs tests/indoor-kit.mjs` 检查各楼安装方向、尺寸和陈设开关。
 
 ## 筑梦楼盥洗区
 
-[盥洗区示意](../docs/evidence/hall.md)沿用考场图可定位的三四层端跨。[facilities.py](zhumeng/facilities.py) 中的 `basin_set` 生成一套盆、龙头与排水管。`Builder.loft` 依次连接等点数的圆角截面，平滑盆壁。装配脚本按 `BASIN_CENTERS` 在四间盥洗区复用同一套网格，碰撞仍由台面负责。更换台盆时先核对 `_vanity` 的开孔尺寸。
+[盥洗区示意](../docs/evidence/hall.md)沿用考场图可定位的三四层端跨。[台盆](zhumeng/services/washbasin.py)中的 `basin_set` 生成一套盆、龙头与排水管。`Builder.loft` 依次连接等点数的圆角截面，平滑盆壁。装配脚本按 `BASIN_CENTERS` 在四间盥洗区复用同一套网格，碰撞仍由台面负责。更换台盆时先核对 `_vanity` 的开孔尺寸。
 
-台面和墙面已有分缝，网页只对地面另加方砖纹理。调整盆间距或镜框时，同步校正 [model.js](../web/indoor/model.js) 中 `washroomFinish` 的接触阴影和镜面投影。用 `node tools/model.mjs zhumeng` 重建本楼，运行 `node --test tests/indoor-wash.mjs tests/walk.mjs tests/model.mjs` 核对留孔覆盖、排水口与出水嘴、台面通行和陈设开关。
+台面和墙面已有分缝，网页只对地面另加方砖纹理。调整盆间距或镜框时，同步校正 [盥洗区材质](../web/indoor/model/washroom-finish.js)中 `washroomFinish` 的接触阴影和镜面投影。用 `node tools/model.mjs zhumeng` 重建本楼，运行 `node --test tests/indoor-wash.mjs tests/walk.mjs tests/model.mjs` 核对留孔覆盖、排水口与出水嘴、台面通行和陈设开关。
 
 ## 室内可见性
 
-[model.js](../web/indoor/model.js) 在楼内按每个实例的包围盒判断是否落在主相机视野中。走进教室后，`classroomEnclosures` 根据实际的旋转和缩放定位两面实墙、地板和天花板。朝走廊和外窗的两面始终当作整面开口，保留透过玻璃看到的其他楼层。靠近门槛时退出遮挡判断。透明材质保持原来的绘制顺序，水面倒影和太阳阴影仍读取全组实例。
+[实例可见性](../web/indoor/model/instance-visibility.js)在楼内按每个实例的包围盒判断是否落在主相机视野中。走进教室后，`classroomEnclosures` 根据实际的旋转和缩放定位两面实墙、地板和天花板。朝走廊和外窗的两面始终当作整面开口，保留透过玻璃看到的其他楼层。靠近门槛时退出遮挡判断。透明材质保持原来的绘制顺序，水面倒影和太阳阴影仍读取全组实例。
 
 刷新阴影和移动视点相邻发生时，实例顺序可能晚一帧传到显卡。主相机等 `instanceMatrix.onUpload` 确认当前版本后才缩短绘制范围。等待期间绘制整组，以免从旧顺序中截掉当前可见的墙面。
 
@@ -74,12 +84,12 @@ node build.mjs
 用 `node tools/model.mjs westgate` 单独重建。西门沿用教学楼的米制和构建入口。[装配脚本](westgate_build.py) 生成可编辑的 `modeling/build/westgate.blend`，以及 [网页模型及清单](../web/assets/westgate/)。三个教学楼的文件保持独立。西门在 Blender 4.5.9 LTS 验证过。公开版直接载入[牌匾与徽章网格](westgate/plaques.npz)，无需系统字体或旧工程。网格缺失时构建失败，避免用通用字体覆盖题字。
 
 - 从校外正对西门朝东看，北侧即左侧是保安亭，南侧是校名墙。外墙接原围墙北端 Z = −21、南端 Z = 19.66。旧工程放样坐标保留在 [kit.py](westgate/kit.py)，由装配脚本换算为校园绝对坐标。门亭平面约 4.88 × 7.27 米、檐口约 2.82 米，均为估计。仅替换门区，保留原项目西桥及道路高程。
-- 旧工程 LCYZ 本地照片 P05、P06 和校门近照用于观察。[窗门、室内和上层围护](westgate/pavilion.py)、[瓦垄](westgate/pantiles.py)、[伸缩门](westgate/gate_trim.py)、[梁枋](westgate/rafters.py)、[牌匾](westgate/plaques.py) 分开修改。程序生成的颜色、法线、粗糙度贴图打包进工程和 GLB。贴图源见 [finishes.py](westgate/finishes.py) 和 [ware.py](westgate/ware.py)。
+- 旧工程 LCYZ 本地照片 P05、P06 和校门近照用于观察。[窗门、室内和上层围护](westgate/guardhouse/)、[瓦垄](westgate/pantiles.py)、[伸缩门](westgate/gate_trim.py)、[梁枋](westgate/rafters.py)、[牌匾](westgate/plaques.py) 分开修改。程序生成的颜色、法线、粗糙度贴图打包进工程和 GLB。贴图源见 [finishes.py](westgate/finishes.py) 和 [ware.py](westgate/ware.py)。
 - 已确认西窗可透视、值班室入口在南面靠西窗、上层柱间有格栅或网、清华金牌挂在西墙上排。校名采用新提供的带校徽照片版本“山東省聊城第一中學”。25 块牌的具体内容、列位、网格形式、桌椅、外墙分段与年代仍待核实。网页模型收录经确认可用于本项目的校徽与题字几何，原照片、标识图片和字体文件留在本机。
 - [九字轮廓](westgate/name_paths.py) 以 4165 × 1874 的西门照片为准。参照[正风毛笔](https://github.com/max32002/masafont)和[莫大毛笔](https://github.com/max32002/bakudaifont)的繁体写法核对部件，轮廓按照片逐笔绘制，不依赖字体文件。保留较小的“山”、“東”贯穿日部的竖、增补的“省”、“聊”的卯部和“學”的交叉笔画。旧照片的八字版保留在版本历史里。
 - [金字脚本](westgate/school_name.py) 以校徽中心和砖缝校正整行透视，将重叠笔画合并，再做倒角和铜边。校徽在北端，正面向东看位于首字左侧。按图估计徽章直径约 0.89 米、字面突出墙体约 4 厘米。字距、被反光遮住的连笔及厚度都未经实测。对照照片只保存在本机，仓库根目录的 `images/` 已忽略。
 - 公开构建同步生成[远景校徽与字面](../web/outdoor/west-letters.js)。[精模测试](../tests/westgate.mjs)和[室外测试](../tests/outdoor.mjs)共用[笔画取样点](../tests/support/inscription.mjs)。改动墙位或字距时，复核[聊的右钩](http://127.0.0.1:4178/#look=-48.33,1.61,8.96,-47.05,1.61,8.96,0,0)和[城、第同框](http://127.0.0.1:4178/#look=-48.89,1.67,10.28,-47.05,1.62,10.28,0,0)。通过 [全墙](http://127.0.0.1:4178/#plaques)、[清华金牌](http://127.0.0.1:4178/#tsinghua)和[校名墙](http://127.0.0.1:4178/#schoolwall) 核对公开模型。
-- [总图](../web/plan.js) 的 `westGatePlan` 供加载前的碰撞、地图和简模共用。改尺寸后同步清单和总图，并检查柱脚、门轮和花台。[加载器](../web/outdoor/west-gate.js) 与三栋楼共用 `loadModelData`。GLB 使用 WebP、线性顶点色和米制 UV。走近约 165 米时请求资源，进入 136 米内显示精模，退至 150 米外切回简模。失败时保留简模，通行边界不变。
+- [总图](../web/plan.js) 的 `westGatePlan` 供加载前的碰撞、地图和简模共用。改尺寸后同步清单和总图，并检查柱脚、门轮和花台。[加载器](../web/outdoor/west-gate/loader.js) 与三栋楼共用 `loadModelData`。GLB 使用 WebP、线性顶点色和米制 UV。走近约 165 米时请求资源，进入 136 米内显示精模，退至 150 米外切回简模。失败时保留简模，通行边界不变。
 - 运行 `node --test tests/westgate.mjs tests/outdoor.mjs tests/offline.mjs`，再按[机位](../docs/tour.md#西门近景)复查。需要离线单页时运行 `node build.mjs`。提交时同步源文件、GLB 和清单，保留 [素材登记](../docs/assets/catalog.json) 里的许可待核项。
 
 ### 西门本机题字版
@@ -105,8 +115,16 @@ node tools/preview.mjs --local
 
 文件仅含牌面、题字、徽章的局部顶点、明暗和面索引。核实来源和展示范围后再替换 `modeling/westgate/plaques.npz`，更新[素材清单](../docs/assets/catalog.json)的摘要，运行 `node tools/model.mjs westgate --assemble`。使用相同版本的 Blender 比对公开版与本机对照版的 GLB，勿复制对照版清单。
 
-## 四个工程的总装
+## 南庭九龙池
 
-先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。已有三个楼的工程时可以直接运行 `node tools/model.mjs westgate --assemble`，只重建西门后刷新总装。
+[南庭建模脚本](south_build.py) 由 `node tools/model.mjs south` 单独重建，生成 `modeling/build/south.blend` 和 `web/assets/south/` 下的 GLB 与清单。在 Blender 4.5.9 LTS 验证。石雕、瓦坡等重复构件共用网格。石面和天鹅烘入局部遮蔽。网页在[精模材质](../web/outdoor/south-pool/materials.js)中添加积尘、雨痕、日晒褪色及水线，水面沿用实时反射。资源只含几何、法线与顶点色，程序纹理按空间坐标采样。
 
-[总装脚本](assemble.py) 将四份本地工程的可见根集合相对链接到 `modeling/build/campus.blend`。三栋楼的位置取自网页 `sitePlan`，分别对应 build、chase、yuanN，转换为 Blender 的 (X, −Z, 0)。西门按原点直接链接。打开总装核对位置，到各自工程修改构件。新增、删除或改名顶层集合后重新运行总装命令。移动时五个文件应放在同一个目录内。此总装用来核对四项 Blender 资产，网页生成的道路、桥、园景和导航仍在浏览器查看。
+- 原点在池心，场地定位见 [southPool](../web/plan.js)。脚本按东、南、高放样，写入 Blender 时南轴取负。直廊轴线在池心东西两侧各约 6.82 米，廊基高约 0.29 米，池沿高约 0.52 米。尺寸、石背、木构做法和风化程度依据照片估计。
+- 近景参考中，池沿两侧各有六座天鹅石雕，成组睡莲之间留水面。提示牌的字迹无法辨认，暂留空。旧园花坛与藤架不用于推定新园布局。
+- 核对[九龙池简模、碰撞与踏面高度](../web/outdoor/south-pool.js)及[实机机位](../docs/tour.md#南庭九龙池)。两廊可纵向步行，从柱间过道横穿到池边，东廊出口外保留长椅。调整尺寸后运行 `node --test tests/south.mjs tests/outdoor.mjs`。
+
+## 五个工程的总装
+
+先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。已有三栋楼和西门工程时，运行 `node tools/model.mjs south --assemble`，只重建南庭后刷新总装。
+
+[总装脚本](assemble.py) 将五份本地工程的可见根集合相对链接到 `modeling/build/campus.blend`。三栋楼的位置取自网页 `sitePlan`，分别对应 build、chase、yuanN，转换为 Blender 的 (X, −Z, 0)。西门按原点直接链接，南庭按池心定位。打开总装核对位置，到各自工程修改构件。新增、删除或改名顶层集合后重新运行总装命令。移动时六个文件应放在同一个目录内。此总装用来核对五项 Blender 资产，网页生成的道路、桥、其余园景和导航仍在浏览器查看。

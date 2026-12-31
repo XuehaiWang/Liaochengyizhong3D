@@ -10,6 +10,44 @@
 
 PR 打开期间推送到 `dev` 仍会触发一次试玩站构建。合并检查发生在 `main` 已更新之后，失败会阻止本次发布，无法阻止合并。合并前可在 Actions 手动运行检查工作流，手动检查不会部署。
 
+## 维护者直接合并
+
+以下操作用于有正式发布权限且目标分支允许直接推送的维护者。普通贡献按[共创流程](../../CONTRIBUTING.md)提交。先用 `git remote -v` 核实 `upstream` 指向原仓库。工作目录要干净，试玩通过的提交应与最新 `upstream/dev` 一致。
+
+```sh
+git fetch upstream main dev
+git status --short
+git log --oneline upstream/main..upstream/dev
+git merge-tree --write-tree upstream/main upstream/dev
+```
+
+最后一条命令只预演合并，不改分支或工作目录。若有冲突，先在集成分支解决并重新试玩。正式发布时，先让本地 `main` 追上远端，并确认两者指向同一提交。如有本机独有的提交，先停下核对。
+
+```sh
+git switch main
+git merge --ff-only upstream/main
+git rev-parse HEAD upstream/main
+```
+
+确认两个哈希一致，再执行合并。每条命令成功后再运行下一条。
+
+```sh
+git merge --no-ff --no-edit upstream/dev
+node --test tests/*.mjs
+node tools/check-assets.mjs
+node build.mjs
+git log --format=fuller upstream/main..HEAD
+```
+
+核实测试、署名及差异后，以下命令会触发正式站发布。
+
+```sh
+git push upstream main:main
+git switch dev
+```
+
+遇到冲突时用 `git status` 找到冲突文件。文本逐处保留双方需要的修改，清除冲突标记，只对已处理的文件运行 `git add -- 文件路径`。模型冲突先合并源脚本，同一份手工工程的两个版本都要保留，再由模块负责人重新导出模型和配套清单。运行 `git diff --cached --check` 后用 `git merge --continue` 完成合并并重新测试。想撤销正在进行的合并可以用 `git merge --abort`。若推送被拒绝，先重新获取远端变更并核对分支规则，避免强推。
+
 ## 正式站
 
 推送到 `main` 后，[发布工作流](../../.github/workflows/pages.yml) 测试网页，将 `web/` 的发布副本和同内容的 ZIP 一起发布到 GitHub Pages。构建时还会生成 `version.json`，记录提交、工作流运行序号和压缩包的 SHA-256 摘要。
@@ -18,11 +56,32 @@ PR 打开期间推送到 `dev` 仍会触发一次试玩站构建。合并检查�
 
 本机安装的 `activate.sh` 切换 `/srv/lcyz-campus/current` 并重启 `lcyz-campus.service`。如果本机首页或版本清单与新文件不符，脚本会切回上一版。成功后上一个版本由 `/srv/lcyz-campus/previous` 指向。
 
+### 国内站版本核对失败时
+
+正式工作流中的最后一步只比对版本。先分别查看 [Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/version.json) 和[国内站](http://39.106.255.92/version.json) 的 `commit`、`run` 与 `sha256`。如果国内站仍在旧版，请国内站维护者在对应服务器执行以下只读检查。
+
+```sh
+systemctl status lcyz-sync.timer lcyz-sync.service lcyz-campus.service --no-pager
+journalctl -u lcyz-sync.service -n 100 --no-pager
+curl -fsS --max-time 25 https://xuehaiwang.github.io/Liaochengyizhong3D/version.json
+curl -fsS --max-time 5 http://127.0.0.1/version.json
+```
+
+无执行记录时检查定时器。下载超时要检查服务器访问 Pages 及对应 ZIP 的连通性。出现校验或解包报错时核对下载摘要、磁盘空间和已安装脚本。日志显示健康检查失败回滚时，检查本机网站服务。服务器本地版本已更新而公网仍为旧版时，再核对代理缓存与站点根目录。单次同步的服务超时和 Actions 核对时限是两个独立设置。
+
+## 网页模块打包
+
+[打包脚本](campus.py) 在生成站点时调用 [脚本合并工具](scripts.mjs)。本机 [预览](../preview.mjs) 保留每个源文件。发布时按 [页面](../../web/index.html) 的相同顺序加载预取脚本 `startup.js`、原版 Three.js 和场景脚本 `campus.js`，样式合并为一份。两个自有脚本和样式按各自内容附加版本参数。后台解压器和模型独立按需请求，文件路径保持不变。
+
+`dev` 和 `main` 沿用同一打包命令。无需在服务器上安装 Node 或另配模块路径。不要把输出复制回源码目录。离线版由 [build.mjs](../../build.mjs) 按顺序内嵌脚本、合并样式并写入模型。
+
 ## 模型压缩
 
-[打包脚本](campus.py)在 Actions 的临时站点调用 [Brotli 构建](brotli.mjs)，仅需 Node.js 22 当前维护版与 Python 3。三栋楼、西门、猫各保留原始 GLB，再按质量 5 生成带内容摘要的 `.br.bin`。构建时检查源模型摘要、排除带有 `localArtwork` 标记的本机对照产物，并用随站点提供的解码器逐字节比对。只改发布副本的清单。内置压缩包和原文件均计入国内镜像 128 MiB 上限，原同步器无需更新。
+[打包脚本](campus.py)在 Actions 的临时站点调用 [Brotli 构建](brotli.mjs)，仅需 Node.js 22 当前维护版与 Python 3。三栋楼、西门、九龙池、猫各保留原始 GLB，再按质量 5 生成带内容摘要的 `.br.bin`。构建时检查源模型摘要、排除带有 `localArtwork` 标记的本机对照产物，并用随站点提供的解码器逐字节比对。只改发布副本的清单。内置压缩包和原文件均计入国内镜像 128 MiB 上限，原同步器无需更新。
 
-浏览器从清单读取相对地址。一个短期 [Worker](../../web/indoor/brotli.js) 在后台用站内 WebAssembly 分块解压并检查长度和 CRC32。文件按二进制数据请求，无需为 Brotli 设置服务器响应头。加载、启动或校验失败时，[模型加载器](../../web/indoor/model.js)按模型回退到原始 GLB。无压缩字段的源站和离线包沿用原有入口。清单和压缩包只随发布生成，勿手工提交副本。
+浏览器从清单读取相对地址。解码器的 WASM 文件按内容摘要附加版本参数，允许浏览器复用本地副本。一个短期 [Worker](../../web/indoor/brotli.js) 在后台用站内 WebAssembly 分块解压并检查长度和 CRC32。文件按二进制数据请求，无需为 Brotli 设置服务器响应头。加载、启动或校验失败时，[模型加载器](../../web/indoor/model/)按模型回退到原始 GLB。无压缩字段的源站和离线包沿用原有入口。清单和压缩包只随发布生成，勿手工提交副本。
+
+默认入口先运行 [首屏加载](../../web/arrival.js)，在 Three.js 与场景脚本执行前发出西门请求。清单确认压缩包后就启动解码器。进度环按阶段加权，前 78% 为实际读取的文件字节，接下来按解压字节推进至 91%，校验后按已就绪的贴图数量推进至 98%。装配完成后显示 99%，首帧绘制后才到 100%。改用原始 GLB 时按新文件长度重新计数。离线包直接从内嵌数据装配。
 
 HTTPS 上按站点路径和模型目录用 Cache Storage 保存已解码校验的压缩字节。每次访问仍核对模型清单。文件名未变时直接读本机缓存，当前版本写入成功后清理同一模型的旧包。缓存异常时重试网络，存储被禁用或容量不足时依然可以漫游。清除浏览器数据后需要重新下载。
 

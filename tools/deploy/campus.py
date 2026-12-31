@@ -36,13 +36,20 @@ def check_path(name):
 def pack(output, commit, run):
     output.mkdir()
     bundle = output / ("campus-" + commit + ".zip")
-    for path in sorted(Path("web").rglob("*")):
+    paths = sorted(Path("web").rglob("*"))
+    for path in paths:
         if path.is_symlink():
             raise ValueError("Symlinks are not published")
         if path.is_dir():
             continue
         name = path.relative_to("web").as_posix()
         check_path(name)
+    compiled = set(json.loads(subprocess.check_output(
+        ["node", Path(__file__).with_name("scripts.mjs"), output])))
+    for path in paths:
+        name = path.relative_to("web").as_posix()
+        if path.is_dir() or name in compiled:
+            continue
         dest = output / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)

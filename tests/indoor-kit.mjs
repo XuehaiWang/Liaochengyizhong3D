@@ -1,10 +1,9 @@
 // 同一教室的家具、板书和阴影成组显示。三种模型导入时仅复用完全相同的几何。
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
+import {readScript as read} from '../tools/modules.mjs';
 
-const read = name => readFileSync(new URL('../web/'+name, import.meta.url), 'utf8');
 const T = runInNewContext(read('vendor/three.min.js')+'\nTHREE');
 let textures=0;
 const styleUniforms={modelStudy:{value:0}};

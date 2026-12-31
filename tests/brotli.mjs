@@ -1,13 +1,12 @@
 // 复用浏览器的 WASM 字节与解码代码，网络和 Worker 消息由内存代替。
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {brotliCompressSync,constants,crc32} from 'node:zlib';
 import init from '../web/vendor/brotli/brotli_dec_wasm.js';
 import {decodeGLB} from '../web/indoor/brotli.js';
+import {readBytes as read} from '../tools/modules.mjs';
 
-const read=file=>readFileSync(new URL('../web/'+file,import.meta.url));
 await init({module_or_path:read('vendor/brotli/brotli_dec_wasm_bg.wasm')});
 const glb=read('assets/cat/cat.glb'),meta=JSON.parse(read('assets/cat/manifest.json'));
 const compressed=brotliCompressSync(glb,{params:{[constants.BROTLI_PARAM_QUALITY]:5}});

@@ -16,32 +16,41 @@ const types={
   '.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8',
   '.glb':'model/gltf-binary','.bin':'application/octet-stream','.wasm':'application/wasm','.txt':'text/plain; charset=utf-8'
 };
-const files=new Map();
-async function index(folder,prefix){
+async function index(folder,prefix,files){
   for(const entry of await readdir(folder,{withFileTypes:true})){
     const local=join(folder,entry.name), key=prefix+entry.name;
-    if(entry.isDirectory())await index(local,key+'/');
+    if(entry.isDirectory())await index(local,key+'/',files);
     else if(entry.isFile()&&types[extname(local)])files.set(key,local);
   }
 }
-await index(root,'/');
-files.set('/',files.get('/index.html'));
+const overrides=new Map();
 if(localArt){
   const folder=fileURLToPath(new URL('../modeling/build/local/',import.meta.url));
   const manifest=join(folder,'manifest.json'),model=join(folder,'westgate.glb');
   const meta=JSON.parse(readFileSync(manifest,'utf8'));
   if(!meta.localArtwork||meta.bytes!==(await stat(model)).size)throw Error('请先重建西门本机版');
-  files.set('/assets/westgate/manifest.json',manifest);
-  files.set('/assets/westgate/westgate.glb',model);
+  overrides.set('/assets/westgate/manifest.json',manifest);
+  overrides.set('/assets/westgate/westgate.glb',model);
 }
 
+// 新增或移动模块后，刷新页面即可。整张索引就绪才替换，避免并发请求读到一半。
+async function refresh(){
+  const next=new Map();
+  await index(root,'/',next);
+  next.set('/',next.get('/index.html'));
+  for(const [url,file] of overrides)next.set(url,file);
+  return next;
+}
+let files=await refresh();
 const server=createServer(async (request,response)=>{
   if(!['GET','HEAD'].includes(request.method)){
     response.writeHead(405,{Allow:'GET, HEAD'}).end();return;
   }
-  const file=files.get(request.url.split('?')[0]);
-  if(!file){response.writeHead(404).end();return;}
   try{
+    const url=request.url.split('?')[0];
+    if(url==='/'||url==='/index.html')files=await refresh();
+    const file=files.get(url);
+    if(!file){response.writeHead(404).end();return;}
     const info=await stat(file);
     // 保持 GLB 逐字节不变，浏览器在解码模型前自动还原 HTTP 内容。
     const br=info.size>1024&&(request.headers['accept-encoding']||'').split(',').some(v=>v.trim()==='br');

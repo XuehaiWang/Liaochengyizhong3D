@@ -1,8 +1,7 @@
 // 使用网页实际读取的模型、脚本与 Three.js，无需另起服务器。
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {readBytes as bytes} from '../../tools/modules.mjs';
 
-const bytes=name=>readFileSync(new URL('../../web/'+name,import.meta.url));
 const js=name=>bytes(name).toString();
 export const T=runInNewContext(js('vendor/three.min.js')+'\nTHREE');
 const pi=Math.PI;

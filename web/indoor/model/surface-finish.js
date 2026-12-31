@@ -1,0 +1,32 @@
+// 教学楼表面着色。
+function indoorSurfaceFinish(key){
+ return {
+  floor:`diffuseColor.rgb*=1.-.20*grout(uv/.60,1.13);
+    diffuseColor.rgb*=.8+.2*smoothstep(0.,.64,min(min(p.x,10.-p.x),min(p.z,8.-p.z)));
+    diffuseColor.rgb+=.105*smoothstep(4.5,8.,p.z);`,
+  terrazzo:`diffuseColor.rgb*=1.-.24*grout(uv/.65,1.05);
+   diffuseColor.rgb+=.034*noise;
+   float occlusion=texture2D(hallContact,p.xz/hallSize).r;
+   diffuseColor.rgb*=1.-.42*occlusion;`,
+  ceramic:`diffuseColor.rgb*=1.-.15*grout(uv/vec2(.6,.36),.84);
+   diffuseColor.rgb*=.77+.23*smoothstep(.0,.64,min(p.y,abs(3.66-p.y)));`,
+  ceiling:`diffuseColor.rgb*=.965-.085*grout(uv/.67,.83);`,
+  tile:`diffuseColor.rgb*=1.-.32*grout(uv/vec2(.32,.28),1.33);`,
+  mosaic:`diffuseColor.rgb*=1.-.19*grout(uv/vec2(.054,.094),.91);`,
+  wood:`// 门扇沿局部 Z 展开。远看时淡出细纹，避免沿走廊移动时出现明暗条带。
+   float grain=p.z+.009*sin(12.*p.z+3.7*p.y)+.002*sin(42.*p.z-9.*p.y);
+   float fine=1.-smoothstep(.0008,.005,fwidth(grain));
+   float broad=1.-smoothstep(.004,.021,fwidth(grain));
+   float tone=.958+broad*(.049*sin(107.*grain)+.026*sin(65.*grain+1.8*p.y));
+   tone+=fine*(.032*sin(637.*grain)+.021*sin(933.*grain+7.*p.y));
+   // 门锁背板与玻璃压条靠近木面时的接触阴影，尺寸与 classroom_door 同步。
+   vec2 plate=abs(p.zy-vec2(1.226,.976))-vec2(.039,.0795);
+   vec2 bead=abs(p.zy-vec2(.745,1.7315))-vec2(.433,.3395);
+   float hardware=1.-smoothstep(.0,.024,length(max(plate,vec2(0.))));
+   float surround=1.-smoothstep(.0,.021,length(max(bead,vec2(0.))));
+   float wear=1.-smoothstep(.02,.23,p.y);
+   diffuseColor.rgb*=tone*(1.-.19*hardware-.12*surround-.16*wear);`,
+  glass:`diffuseColor.rgb=mix(vec3(.22,.34,.37),vec3(.085,.16,.18),smoothstep(.8,2.98,p.y));`,
+  plaster:`diffuseColor.rgb*=.84+.16*smoothstep(.0,.59,min(p.y,abs(3.57-p.y)));`
+ }[key]||''
+}

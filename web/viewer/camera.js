@@ -1,0 +1,43 @@
+// 视场角、相机方向和鸟瞰复位。
+function setFov(){
+ fov=mode==='orbit'?34:mode==='fly'?58:(ow/oh<.86?79:67);
+ // 横屏切到竖屏时只放宽取景，不重置用户的位置和朝向。
+ if(mode==='walk'&&selected===48&&ow<oh){
+  const depth=Math.max(1,-47-selectedSpot[0]);
+  fov=Math.max(fov,Math.min(103,2*Math.atan(5.35*oh/(ow*depth))/rad))
+ }
+ if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,(study.aspect||1.62)*oh/ow))/rad);
+ if(lens){
+  const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
+  fov=mix(fov,shotFov,lens*lens*(3-2*lens))
+ }
+ camera.aspect=ow/oh;camera.fov=fov;camera.near=(Zhu.inView()||walkView.following())?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);
+ if(lens)camera.near=mix(camera.near,.53,lens);
+ camera.updateProjectionMatrix()
+}
+function direction(y=camYaw,p=camPitch){return v(Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p))}
+function home(){
+ Zhu.reset();
+ treeCover(false);animated=null;mode='orbit';selected=-1;study=null;lens=0;atHome=true;
+ camYaw=(ow/oh<.83?-62:64)*rad;camPitch=-(ow/oh<.83?63:(ow/oh>1.67?30.4:34.7))*rad;
+ focus.set(21,0,84);distance=600;setFov();
+ fitScene();ui()
+}
+function fitScene(){
+ let pts=[...grounds,...platform].map(([x,z])=>v(x,-5,z));
+ for(let [x,z,w,d] of footprints)for(let sx of [-1,1])for(let sz of [-1,1])pts.push(v(x+sx*w/2,16,z+sz*d/2));
+ const right=v(Math.cos(camYaw),0,Math.sin(camYaw)),forward=direction(),upVec=right.clone().cross(forward);
+ const wide=ow/oh>1.16,tw=ow*(wide?.865:.94),th=oh*(wide?.762:.75),scale=oh/(2*Math.tan(fov*rad/2));
+ for(let i=0;i<5;i++){
+  let lo=1e9,top=1e9,hi=-1e9,bot=-1e9;
+  for(let p of pts){
+   let delta=p.clone().sub(focus),D=distance+delta.dot(forward),x=delta.dot(right)*scale/D,y=-delta.dot(upVec)*scale/D;
+   lo=Math.min(lo,x);hi=Math.max(hi,x);top=Math.min(top,y);bot=Math.max(bot,y)
+  }
+  focus.addScaledVector(right,(hi+lo)*distance*.5/scale);
+  focus.addScaledVector(upVec,-((bot+top)*.5+oh*(wide?.008:.002))*distance/scale);
+  distance*=Math.pow(Math.max((hi-lo)/tw,(bot-top)/th),.91)
+ }
+ // 将旋转中心约束在地表，不随初始构图悬浮
+ let diff=(3-focus.y)/forward.y;focus.addScaledVector(forward,diff);distance+=diff
+}

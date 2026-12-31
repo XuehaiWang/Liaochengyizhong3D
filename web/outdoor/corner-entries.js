@@ -1,38 +1,4 @@
-/* 栋梁大道北望南。两座入口分别绕东北、西北角展开，校方近照见 docs/evidence/avenue.md。
-   本地 u 从靠街墙向楼身内侧递增，l 从北墙向南递增。外挑和门扇尺寸按图估算。 */
-const entrySteps=[],porchSteps=[];
-function cornerStepHeight(x,z){
- if(x<=-avenueEdge&&x>=-43.52&&z>=10.56&&z<=49.44)return gardenWalkHeight(x,z);
- const a=eastCourt.stage;
- if(Math.abs(x-a.x)<=a.half&&z>=a.back&&z<=a.foot+a.tread/2){
-  if(z<a.foot-a.count*a.tread)return a.count*a.rise;
-  if(Math.abs(x-a.x)<=a.runHalf)return a.rise*clamp((a.foot+a.tread/2-z)/a.tread,0,a.count)
- }
- const t=yuanSteps;
- if(x>=t.x&&x<t.x+t.radius+.25&&Math.abs(z-t.z)<=t.radius*t.aspect+.25){
-  const d=Math.hypot(x-t.x,(z-t.z)/t.aspect);
-  return t.rise*clamp((t.radius+t.tread/2-d)/t.tread,0,t.count)
- }
- for(const e of entrySteps){
-  const u=(x-e.x)*e.side,l=z-e.z;
-  const inset=Math.min(u-e.left+.86,l-e.top+.86,e.right+.16-u,e.back+.16-l);
-  if(inset>0)return Math.min(.473,inset*.535)
- }
- // 办公楼、逸夫楼和行知楼三面退台。侧向登阶也按边缘逐渐抬高视角。
- for(const p of porchSteps){
-  const u=p.turned?z-p.z:x-p.x,v=p.turned?p.x-x:z-p.z;
-  if(v<0||v>p.run+.17)continue;
-  const along=(p.run+.17-v)/1.08,side=(p.width*.5+.105-Math.abs(u))/.48;
-  if(side>0)return .47*Math.min(1,along,side)
- }
- // 西侧低阶按踏面中心连接为缓坡，原地跳转和步行使用同一眼高。
- const e=gymWestSteps;
- const run=e.count*e.tread,foot=e.x-e.landing-run;
- if(Math.abs(z-e.z)<=e.width/2&&x<=e.x&&x>foot-e.tread/2){
-  return (e.height-e.grade)*Math.min(1,(x-foot+e.tread/2)/run)
- }
- return 0
-}
+// 转角门厅与台阶。
 function cornerEntry(x,z,side,name){
  const outward=side===1?westFace:east;
  const b=(u,y,l,w,h,d,c,cast=true)=>box(x+side*u,y,z+l,w,h,d,c,0,cast);

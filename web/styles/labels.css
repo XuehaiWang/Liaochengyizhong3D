@@ -1,0 +1,8 @@
+/* 地标 */
+#labels{inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.mark{position:absolute;top:0;left:0;pointer-events:auto;transform:translate(-50%,-100%);font-size:12px;background:#fffffef2;border-radius:7px;padding:6px 11px;line-height:1.32;letter-spacing:.5px;font-weight:580;box-shadow:0 2px 9px #1b302f22,0 0 0 1px #293a340a;transition:color .2s,background .2s}
+.mark.first,.mark:hover{color:white;background:var(--active);z-index:3}
+.mark:before,.mark:after{position:absolute;content:"";left:50%;transform:translateX(-50%);pointer-events:none}
+.mark:before{bottom:-19px;height:19px;width:1.5px;background:#386256b3}
+.mark:after{bottom:-23px;width:6px;height:6px;border:1.8px solid white;background:#22604e;box-shadow:0 1px 4px #2d4c4666;border-radius:50%}
+.mark:active{transform:translate(-50%,-100%) scale(.94)}

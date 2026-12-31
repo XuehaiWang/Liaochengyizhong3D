@@ -1,5 +1,6 @@
 // 各楼独立写入自己的工程、GLB 与清单。--parallel 可并行构建多栋楼。
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import {readScript} from './modules.mjs';
 import { runInNewContext } from 'node:vm';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mac = '/Applications/Blender.app/Contents/MacOS/Blender';
 const app = process.env.BLENDER_BIN || (existsSync(mac) ? mac : 'blender');
-const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py', cat:'cat_build.py'};
+const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py', cat:'cat_build.py', south:'south_build.py'};
 const buildings = Object.keys(scripts);
 const args = process.argv.slice(2);
 const parallel = args.includes('--parallel');
@@ -27,10 +28,10 @@ function build(id) {
   const script = scripts[id] || 'assemble.py';
   let argument = id;
   if (id === 'campus') {
-    const plan = readFileSync(new URL('../web/plan.js', import.meta.url),'utf8');
-    const site = runInNewContext(plan+'\nsitePlan');
+    const plan = readScript('plan.js');
+    const {site,south} = runInNewContext(plan+'\n({site:sitePlan,south:southPool})');
     const corner = key => [site[key][0],site[key][2]];
-    argument = JSON.stringify({zhumeng:corner('build'),zhuimeng:corner('chase'),yuanmeng:corner('yuanN'),westgate:[0,0]});
+    argument = JSON.stringify({zhumeng:corner('build'),zhuimeng:corner('chase'),yuanmeng:corner('yuanN'),westgate:[0,0],south});
   }
   const child = spawn(app, ['--background', '--factory-startup',
     '--python-exit-code', '1', '--python', 'modeling/'+script, '--', argument, ...(local && id === 'westgate' ? ['--local'] : [])],
