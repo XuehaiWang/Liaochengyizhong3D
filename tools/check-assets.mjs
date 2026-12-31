@@ -83,7 +83,7 @@ function matches(f, pattern) {
     p.startsWith('*') ? path[i].endsWith(p.slice(1)) : p === path[i]);
 }
 for (const f of new Set([...selected, ...served])) {
-  if (privateFiles.includes(f.split('/').at(-1)) || /^(?:web\/)?(?:output|private|modeling\/build)\//.test(f)
+  if (f.startsWith('images/') || privateFiles.includes(f.split('/').at(-1)) || /^(?:web\/)?(?:output|private|modeling\/build)\//.test(f)
       || /\.blend(?:\d+|@|~|\.tmp)$/i.test(f) || /(^|\/)\.env(?:\.(?!example$).*)?$/.test(f)) {
     errors.push('本地文件进入网页或 Git 范围 ' + f);
   }

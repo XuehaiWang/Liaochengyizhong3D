@@ -103,7 +103,8 @@ def flush():
 
 def booth():
     layer('20_NameWall')
-    slab('brick',W['x'],W['x']+1.3,W['start'],W['end'],B['eave']-.09,B['eave']-.09)
+    # 西墙灰蓝面砖与值班室共用砖缝贴图，单独调整底色，避免吞掉金字的亮边。
+    slab('brick',W['x'],W['x']+1.3,W['start'],W['end'],B['eave']-.09,B['eave']-.09,(.32,.435,.61))
     import pavilion
     pavilion.masonry()
 

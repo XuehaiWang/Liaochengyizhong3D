@@ -63,7 +63,7 @@ test('网页实际加载的西门包含砖瓦、透明窗、浮雕、有效的�
  const badge=group.getObjectByName('12.seal');
  assert.ok(badge?.isMesh&&seen.has('vermilion')&&seen.has('ink'),'西墙校徽缺件');
  const crest=new T.Box3().setFromObject(badge);
- assert.ok(crest.min.z>meta.wall[2]&&crest.max.z-crest.min.z>1,'校徽须位于墙内北端');
+ assert.ok(crest.min.z>meta.wall[2]&&Math.abs(crest.max.z-crest.min.z-.89)<.01,'校徽须位于墙内北端');
  const wall=group.children.find(mesh=>mesh.name==='20.brick');
  const title=group.children.filter(o=>o.material?.defines.GATE_NAME);
  assert.equal(title.length,2);
@@ -71,7 +71,7 @@ test('网页实际加载的西门包含砖瓦、透明窗、浮雕、有效的�
   const box=new T.Box3().setFromObject(obj);
   assert.ok(box.max.x<meta.wall[0]&&box.min.x>meta.wall[0]-.08,'字面应突出墙体，不能埋进砖墙');
   assert.ok(box.min.y>1.06&&box.max.y<2.32,'校名须在花台和屋檐之间');
-  assert.ok(box.min.z>crest.max.z&&box.max.z<meta.wall[3]&&box.max.z-box.min.z>6.7);
+  assert.ok(box.min.z>crest.max.z&&box.max.z<meta.wall[3]&&box.max.z-box.min.z>7.6);
  }
  checkInscription(T,title.find(obj=>obj.material.name==='schoolGold'));
  const bounds=new T.Box3().setFromObject(wall);

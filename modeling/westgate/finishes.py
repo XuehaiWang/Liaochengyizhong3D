@@ -6,7 +6,7 @@ TX.mkdir(exist_ok=True)
 styles={
     **ware.styles,
     'ash':('685a52',.66),
-    'schoolGold':('ffca6e',.31,.46), 'schoolBronze':('683a15',.51,.28),
+    'schoolGold':('ffc54a',.215,.81), 'schoolBronze':('955618',.37,.46),
     'brick':('cad0d0',.83,0,2.08,.28), 'kerb':('a39d93',.84),
     'cedar':('ba5148',.45), 'jade':('527361',.32), 'celadon':('82a58b',.29),
     'joint':('5c564f',.94), 'plaster':('edece2',.74), 'metal':('262c32',.48,.28),

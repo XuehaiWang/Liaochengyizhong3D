@@ -272,9 +272,14 @@ test('门柱、伸缩门、路桩、灯杆和长椅有阻挡，西门中段保�
     assert.ok(!allowed(x,z),'有构件的位置 '+x+', '+z);
 });
 
-test('西门简模也能辨认聊、城、第、中、学的关键笔画与留白',()=>{
+test('西门简模也有前置校徽和“山東省聊城第一中學”九字轮廓',()=>{
   const title=scene.getObjectByName('westgate.letters');
   assert.ok(title?.isMesh&&title.geometry.index&&!title.material.map);
+  const badge=scene.getObjectByName('westgate.badge');
+  assert.ok(badge?.isMesh && badge.geometry.attributes.color && !badge.material.map);
+  const crest=new T.Box3().setFromObject(badge);
+  assert.ok(crest.max.z<new T.Box3().setFromObject(title).min.z);
+  assert.ok(Math.abs(crest.max.z-crest.min.z-.89)<.01);
   checkInscription(T,title);
 });
 
