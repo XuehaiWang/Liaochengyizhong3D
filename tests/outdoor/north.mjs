@@ -20,4 +20,5 @@ test('花盆和屏柱不可穿越，屏下两翼连通楼门台阶，北侧支�
  assert.equal(panel.geometry.parameters.width,s.width);
  assert.equal(panel.position.y,s.bottom+s.height*.5);
  assert.ok(panel.position.x<s.x&&Math.abs(panel.rotation.y+Math.PI/2)<1e-6);
+ assert.equal(scene.getObjectByName('east-glass').material.transparent,false);
 });

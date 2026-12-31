@@ -50,8 +50,8 @@ test('启动时优先预取西门一次，下载完成及贴图就绪均不会�
  assert.equal(nodes['#campusApp'].inert,false);assert.equal(nodes['#arrival'].hidden,true)
 });
 
-test('前庭大屏、地理园直达先装配北院，首帧之前保持进度环',async()=>{
- for(const key of ['forecourt','globe','garden']){
+test('前庭大屏、地理园、停车棚直达先装配北院，首帧之前保持进度环',async()=>{
+ for(const key of ['forecourt','globe','garden','parking']){
   const {arrival,calls,nodes,frames}=start('#'+key);
   assert.deepEqual(calls,['north']);
   assert.equal(await arrival.take(),'north');

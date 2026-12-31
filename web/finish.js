@@ -3,7 +3,7 @@
 const finish={
  paint:0,stone:1,mosaic:2,glass:3,asphalt:4,paving:5,lawn:6,roof:7,
  timber:8,stucco:9,bark:10,metal:11,track:12,turf:13,river:14,wall:15,rim:16,fan:17,rock:18,roofDeck:19,lamp:20,
- roadPaint:21,gymTile:22,gymPane:23,gymEave:24,court:25,gymBanner:26,curb:27,groveWood:28,stepSlab:32,footing:34
+ roadPaint:21,gymTile:22,gymPane:23,gymEave:24,court:25,gymBanner:26,curb:27,groveWood:28,redBay:29,shelterSteel:30,stepSlab:32,bayConcrete:33,footing:34
 };
 const glazed=new Set([glass,0x718b8e,0x8fa1a4,0x768e92,0x81999b,0x72868a,0x98afb0,0x98b3b4,0x8ba6ab,0x9dbabc,0x9db5b3,0x607d7a,0x526f72,0x6d8380,0x475e68,0x495c5e]);
 const meadow=new Set([grass,0x9eb397,0x9fb095,0x8a9481,0x95aa82]);
@@ -17,7 +17,10 @@ function colorFor(c){
 }
 function surfaceOf(c,type,w,h,d){
  if(c===0xaca897||c===0xa05445||c===0xb97666)return finish.footing;
+ if(c===0x918980)return finish.bayConcrete;
  if(c===0x99513c||c===0xb6714c||c===0x99553e||c===0xb47556)return finish.groveWood;
+ if(c===0xda4338||c===0xb7352b)return finish.redBay;
+ if(c===0x65757a||c===0xb0b7b7||c===0x48595e||c===0x829597)return finish.shelterSteel;
  if(c===0xc5bfaa||c===0xb2ac9c||c===0xbdb9ad)return finish.stepSlab;
  if(c===0xd5ccb8||c===0x828486||c===0x979794||c===roof||c===0x837e72)return finish.roofDeck;
  if(c===0xfff4df)return finish.lamp;

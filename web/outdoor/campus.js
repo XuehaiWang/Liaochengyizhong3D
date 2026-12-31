@@ -3,7 +3,7 @@
    影像查看来源 Esri, Vantor, Earthstar Geographics, and the GIS User Community。 */
 // 《回忆聊城一中》02:02，暂按从东往西看连廊。沿路的单侧棚和对面的红墙
 // 都在这个估算范围内，未测定地界。路轴与棚轴分开，车棚不遮盖车道。
-const eastBay={x:113.6,z:40.72,len:54.4,span:9.24,roadZ:49.08,roadWidth:7.48,eyeX:143,
+const eastBay={...northPlan.shelter,roadZ:49.08,roadWidth:7.48,eyeX:143,
  trees:[[82.67,43.18,10.75],[84.92,38.17,12.83],[75.94,53.38,12.1]]};
 const eastFenceCorner=[81,35.5],eastFenceNorth=[79,-71];
 // 在原有南界两控制点之间给加深的主席台留后通道。此段为漫游布局推定。

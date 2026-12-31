@@ -19,6 +19,32 @@ const northWood=`
  diffuseColor.rgb=old*mix(vec3(1.),vec3(.39,.54,.39),rot);
  k=.95+.18*powder+.43*b+.25*knot+.103*fibres-.13*seam(q.x*14.+b*.11,.015);
 `;
+const northBrick=`
+ float y=vSite.y;
+ vec2 q=uvw;
+ float bay=abs(fract((vSite.x-104.31)/2.688+.5)-.5)*2.688;
+ float below=mod(1.866-y,3.55);
+ float stain=texture2D(grains,q*vec2(.79,.043)+.007*fine.gb).g;
+ float r=smoothstep(.365,.72,stain+.37*(fine.g-.51));
+ float drip=exp(-below*1.64)*(1.-smoothstep(.26,.58,bay));
+ float eave=exp(-max(0.,11.32-y)*1.72);
+ float foot=1.-smoothstep(.15,1.24,y+.83*(fine.g-.53)+.43*(rough.g-.5));
+ float salt=smoothstep(.643,.823,fine.g+.18*rough.g+.19*powder);
+ float paint=texture2D(grains,q*.146).g;
+ vec3 plaster=mix(diffuseColor.rgb,vec3(.533,.244,.157),.082+.14*paint+.07*salt);
+ plaster=mix(plaster,vec3(.316,.211,.142),salt*(.49*foot+.24*drip));
+ plaster*=vec3(.85,.82,.87)*(1.-(.2+.44*r)*drip-(.18+.25*r)*eave-.08*r);
+ diffuseColor.rgb=plaster*mix(vec3(1.),vec3(.42,.49,.44),foot);
+ k=1.+powder*1.51+.28*(paint-.53)+.11*(rough.g-.45)-.155*seam(y/3.55,.003);
+`;
+const northMetal=`
+ float dust=texture2D(grains,uvw*vec2(.68,.064)).g;
+ float ankle=1.-smoothstep(.15,.54,vSite.y+.28*(fine.g-.5));
+ float loss=smoothstep(.67,.83,.48*dust+.51*fine.g+.125*fine.r+.078*ankle);
+ float seamRust=exp(-abs(vSite.y-2.48)*14.)+.55*exp(-abs(vSite.y-.36)*16.);
+ diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.73,.72,.66),vec3(.235,.093,.036),loss*(.41+.34*ankle+.16*seamRust));
+ k=(.93+.31*(fine.g-.47)+.22*(dust-.5)+powder*1.46)*(1.-.41*ankle);
+`;
 const gardenFooting=`
  float damp=1.-smoothstep(.24,.47,vSite.y+.31*(fine.g-.52)+.26*(rough.g-.55));
  float stain=smoothstep(.17,.31,.41*(rough.g-.5)+fine.g-.5+powder*.49);

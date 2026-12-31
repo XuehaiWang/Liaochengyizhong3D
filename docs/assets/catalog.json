@@ -27,7 +27,7 @@
     {
       "id": "north",
       "kind": "generated",
-      "title": "前庭大屏、地理园",
+      "title": "前庭大屏、地理园、停车棚",
       "paths": [
         "modeling/north_build.py", "modeling/north/*.py", "modeling/north/school.npz",
         "web/assets/north/north.glb", "web/assets/north/manifest.json"

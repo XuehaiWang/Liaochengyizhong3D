@@ -1,8 +1,8 @@
 // 停车棚附近红色立面。
 function buildRedFacade({steel,metal,light}){
  // 街对面只复原可见的红色临路面、凸出的窗间墙及空调。其余面用中性体块收口。
- const red=0xe04d40,deep=0xc64334,edge=0xac392e,windowBlue=0x475e68;
- const wallZ=56.97,corner=98.1,stop=142.7,faceZ=53.04,H=11.36;
+ const red=0xda4338,deep=0xb7352b,edge=0xac392e,windowBlue=0x475e68;
+ const wallZ=northPlan.shelter.wall,corner=98.1,stop=142.7,faceZ=53.04,H=11.36;
  const length=stop-corner,center=(corner+stop)/2;
  box(center,H*.5,wallZ+4.96,length,H,9.92,plaster);
  // 红色饰面收进转角内，避免与西端浅色墙面重叠闪烁。

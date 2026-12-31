@@ -22,6 +22,8 @@ test('北院清单、模型、总图同版，实例保留法线、顶点色和�
  assert.equal(part('Pot').count,s.pots);
  assert.equal([0,1,2].reduce((n,j)=>n+part('Petals'+j).count,0),s.pots);
  assert.equal(part('RafterEnds').count,50);
+ assert.equal(part('ShelterClips').count,2*(plan.shelter.bays+1));
+ assert.equal(part('Condenser').count,45);
  assert.ok(part('GardenRock')&&part('Meridian'));
  const temp=new T.Matrix4();
  for(let i=0;i<s.pots;i++){

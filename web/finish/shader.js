@@ -70,8 +70,20 @@ const surfaceGLSL=()=>`
   ${curbFinish}
  }else if(id==28){
   ${northWood}
+ }else if(id==29){
+  ${northBrick}
+ }else if(id==30){
+  ${northMetal}
  }else if(id==32){
   ${northStone}
+ }else if(id==33){
+  float water=texture2D(grains,uvw*vec2(.52,.077)).g-.5;
+  float dirty=smoothstep(.09,.37,water+powder+(fine.g-.5)*.38);
+  float band=vn.y>.5?max(exp(-abs(vSite.z-36.22)*1.26),exp(-abs(vSite.z-45.21)*2.3)):
+    1.-smoothstep(.19,1.12,vSite.y+water*.48);
+  vec2 slab=vn.y>.5?vec2(1.7,1.54):vec2(1.7,.61);
+  k=tilework(uvw-vec2(86.4,36.1),slab,.005,0.,.125)*(.93+1.56*powder+.31*water-.13*dirty);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.086,.079,.052),min(.69,band*(.46+.5*dirty)));
  }else if(id==34){
   ${gardenFooting}
  }else if(id==5){
