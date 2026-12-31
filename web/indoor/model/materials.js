@@ -5,7 +5,7 @@ function indoorMaterialFactory(data,nav,materials,fade){
   const brushed=key==='metal'&&(part==='lift'||part==='wc');
   const wet=(part==='men'||part==='women'||part==='basin')&&(key==='tile'||key==='metal');
   const stairs=key==='matte'&&/^stairs[013]$/.test(part);
-  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||hall)?part+'_'+key:key;
+  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||hall||key==='floor')?part+'_'+key:key;
   if(materials.has(id))return materials.get(id);
   const pane=key==='glass',lit=key==='light';
   const m=lit?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}):new T.MeshLambertMaterial({
@@ -17,17 +17,19 @@ function indoorMaterialFactory(data,nav,materials,fade){
    m.onBeforeCompile=s=>{
     s.uniforms.study=styleUniforms.modelStudy;
     s.uniforms.indoor=fade;
+    s.uniforms.grains=styleUniforms.grains;
     if(hall){
      s.uniforms.hallContact={value:contact};
      s.uniforms.hallSize={value:new T.Vector2(...data.size)};
     }
     s.uniforms.dusk=styleUniforms.warm;
     const eye=wet&&key==='metal'?'varying vec3 washEye;\n':'';
-    s.vertexShader=eye+'varying vec3 roomP;\n'+s.vertexShader.replace('#include <begin_vertex>',
-     '#include <begin_vertex>\nroomP=position;'+(eye?`
+    s.vertexShader=eye+'varying vec3 roomP,ageP;\n'+s.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\nroomP=position;ageP=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;'+(eye?`
       mat4 mount=modelMatrix*instanceMatrix;
       washEye=(cameraPosition-(mount*vec4(position,1.)).xyz)*mat3(mount);`:''));
-    s.fragmentShader=`varying vec3 roomP;
+    s.fragmentShader=`varying vec3 roomP,ageP;
+     uniform sampler2D grains;
      uniform float study,indoor,dusk;
      ${hall?'uniform sampler2D hallContact; uniform vec2 hallSize;':''}
      float grout(vec2 uv,float width){
@@ -52,7 +54,8 @@ function indoorMaterialFactory(data,nav,materials,fade){
        float edgeBand=1.-smoothstep(.0,.125,abs(abs(ray.x)-.77));
        sheen*=.92+.33*band+.23*streak+.29*edgeBand+brush;
        diffuseColor.rgb*=mix(sheen,vec3(1.),study);
-      `:'')+(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key))+
+      `:'')+(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key,part))+
+      (stairs||wet?'':schoolAge(key,part))+
       ((part==='room'||part==='desks')?indoorWindowLight:'')+`
       if(study>0.){
        // 白模保留顶面、立面与材质原有的明暗关系，室外仍沿用校园底色。

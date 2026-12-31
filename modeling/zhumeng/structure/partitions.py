@@ -1,5 +1,5 @@
 """房间楼板、隔墙和灯具。"""
-from .settings import CHALK, SKIRT, TRIM, METAL, STONE
+from .settings import CHALK, TRIM, METAL, STONE
 
 
 def strip_light(b, x, z, width=1.34, y=3.39):
@@ -31,6 +31,7 @@ def partitions(b, wet=False, width=10, *, start=0):
         b.block(x, 4, .108, 8)
         if wet:
             continue
-        b.box('mint', x+sign*.058, .569, 4, .012, 1.126, 8, SKIRT)
+        with b.finish('dado'):
+            b.box('wainscot', x+sign*.058, .569, 4, .012, 1.126, 8, '#979892')
         b.box('base', x+sign*.064, .065, 4, .018, .13, 8, STONE)
         b.box('line', x+sign*.064, 1.139, 4, .016, .032, 8, TRIM)

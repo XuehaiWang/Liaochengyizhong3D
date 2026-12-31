@@ -45,9 +45,9 @@ def side_detail(b, ground=False):
         else:
             face('sill', .065, .455, 9.65, 2.79, .91, .144, '#efeada')
             face('lintel', .065, 3.202, 9.65, 2.8, 1.033, .144, '#efeada')
-            for z in (7.62, 11.68):
-                face('side frame', .052, 1.83, z, 1.45, 1.91, .11, TRIM)
-                face('side glass', .112, 1.83, z, 1.33, 1.78, .016, '#789aa1')
+            for z in (7.5, 11.8):
+                face('side frame', .052, 1.83, z, 1.0, 1.91, .11, TRIM)
+                face('side glass', .112, 1.83, z, .89, 1.78, .016, '#789aa1')
                 face('post', .14, 1.83, z, .054, 1.78, .05, TRIM)
             for z in (6.89, 9.65, 12.41):
                 face('ridge', .18, 1.81, z, .25, 2.42, .21, '#b8bfd0')

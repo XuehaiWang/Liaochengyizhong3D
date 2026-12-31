@@ -1,4 +1,5 @@
 """窗帘与公告板。"""
+from math import sin
 from .settings import EDGE, METAL, DARK, PAPER, COVERS
 
 
@@ -9,13 +10,21 @@ def _curtains(b):
         for side in (-1, 1):
             x = mid + side*1.235
             b.box("bracket", x, 3.115, 7.808, .052, .05, .14, METAL)
-            for i in range(7):
-                low = .46 + (i % 3) * .022
-                high = 3.116
-                shade = ("#508886", "#74A39D", "#568E8B", "#83AEA6")[i % 4]
-                b.box("linen", x+(i-3)*.055, (high+low)/2, 7.759, .096, high-low,
-                      .032, shade, angle=.87 if i % 2 else -.87)
-            b.box("tieback", x, 1.418, 7.763, .436, .077, .112, "#446969", bevel=.009, solid=True)
+            sections = []
+            for h, width, drift, tint in (
+                (.805+.052*sin(x*8), .359, -.022, '#98938a'),
+                (.896, .364, -.019, '#b8b4a9'),
+                (1.366, .174, .036, '#b6b2a8'),
+                (1.433, .172, .037, '#968f82'),
+                (1.83, .265, .013, '#c6c2b8'),
+                (2.87, .455, -.027, '#d3cfc6'),
+                (3.113, .452, -.031, '#a59f94')):
+                folds = [(x+side*drift+(i/24-.5)*width, h,
+                          7.745+.039*sin(i*1.57+.49*h+x)) for i in range(25)]
+                sections.append((folds+[(u,y,v+.007) for u,y,v in reversed(folds)], tint))
+            b.loft('linen', sections)
+            b.box("tieback", x+side*.037, 1.418, 7.748, .204, .063, .116, "#837f73", bevel=.009)
+            b.block(x, 7.755, .47, .139)
 
 
 def _pinboard(b, x, y, z, width, facing):

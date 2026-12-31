@@ -1,5 +1,5 @@
 """外窗墙和空调外机。"""
-from .settings import CHALK, TRIM, METAL, STONE, LEVEL, WINDOWS
+from .settings import CHALK, METAL, STONE, LEVEL, WINDOWS
 from .windows import lite
 
 
@@ -14,6 +14,8 @@ def outer(b, enclosed=False, entrance=False):
             b.box('lining', (lo+hi)/2, (low+high)/2, 7.843, hi-lo, high-low, .044, CHALK)
         if low == 0:
             b.box('base', (lo+hi)/2, .075, 7.814, hi-lo, .15, .026, STONE)
+            with b.finish('dado'):
+                b.box('wall paint', (lo+hi)/2, .516, 7.815, hi-lo, .738, .014, '#888480')
     if entrance:
         for x in (1.24, 8.76):
             panel(x-1.24, x+1.24, 0, 3.72)
@@ -37,12 +39,17 @@ def outer(b, enclosed=False, entrance=False):
     for x in WINDOWS:
         panel(prev, x-1.24, .92, 3.01)
         prev = x+1.24
-        lite(b, x, 1.965, 7.913, 2.48, 2.09)
+        lite(b, x, 1.965, 7.913, 2.48, 2.09, '#e4e0d3')
         for s in (-1, 1):
-            b.box('mullion', x+s*.621, 1.965, 7.908, .066, 2.08, .117, TRIM)
-            b.box('transom', x+s*.914, 2.45, 7.908, .59, .065, .114, TRIM)
+            b.box('mullion', x+s*.621, 1.965, 7.908, .066, 2.08, .117, '#dddcd2')
+            b.box('transom', x+s*.914, 2.45, 7.908, .59, .065, .114, '#d9d9ce')
+            b.box('glazing seal', x+s*.576, 1.965, 7.91, .025, 2.01, .062, '#303c3c')
+            b.box('reveal', x+s*1.242, 1.965, 8.012, .064, 2.136, .052, '#bdbeb5')
             b.box('handle', x+s*.713, 1.63, 7.844, .028, .144, .043, METAL)
-        b.box('sill', x, .898, 7.89, 2.6, .062, .396, '#c2bbab')
+        b.box('sill', x, .898, 7.89, 2.6, .062, .396, '#b6b2a2')
+        b.box('sill drip', x, .855, 8.065, 2.58, .03, .036, '#746d62')
+        b.box('lintel shade', x, 3.045, 8.036, 2.625, .081, .146, '#d8d6c9')
+        b.box('soffit groove', x, 2.997, 8.067, 2.56, .017, .034, '#898779')
     panel(prev, 10, .92, 3.01)
 
 
@@ -54,4 +61,6 @@ def aircon(b):
         for j in range(10):
             b.box('louver', x-.095, .543+(j-4.5)*.04, 8.524, .40, .011, .018, '#a8aaa5')
         for sign in (-1, 1):
+            b.box('bracket', x+.27*sign, .157, 8.037, .048, .315, .048, METAL)
+            b.rod('brace', (x+.27*sign, .067, 8.047), (x+.27*sign, .217, 8.405), .017, METAL)
             b.box('arm', x+.27*sign, .235, 8.255, .05, .054, .515, METAL)

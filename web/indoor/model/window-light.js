@@ -9,7 +9,7 @@ const indoorWindowLight=`
  float mullion=smoothstep(.0,.085,abs(dx-.622));
  float litArea=smoothstep(.0,.1,projectedX)*(1.-smoothstep(9.9,10.,projectedX));
  float direct=litArea*sash*(.4+.6*mullion)*smoothstep(.89,1.12,projectedY)*(1.-smoothstep(2.96,3.11,projectedY));
- diffuseColor.rgb*=.82+.32*exp(-distanceToWindow*.39);
- diffuseColor.rgb+=mix(vec3(.40,.30,.16),vec3(.52,.21,.064),dusk)*direct*indoor;
+ diffuseColor.rgb*=.73+.36*exp(-distanceToWindow*.39);
+ diffuseColor.rgb+=mix(vec3(.30,.24,.145),vec3(.52,.21,.064),dusk)*direct*indoor;
  diffuseColor.rgb*=.80+.20*smoothstep(.0,.8,p.y+.26);
 `;

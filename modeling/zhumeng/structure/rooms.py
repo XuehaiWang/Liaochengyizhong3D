@@ -1,14 +1,14 @@
 """标准教室及楼层端部房间组装。"""
-from .settings import CHALK, SKIRT, TRIM, METAL, LEVEL
+from .settings import CHALK, TRIM, METAL, LEVEL
 from .partitions import strip_light, room_deck, partitions
 from .hall_wall import hall_wall
 
 
-def room_frame(b):
+def room_frame(b, *, glazed_hall=False):
     # 侧墙止于走廊墙内表面。两面墙的碰撞区域仍连续。
     partitions(b, start=.108)
     room_deck(b)
-    hall_wall(b)
+    hall_wall(b, glazed=glazed_hall)
 
 
 def endcap(b, north, wet):
@@ -23,7 +23,10 @@ def endcap(b, north, wet):
             strip_light(b, 2.5, z)
     else:
         b.box('closed', 2.5, 1.76, 0, 5, 3.52, .21, CHALK, solid=True)
-        b.box('skirt', 2.5, .55, -.11, 5, 1.1, .025, SKIRT)
+        with b.finish('dado'):
+            b.box('skirt', 2.5, .54, -.11, 5, 1.08, .025, '#999894')
+        b.box('base', 2.5, .068, -.129, 5, .136, .019, '#623e35')
+        b.box('cap', 2.5, 1.09, -.121, 5, .04, .021, '#767870')
     with b.finish('mosaic'):
         b.box('end', 2.5, 1.86, 7.916, 5, LEVEL, .168, '#eeeade', solid=True)
     if north:

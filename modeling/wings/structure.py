@@ -16,8 +16,12 @@ def structure(b, plan):
             # Narrow edge bands, also closing seams over unmodelled rooms.
             y = s.RISE*i-.145
             for side in (-1, 1):
-                b.box('belt', x+side*width/2, y, mid, .25, .29, depth+.08, s.TILE)
-                b.box('belt', x, y, mid+side*depth/2, width+.26, .29, .25, s.TILE)
+                with b.finish('ceramic'):
+                    b.box('belt', x+side*width/2, y, mid, .25, .29, depth+.08, s.TILE)
+                    b.box('belt', x, y, mid+side*depth/2, width+.26, .29, .25, s.TILE)
+                if z == 0 and side < 0 or e == d and side > 0:
+                    b.box('drip', x, y-.121, mid+side*(depth/2+.137),
+                          width+.24, .037, .044, '#908f86')
     for x in (0, w):
         b.box('parapet', x, s.RISE*4+.169, d/2, .321, .454, d, s.PALE)
     if len(pieces)>1:

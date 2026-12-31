@@ -1,5 +1,12 @@
 // 教学楼表面着色。
-function indoorSurfaceFinish(key){
+function indoorSurfaceFinish(key,part){
+ if(key==='floor'&&(part==='upperHall'||part==='entryHall'))return `
+   float lane=abs(p.z-9.65);
+   float ambient=1.-smoothstep(.48,1.64,lane);
+   float pools=1.-smoothstep(.28,2.54,abs(mod(p.x-.5,5.)-2.5));
+   diffuseColor.rgb*=.53+.22*ambient+.165*pools*ambient;
+   diffuseColor.rgb*=1.-.17*grout(uv/.61,.95);
+   diffuseColor.rgb*=1.-.12*(1.-smoothstep(.0,.16,abs(lane-1.29)));`;
  return {
   floor:`diffuseColor.rgb*=1.-.20*grout(uv/.60,1.13);
     diffuseColor.rgb*=.8+.2*smoothstep(0.,.64,min(min(p.x,10.-p.x),min(p.z,8.-p.z)));
@@ -8,8 +15,8 @@ function indoorSurfaceFinish(key){
    diffuseColor.rgb+=.034*noise;
    float occlusion=texture2D(hallContact,p.xz/hallSize).r;
    diffuseColor.rgb*=1.-.42*occlusion;`,
-  ceramic:`diffuseColor.rgb*=1.-.15*grout(uv/vec2(.6,.36),.84);
-   diffuseColor.rgb*=.77+.23*smoothstep(.0,.64,min(p.y,abs(3.66-p.y)));`,
+  ceramic:`diffuseColor.rgb*=1.-.27*grout(uv/vec2(.6,.36),1.16);
+   diffuseColor.rgb*=.70+.30*smoothstep(.0,.67,min(p.y,abs(3.66-p.y)));`,
   ceiling:`diffuseColor.rgb*=.965-.085*grout(uv/.67,.83);`,
   tile:`diffuseColor.rgb*=1.-.32*grout(uv/vec2(.32,.28),1.33);`,
   mosaic:`diffuseColor.rgb*=1.-.19*grout(uv/vec2(.054,.094),.91);`,

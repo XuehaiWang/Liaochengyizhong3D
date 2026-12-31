@@ -5,7 +5,7 @@ from .settings import TILE
 
 def classroom(b):
     """与筑梦楼共用门窗构件。陈设独立于墙体。"""
-    shell.room_frame(b)
+    shell.room_frame(b, glazed_hall=True)
     shell.outer(b)
 
 

@@ -1,4 +1,5 @@
 """课桌与办公室共用书本。"""
+from math import cos, sin
 from .settings import PAPER, COVERS
 
 
@@ -14,4 +15,10 @@ def _books(b, rng, x, base, z, count):
         cover = rng.choice(COVERS)
         b.box("pages", cx, base+h*.5, cz, dx, h, dz, PAPER, angle=angle)
         b.box("cover", cx, base+h+.002, cz, dx+.006, .004, dz+.006, cover, angle=angle)
+        # 书脊、封面标签沿同一局部轴转动。
+        c, s = cos(angle), sin(angle)
+        b.box('binding', cx+.5*dx*c, base+h*.5, cz-.5*dx*s,
+              .006, h, dz+.003, cover, angle=angle)
+        b.box('label', cx-.042*c, base+h+.0045, cz+.042*s,
+              .018, .001, dz*.61, '#ddd5bc', angle=angle)
         base += h + .004
