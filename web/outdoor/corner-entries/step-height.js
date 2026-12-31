@@ -2,6 +2,10 @@
    本地 u 从靠街墙向楼身内侧递增，l 从北墙向南递增。外挑和门扇尺寸按图估算。 */
 const entrySteps=[],porchSteps=[];
 function cornerStepHeight(x,z){
+ if(z>149){
+  const height=stadiumHeightAt(x,z);
+  if(height!==null)return height
+ }
  const poolHeight=JiulongPool.heightAt(x,z);
  if(poolHeight!==null)return poolHeight;
  if(x<=-avenueEdge&&x>=-43.52&&z>=10.56&&z<=49.44)return gardenWalkHeight(x,z);

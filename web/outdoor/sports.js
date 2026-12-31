@@ -4,6 +4,8 @@
  const outer=buildRunningTrack(marks);
  buildFootballPitch(marks);
  buildTrackFinish(marks,outer);
+ trackSurface(faces(marks.paint,marks.line),'paint',0xf4f1df);
+ marks.paint.length=0;
  buildGrandstand();
  buildTrackLights();
  buildBasketballCourts(marks);

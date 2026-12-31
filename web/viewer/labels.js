@@ -2,7 +2,7 @@
 const marks=[
  ['西门',-44,8,-9,0],['玻璃连廊',avenueCenter,avenueLink.deck,(avenueLink.north+avenueLink.south)/2,10],['田径场',pitchCenter[0],0,pitchCenter[1],16],['东侧停车棚',eastBay.x,3.52,eastBay.z,parkingShot],['办公楼',-5,12,-36,3],
  ['筑梦楼',51,17,106,14],['地理园',-27,7,25,5],['九龙池',-40.6,4,118.25,22],['篮球场',hoops.x,1.2,hoops.z,18],['逸夫教学楼',68,17,-11,4],
- ['圆梦楼',-46,17,78,8],['行知楼',55,22,24,7],['追梦楼',56,17,62,9],['主席台',stageX,10,240,17],['东翼场馆',155,27,151,19]
+ ['圆梦楼',-46,17,78,8],['行知楼',55,22,24,7],['追梦楼',56,17,62,9],['主席台',stageX,10,stadiumPlan.z+1,17],['东翼场馆',155,27,151,19]
 ].map(([name,x,y,z,i],k)=>{
  let el=document.createElement('button');el.className='mark'+(!k?' first':'');el.textContent=name;el.hidden=true;el.title='前往'+name;
  $('#labels').append(el);el.onclick=()=>jump(i);return {el,p:v(x,y,z),i,w:24+name.length*12.5}

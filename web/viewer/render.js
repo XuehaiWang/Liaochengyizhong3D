@@ -12,6 +12,7 @@ function render(){
  updateWestGate(pos);
  if(arrival.active&&!gateDetail)return;
  JiulongPool.update(pos);
+ updateStadium(pos);
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
  reflectWater();

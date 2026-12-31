@@ -1,23 +1,55 @@
-// 田径场看台和主席台。
+// 南侧主席台。施工尺寸和登台边界都用同一份估算平面。
 function buildGrandstand(){
- // 主席台北向，中段挑盖，低翼带窗
- box(stageX,1.48,243.72,40.24,2.91,9.65,0xa35948);forbid(stageX,243.72,40.24,9.65,true);
- box(stageX,2.91,243.72,41,.35,10.2,paper);
- for(let s of [-1,1]){
-  box(stageX+s*14.8,4.6,243.8,10.68,3.5,6.73,white);box(stageX+s*14.8,6.44,243.8,10.88,.34,7.05,0x6595ac);
-  for(let j=0;j<3;j++)box(stageX+s*(11.63+3.19*j),4.67,240.34,1.65,1.66,.24,glass);
-  box(stageX+s*9.13,5.7,243.5,.72,5.67,7.95,white)
+ const p=stadiumPlan,top=p.foot+p.count*p.tread;
+ const saved=showProxy;
+ const wine=0x802635,cream=0xe6d4a0;
+ const apron=sportsMarkings();
+ const wingFront=p.front+.29,wingZ=p.z+(wingFront+p.back)/2,wingDepth=p.back-wingFront;
+ const backZ=p.z+(p.curtain+p.back)/2,sideZ=p.z+(p.post+p.curtain)/2;
+ apron.pitch(p.x,p.z+(p.back+1.18-p.apron)/2,p.half*2+1.4,p.back+1.18+p.apron,p.grade);
+ trackSurface(faces(apron.paint,stone),'apron',0xb6a899);
+ // 远景和下载失败时保留台阶，保证落脚处始终有几何体。
+ showProxy='stadium';
+ box(p.x,p.deck/2,p.z+(p.front+p.back)/2,p.wing*2,p.deck,p.back-p.front,cream);
+ box(p.x,5.8,backZ,21.38,5.5,p.back-p.curtain,paper);
+ box(p.x,5.43,p.z+p.curtain-.08,16.86,4.57,.16,0x629d9e);
+ box(p.x,8.95,p.z+(p.back+.73)/2,19.6,.7,p.back-.56,wine);
+ box(p.x,8.24,p.z+1.01,18.75,1.06,.42,slate);
+ for(const s of [-1,1]){
+  const x=p.x+s*(p.half+p.wing)/2,w=p.half-p.wing;
+  box(x,3.34,wingZ,w,6.62,wingDepth,cream);
+  box(x,6.8,wingZ,w+.28,.42,wingDepth+.4,wine);
+  for(let j=-1;j<=1;j++)for(let y of [1.92,4.89])box(x+j*3.06,y,p.z+2.15,2.22,1.7,.12,glass);
+  box(p.x+s*9.06,5.9,sideZ,1.05,5.78,p.curtain-p.post,white);
+  for(let i=0;i<p.count;i++){
+   const h=p.grade+(p.deck-p.grade)*(i+1)/p.count;
+   box(p.x+s*(p.foot+(i+.5)*p.tread),h/2,p.z+p.front/2,p.tread,h,p.front,stone)
+  }
+  box(p.x+s*(top+p.wing)/2,p.deck/2,p.z+p.front/2,p.wing-top,p.deck,p.front,cream);
+  forbid(x,wingZ,w,wingDepth+.18,true);
+  forbid(p.x+s*9.55,sideZ,2.26,p.curtain-p.post+.26);
+  forbid(p.x+s*(p.wing+p.foot)/2,p.z+.035,p.wing-p.foot,.16);
+  forbid(p.x+s*(p.wing-.05),p.z+1.72,.09,3.42)
  }
- box(stageX,5.68,245,18,5.8,1,stone);
- box(stageX,8.62,243.02,20.15,.61,10.24,0x5890b2);
- box(stageX,6.08,244.42,16.82,3.42,.21,0x824438);
- box(stageX,8.36,237.85,20.41,.94,.21,0xa33437);
- for(let i=-20;i<=20;i++)box(stageX+i*.49,8.97,243.02,.058,.107,10.22,0x91afbe);
- for(let s of [-1,1]){
-  box(stageX+s*9.16,5.74,238.84,.36,5.54,.32,white);
-  for(let j=0;j<3;j++)for(let k=-2;k<=2;k++)box(stageX+s*(11.63+3.19*j)+k*.29,4.67,240.16,.053,1.66,.05,white);
+ showProxy=saved;
+ forbid(p.x,p.z+p.front-.065,top*2,.18);
+ forbid(p.x,backZ,2*p.wing,p.back-p.curtain,true);
+ const [a,b]=p.bars;
+ for(const [u,w] of [[2.46,4.92],[8.87,2.54]])forbid(a+u,b,w+.13,.16)
+}
+
+function stadiumHeightAt(x,z){
+ const p=stadiumPlan,u=Math.abs(x-p.x),v=z-p.z;
+ if(u<=p.wing&&v>=0&&v<=p.back){
+  // 台口盖板向外挑约 11 厘米，留出角色脚掌的支撑半径。
+  if(v>=p.front-.38)return p.deck;
+  return p.grade+(p.deck-p.grade)*clamp(((u-p.foot)/p.tread+.5)/p.count,0,1)
  }
- plaque('山东省聊城第一中学',stageX,6.1,244.28,13.1,1.1,pi,'#f4f6f3');
- for(let i=-8;i<=8;i++)box(stageX+i,3.58,239.5,.068,1,.069,slate);
- box(stageX,4.1,239.5,16,.1,.1,slate);
+ if(u<=p.half+.7&&v>=-p.apron&&v<=p.back+1.18)return p.grade;
+ if(Math.abs(x-p.sand[0])<=p.sandWidth/2+.08&&Math.abs(z-p.sand[1])<=p.sandLength/2+.08)return .132;
+ const dx=Math.abs(x-fx)-straight,dz=Math.abs(z-fz);
+ if(dx<=0&&dz<=35)return .102;
+ const r=Math.hypot(Math.max(dx,0),dz);
+ if(dx>0&&r<inner)return .083;
+ return r<=inner+laneCount*laneWidth+.036 ? .068 : null
 }

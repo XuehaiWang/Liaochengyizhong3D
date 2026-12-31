@@ -7,6 +7,7 @@
 | 筑梦楼 | [楼层编排](zhumeng/layout.py) · [墙体和门窗](zhumeng/structure/) · [楼梯和盥洗区](zhumeng/services/) · [教室与办公室](zhumeng/interiors/) |
 | 两翼教学楼 | [追梦楼](wings/zhuimeng.py) · [圆梦楼](wings/yuanmeng.py) · [共用构件](wings/components/) |
 | 西门 | [保安亭](westgate/guardhouse/) · [校名轮廓与简模](westgate/lettering/) · [牌墙](westgate/plaques.py) |
+| 操场与主席台 | [台口与檐顶](stadium/stage.py) · [双梯](stadium/stairs.py) · [侧楼](stadium/wings.py) · [沙坑与器械](stadium/grounds.py) |
 | 南庭与角色 | [九龙池和双廊](south/) · [橘白猫](tabby/) |
 | 共用网格 | [几何入口](geometry.py) · [材质、组批和倒角](meshkit/) |
 
@@ -22,7 +23,7 @@ node --test tests/*.mjs
 node build.mjs
 ```
 
-运行前将手工编辑的工程另存。默认构建三栋楼、西门、南庭和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
+运行前将手工编辑的工程另存。默认构建三栋楼、西门、南庭、操场和步行角色。如只调两栋，运行 `node tools/model.mjs zhuimeng yuanmeng`。每个名称对应一组工程、GLB 与清单，下面以筑梦楼为例。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -123,8 +124,14 @@ node tools/preview.mjs --local
 - 近景参考中，池沿两侧各有六座天鹅石雕，成组睡莲之间留水面。提示牌的字迹无法辨认，暂留空。旧园花坛与藤架不用于推定新园布局。
 - 核对[九龙池简模、碰撞与踏面高度](../web/outdoor/south-pool.js)及[实机机位](../docs/tour.md#南庭九龙池)。两廊可纵向步行，从柱间过道横穿到池边，东廊出口外保留长椅。调整尺寸后运行 `node --test tests/south.mjs tests/outdoor.mjs`。
 
-## 五个工程的总装
+## 操场与主席台
 
-先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。已有三栋楼和西门工程时，运行 `node tools/model.mjs south --assemble`，只重建南庭后刷新总装。
+用 `node tools/model.mjs stadium` 单独生成 [主席台模型与清单](../web/assets/stadium/) 和本机 `modeling/build/stadium.blend`。生成入口在 [stadium_build.py](stadium_build.py)，与南庭共用截面网格、顶点色与短距离遮蔽工具。总图中的 [stadiumPlan](../web/plan/sports.js) 以两梯北沿中点为原点，正 X 向东，网页正 Z 向南，Blender 里转成负 Y。台高 3.06 米、每侧 18 级、跳远区及单杠位置均按影像估算。台面净深按使用者反馈暂取 13.55 米，梯脚与跑道外缘相距约 6.3 米。只调整南侧两个既有控制点之间的围墙折线，为台后留出通行空间。地面步行沿踏步中心插值，两翼室内暂不开放。
 
-[总装脚本](assemble.py) 将五份本地工程的可见根集合相对链接到 `modeling/build/campus.blend`。三栋楼的位置取自网页 `sitePlan`，分别对应 build、chase、yuanN，转换为 Blender 的 (X, −Z, 0)。西门按原点直接链接，南庭按池心定位。打开总装核对位置，到各自工程修改构件。新增、删除或改名顶层集合后重新运行总装命令。移动时六个文件应放在同一个目录内。此总装用来核对五项 Blender 资产，网页生成的道路、桥、其余园景和导航仍在浏览器查看。
+[上方条屏与台内画面](../web/outdoor/sports/stand-art.js) 在浏览器绘制，包含原创运动员、山峦和跑道。按[室外材质](../web/outdoor/sports/stand-weather.js)分别处理墙脚潮斑、檐下水迹、石阶磨耗和金属锈蚀。[田径场表面](../web/outdoor/sports/track-surface.js)在原有分道位置添加磨损、排水槽与散沙。切换白模可核对结构。改动后运行 `node --test tests/outdoor/stadium.mjs tests/stadium.mjs`，并从[操场机位](../docs/tour.md#操场与主席台)双向登台。
+
+## 校园总装
+
+先保留手工编辑的副本。需要从零生成时运行 `node tools/model.mjs`，再运行 `node tools/model.mjs --assemble`。其余工程已齐时，可运行 `node tools/model.mjs stadium --assemble`，只重建操场后刷新总装。
+
+[总装脚本](assemble.py) 将六份本地工程的可见根集合相对链接到 `modeling/build/campus.blend`。三栋楼的位置取自网页 `sitePlan`，分别对应 build、chase、yuanN，转换为 Blender 的 (X, −Z, 0)。西门按原点直接链接，南庭按池心定位，主席台按双梯北沿中点定位。打开总装核对位置，到各自工程修改构件。新增、删除或改名顶层集合后重新运行总装命令。移动时七个文件应放在同一个目录内。此总装用来核对六项 Blender 资产，网页生成的道路、桥、其余园景和导航仍在浏览器查看。

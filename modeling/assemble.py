@@ -1,4 +1,4 @@
-"""从各自的可编辑工程链接西门和三座教学楼及南庭，坐标由 tools/model.mjs 传入。"""
+"""从各自的可编辑工程链接西门、三座教学楼、南庭和主席台，坐标由 tools/model.mjs 传入。"""
 import json
 from pathlib import Path
 import sys
@@ -7,7 +7,7 @@ import bpy
 from mathutils import Vector
 
 BUILD = Path(__file__).resolve().parent / 'build'
-NAMES = {'westgate': '西门', 'yuanmeng': '圆梦楼', 'zhuimeng': '追梦楼', 'zhumeng': '筑梦楼', 'south': '南庭九龙池'}
+NAMES = {'westgate': '西门', 'yuanmeng': '圆梦楼', 'zhuimeng': '追梦楼', 'zhumeng': '筑梦楼', 'south': '南庭九龙池', 'stadium': '操场主席台'}
 
 
 def link_building(scene, key, x, z):

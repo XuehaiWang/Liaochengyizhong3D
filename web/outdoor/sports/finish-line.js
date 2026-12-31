@@ -16,13 +16,25 @@ function buildTrackFinish({pitch},outer){
   const start=fz+outer+1.2;
   for(let k=0;k<6;k++){
    const z=start+.57*k,y=.52+k*.48;
-   box(x,y,z,2.68,.15,.6,0x518379);
+   // 透空钢架、绿漆板和被踩亮的前缘，底部各支腿连成三角支撑。
+   box(x,y,z,2.68,.125,.57,0x447869);
+   box(x,y+.043,z-.282,2.69,.052,.026,0x879286);
+   box(x,y-.092,z,2.53,.072,.072,0x3e6159);
    for(let s of [-1,1]){
     box(x+s*1.21,y/2,z,.07,y,.08,0x457267);
-    if(k%2===0)box(x+s*1.28,y+.46,z,.059,.91,.07,slate)
+    box(x+s*1.21,.102,z,.17,.062,.18,0x555956);
+    if(k%2===0||k===5)box(x+s*1.28,y+.438,z,.049,.958,.049,slate)
    }
   }
-  for(let s of [-1,1])beam([x+s*1.28,1.31,start-.19],[x+s*1.28,3.88,start+.08+5*.57],.054,slate);
+  const end=start+5*.57;
+  for(const s of [-1,1]){
+   const side=x+s*1.28;
+   for(const h of [.434,.918])beam([side,.52+h,start],[side,2.92+h,end],.026,slate);
+   beam([x+s*1.21,.14,end],[x-s*1.21,2.81,end],.026,0x495a55);
+   beam([x+s*1.21,.14,end],[x+s*1.21,1.3,start+1.14],.029,0x495a55);
+   box(x+s*1.21,.218,(end+start)/2,.071,.079,end-start+.08,0x457267)
+  }
+  for(const h of [3.354,3.838])box(x,h,end,2.6,.045,.05,slate);
   forbid(x,start+2.5*.57,2.68,5*.57+.6)
  }
 }

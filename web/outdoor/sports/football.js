@@ -1,6 +1,8 @@
 // 足球场与球门。
 function buildFootballPitch({line,pitch,outline,circle}){
- for(let i=0;i<16;i++)pad(fx+(i-7.5)*6,fz,6,70,i%2?0x679443:0x4d7b3b,.102);
+ const grass=sportsMarkings();
+ grass.pitch(fx,fz,straight*2,70,.102);
+ trackSurface(faces(grass.paint,0x4d7b3b),'turf',0x548343);
  const halfLength=47.17,halfWidth=32.95;
  outline(fx,fz,2*halfLength,2*halfWidth);
  pitch(fx,fz,.11,2*halfWidth);circle(fx,fz,9.15);disc(fx,.12,fz,.18,.023,line);

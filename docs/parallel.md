@@ -25,11 +25,16 @@ node tools/modules.mjs weather
 | --- | --- | --- |
 | 西门保安亭 | [窗](../modeling/westgate/guardhouse/windows.py)、[值班室](../modeling/westgate/guardhouse/duty.py)、[柱](../modeling/westgate/guardhouse/columns.py)、[高校牌匾](../modeling/westgate/plaques.py) | 窗洞和墙体、入口与行走范围 |
 | 九龙池 | [湖石](../modeling/south/rockery.py)、[天鹅](../modeling/south/swan.py)、[廊柱](../modeling/south/arcade.py)、[瓦面](../modeling/south/tiles.py)、[石材做旧](../web/outdoor/south-pool/weather-stone.js) | 共用水位、柱脚高度和池心 |
+| 操场 | [两翼](../modeling/stadium/wings.py)、[台体](../modeling/stadium/stage.py)、[外梯](../modeling/stadium/stairs.py)、[器械](../modeling/stadium/grounds.py)、[碰撞](../web/outdoor/sports/grandstand.js)、[布景](../web/outdoor/sports/stand-art.js) | [总图](../web/plan/sports.js)与[重建命令](../modeling/README.md#操场与主席台) |
 | 教学楼 | [圆梦楼平面](../modeling/wings/yuanmeng.py)、[追梦楼平面](../modeling/wings/zhuimeng.py)、[筑梦楼楼梯](../modeling/zhumeng/services/stairs.py)、[课桌](../modeling/zhumeng/interiors/desks.py) | 教室模板共用，改宽度要检查三栋楼 |
 | 室内交互 | [自动门](../web/indoor/model/doors.js)、[板书](../web/indoor/classroom/blackboards.js)、[楼层图](../web/indoor/wing-map/)、[移动](../web/indoor/tour/movement.js) | 楼层标高、门槛和可走区域 |
 | 室外 | [场馆屋顶](../web/outdoor/architecture/gym-roof.js)、[篮球架](../web/outdoor/sports/hoop.js)、[车棚支架](../web/outdoor/parking/shelter-supports.js)、[西门花草](../web/outdoor/planting/west-gate.js) | [区域坐标](../web/plan/)、占地和遮挡 |
 | 操作与角色 | [键盘](../web/viewer/keyboard.js)、[摇杆](../web/viewer/joystick.js)、[鼠标锁定](../web/walk-view/pointer-lock.js)、[跟随相机](../web/walk-view/follow.js)、[猫步态](../web/cat/gait.js) | [输入和镜头状态](../web/viewer/state.js) |
 | 加载与显示 | [下载](../web/indoor/model/download.js)、[缓存](../web/indoor/model/cache.js)、[进度环](../web/styles/arrival.css)、[天空](../web/finish/sky.js)、[渲染](../web/viewer/render.js) | 首屏等待西门精模，贴图完成后才解除遮罩 |
+
+### 操场与主席台
+
+按运动会航拍 01:09、回忆片 00:58 和 01:13 还原常设建筑、跑道排水和围墙器械。保留已有路网、八条分道及树位。原片中的开幕式布景属于临时设施，常态背景用原创运动图案示意。台高、步数与跳远区尺寸按画面估计。按反馈先将台口到背景板的净深放宽到约 13.5 米，跑道与梯脚的间距放宽到约 6.3 米，仅台后围墙跟随纵深避让，尺寸均暂定。验收时从两侧往返登台、绕行全部分道，核对门窗、场地磨损、简模切换和离线网页。
 
 ### 改已有部件
 

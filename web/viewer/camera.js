@@ -8,7 +8,7 @@ function setFov(){
  }
  if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,(study.aspect||1.62)*oh/ow))/rad);
  if(lens){
-  const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
+  const shotFov=Math.min(selected===17?90:fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
   fov=mix(fov,shotFov,lens*lens*(3-2*lens))
  }
  camera.aspect=ow/oh;camera.fov=fov;camera.near=(Zhu.inView()||walkView.following())?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);

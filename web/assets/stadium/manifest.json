@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "stadium",
+  "name": "田径场与主席台",
+  "bytes": 1448076,
+  "sha256": "971ac0b8bf5db940078f900647b3dad4df62661d73c9eba45c755b1437efd14c",
+  "plan": {
+    "x": 0.5,
+    "z": 243.5,
+    "grade": 0.065,
+    "deck": 3.06,
+    "back": 16.25,
+    "half": 20.45,
+    "curtain": 15.45,
+    "post": 5.5,
+    "apron": 6.2,
+    "wing": 10.68,
+    "front": 1.9,
+    "foot": 3.54,
+    "tread": 0.28,
+    "count": 18,
+    "bars": [
+      26.4,
+      239.9
+    ],
+    "sand": [
+      46,
+      173.5
+    ],
+    "sandLength": 7.4,
+    "sandWidth": 3.46
+  }
+}

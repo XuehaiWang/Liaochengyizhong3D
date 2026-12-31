@@ -12,7 +12,7 @@ const bundle = src('index.html')
    let js=src(file);
    if(file==='indoor/model.js'){
      const pack={};
-     for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat','south']){
+     for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat','south','stadium']){
        const localGate=localArt&&id==='westgate';
        const dir=new URL(localGate?'modeling/build/local/':'web/assets/'+id+'/',import.meta.url);
        const meta=JSON.parse(fs.readFileSync(new URL('manifest.json',dir),'utf8'));

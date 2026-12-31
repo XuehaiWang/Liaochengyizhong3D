@@ -81,7 +81,8 @@ node tools/preview.mjs
 | --- | --- |
 | 认领问题、补充证据、查看复查结果 | [修复清单](polish/) · [共创指南](CONTRIBUTING.md) |
 | 调整位置、建筑外观、树木和操场 | [共用总图](web/plan.js) · [室外场景](web/outdoor/) |
-| 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#五个工程的总装) |
+| 修改西门保安亭、校名墙和两侧围墙 | [参数与生成脚本](modeling/README.md#西门) · [近景机位](docs/tour.md#西门近景) · [总装](modeling/README.md#校园总装) |
+| 修改操场、主席台与跳远区 | [操场建模](modeling/README.md#操场与主席台) · [登台路线](docs/tour.md#操场与主席台) |
 | 修改九龙池的双廊、假山和天鹅石雕 | [南庭建模](modeling/README.md#南庭九龙池) · [照片视角](docs/tour.md#南庭九龙池) |
 | 修改教室、门窗、楼梯或楼层 | [Blender 建模源码](modeling/) · [室内交互](web/indoor/) · [网页模型](web/assets/) |
 | 改进操作、地图或页面 | [相机与导航](web/viewer/) · [操作](web/walk-view/) · [页面](web/index.html) · [样式](web/styles/) |

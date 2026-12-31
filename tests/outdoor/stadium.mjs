@@ -11,6 +11,35 @@ test('田径场八条跑道逐道绕行，双向经过直道和弯道', () => {
   }
 });
 
+test('主席台两侧均可登台往返，平台与梯口没有断层，栏杆和后墙有阻挡',()=>{
+ const {stadiumPlan:p,stadiumHeightAt:height,move,setWalk,pos}=campusScene;
+ const {x,z,foot,deck,tread,count}=p;
+ for(const s of [-1,1]){
+  const top=x+s*9.57;
+  roundTrip([[x,z-2],[x,z+.94],[top,z+.94],[top,z+2.84],[x,z+2.84],[x,z+p.curtain-.62]]);
+  setWalk(x+s*(foot-tread/2),z+.94);
+  for(let i=1;i<=count;i++){
+   move(s*tread,0);
+   const y=p.grade+i*(deck-p.grade)/count;
+   assert.ok(Math.abs(pos.y-1.74-y)<1e-6);
+   assert.ok(Math.abs(height(pos.x,pos.z)-y)<1e-6);
+  }
+  assert.equal(height(top,z+.92),deck);
+  for(const [u,v] of [[6,.04],[10.64,1],[9,p.post+.2],[15.6,2.19]])assert.ok(!allowed(x+s*u,z+v));
+ }
+ assert.ok(!allowed(x,z+p.front)&&allowed(x,z+7)&&!allowed(x,z+p.curtain));
+ assert.equal(height(x,0),null);
+});
+
+test('跳远区和单杠不挡跑道，走过起跳板能踩到沙面',()=>{
+ const {stadiumPlan:p,stadiumHeightAt:height}=campusScene;
+ const [a,b]=p.sand,[x,z]=p.bars;
+ roundTrip([[a,b+34],[a,b]]);
+ assert.ok(height(a,b)>height(a,b+6));
+ assert.ok(!allowed(x,z)&&!allowed(x+7.6,z));
+ roundTrip([[x-1,z-1],[x+11,z-1]]);
+});
+
 test('六片篮球场中线通畅，篮架底座阻挡步行', () => {
   for (const dz of [-hoops.dz,0,hoops.dz]) {
     const t=hoops.z+dz;

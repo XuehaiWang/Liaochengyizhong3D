@@ -25,6 +25,19 @@
       "review": "由维护者选定代码许可，并核对文字、标识和第三方贡献的范围。"
     },
     {
+      "id": "stadium",
+      "kind": "generated",
+      "title": "操场主席台、跳远与训练器械",
+      "paths": [
+        "modeling/stadium_build.py", "modeling/stadium/*.py",
+        "web/assets/stadium/stadium.glb", "web/assets/stadium/manifest.json"
+      ],
+      "build": "node tools/model.mjs stadium",
+      "usage": "参照本机运动会和校园影像独立建模。台上背景为原创运动图案，未包含原片或临时活动标识。尺寸、磨损与器械排布为推定。",
+      "status": "pending",
+      "review": "随项目自制模型一并确定源文件和导出资源的许可。"
+    },
+    {
       "id": "south-garden",
       "kind": "generated",
       "title": "圆梦楼南庭 · 九龙池",

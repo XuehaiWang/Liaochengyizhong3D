@@ -9,11 +9,15 @@ function jump(i,immediate=false,pose){
   if(i===45)x=-52.55;
   if(i===48){x=-60.8;z=9.36}
  }
+ if(i===17&&!pose){
+  // 横屏站在小球门前取景，竖屏向场中后退，保留两翼窗户。
+  z=Math.min(z,stadiumPlan.z+2-Math.min(64,23.4*oh/ow))
+ }
  if(i===25&&ow/oh<1.38){z=ow/oh<.78?17.6:29.8;px=.8;py=4.35}
  if(i===0&&ow/oh<.75){x=-96;z=-.26;pz=2.06;py=5.28}
  setWalk(x,z);selected=i;selectedSpot=[pos.x,pos.z];camYaw=Math.atan2(px-x,z-pz);
  camPitch=Math.atan2(py-pos.y,Math.hypot(px-x,pz-z));
- const frameGround=i===parkingShot||((i===6||i===11||!!pose)&&ow/oh>.78);
+ const frameGround=i===17||i===parkingShot||((i===6||i===11||!!pose)&&ow/oh>.78);
  walkView.frameDetail(i>=44&&i<=48);
  lens=frameGround?1:0;leavingShot=false;ui();
  if(!immediate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)canvas.animate([{opacity:.58},{opacity:1}],{duration:305,easing:'ease-out'});
