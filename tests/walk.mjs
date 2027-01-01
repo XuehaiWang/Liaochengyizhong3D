@@ -1,11 +1,12 @@
 // node --test tests/*.mjs  使用实际导出的碰撞盒，沿门洞与两段楼梯逐步采样。
+import {buildingPlan} from './support/teaching.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
 import {readScript as read} from '../tools/modules.mjs';
 
 const BuildingWalk = runInNewContext(read('indoor/walk.js')+'\nBuildingWalk');
-const plan = JSON.parse(read('assets/zhumeng/manifest.json'));
+const plan = buildingPlan('zhumeng');
 const nav = new BuildingWalk(plan);
 function route(points, initial, kit = false) {
   let [x,z] = points[0], h = initial;

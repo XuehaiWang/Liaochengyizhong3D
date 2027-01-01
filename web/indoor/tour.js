@@ -46,7 +46,7 @@ const Zhu=(()=>{
  const atDesk=()=>selected===deskLens&&lens>0&&!leavingShot;
  function go(key){
   if(key==='east'){
-   jump(24,true);
+   jump(key,true);
    if(!$('#radar').classList.contains('mini'))$('#minimap').click();
    return true
   }
@@ -86,8 +86,8 @@ const Zhu=(()=>{
   $('#daily').onclick=()=>{tour.lecture=false;changed=true};
   $('#lecture').onclick=()=>{tour.lecture=true;changed=true};
   $('#exitBuilding').onclick=()=>{
-   const [outside,key]={zhumeng:[24,'east'],zhuimeng:[9,'chase'],yuanmeng:[8,'yuan']}[tour.current.id];
-   jump(outside,true);history.replaceState(null,'','#'+key)
+   const key={zhumeng:'east',zhuimeng:'chase',yuanmeng:'yuan'}[tour.current.id];
+   jump(key,true);history.replaceState(null,'','#'+key)
   };
   planControls.bindPlan();
   document.querySelectorAll('[data-room]').forEach(el=>el.onclick=()=>{
@@ -110,3 +110,5 @@ const Zhu=(()=>{
  }
  return {init,reset,inView,go,step,update,cameraReach,floorY,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit},get seat(){return tour.seat}}
 })();
+
+campusRegions.register('teaching',{init:Zhu.init,update:Zhu.update});

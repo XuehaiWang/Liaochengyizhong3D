@@ -39,3 +39,7 @@ const curbFinish=`
  k=.99+powder*2.1+.39*(fine.g-.5)+.22*(rough.g-.5)-.27*mud;
  k*=1.-.16*smoothstep(.58,.76,fine.b+.21*rough.g);
 `;
+
+registerFinish('asphalt',[road],streetFinish,{details:true});
+registerFinish('roadPaint',[0xe6b448,0xece6d7],roadPaintFinish,{details:true});
+registerFinish('curb',[0xbab4a6,0xa69f93],curbFinish,{details:true});

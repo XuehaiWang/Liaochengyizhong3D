@@ -50,3 +50,12 @@ function reflectGym(){
  if(wall.active)wall.active.value=1-T.MathUtils.smoothstep(range,wall.reach*.81,wall.reach);
  else gymUniforms.gymFacing.value.copy(n).multiplyScalar(1-T.MathUtils.smoothstep(range,31,57))
 }
+
+campusRegions.register('glass',{
+ resetReflection(){
+  gymUniforms.gymImage.value=null;
+  gymUniforms.gymFacing.value.set(0,0,0);
+  for(const item of gymViews)if(item.active)item.active.value=0
+ },
+ reflect:reflectGym
+});

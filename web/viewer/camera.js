@@ -1,16 +1,17 @@
 // 视场角、相机方向和鸟瞰复位。
 function setFov(){
+ const place=placeBook.get(selected);
  fov=mode==='orbit'?34:mode==='fly'?58:(ow/oh<.86?79:67);
  // 横屏切到竖屏时只放宽取景，不重置用户的位置和朝向。
- if(mode==='walk'&&selected===48&&ow<oh){
-  const depth=Math.max(1,-47-selectedSpot[0]);
-  fov=Math.max(fov,Math.min(103,2*Math.atan(5.35*oh/(ow*depth))/rad))
+ if(mode==='walk'&&place?.portrait&&ow<oh){
+  const {planeX,halfWidth,maxFov}=place.portrait,depth=Math.max(1,planeX-selectedSpot[0]);
+  fov=Math.max(fov,Math.min(maxFov,2*Math.atan(halfWidth*oh/(ow*depth))/rad))
  }
  if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,(study.aspect||1.62)*oh/ow))/rad);
  if(lens){
-  const width=groundLenses[selected]*(selected===deskLens?Zhu.seat.width:1);
+  const width=groundLens(selected)*(selected===deskLens?Zhu.seat.width:1);
   const fit=2*Math.atan(width/Math.min(ow/oh,1.85))/rad;
-  const shotFov=selected===deskLens?clamp(fit,57,113):Math.min(selected===17?90:fov,fit);
+  const shotFov=selected===deskLens?clamp(fit,57,113):Math.min(place?.maxFov??fov,fit);
   fov=mix(fov,shotFov,lens*lens*(3-2*lens))
  }
  camera.aspect=ow/oh;camera.fov=fov;camera.near=(Zhu.inView()||walkView.following())?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);

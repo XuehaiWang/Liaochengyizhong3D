@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {campusScene, walk, roundTrip} from '../support/outdoor-scene.mjs';
 const {
-  points, pos, move, allowed, routeFrame, filmViews, smallCourts, sitePlan, inspectionView,
+  placeBook, points, pos, move, allowed, routeFrame, filmViews, smallCourts, sitePlan, inspectionView,
   direction, mapRoads
 } = campusScene;
 
@@ -10,9 +10,31 @@ test('步行地点、视频中的地面机位均能原地落脚', () => {
   for (const [name,x,z] of points) assert.ok(allowed(x,z),name);
   for (const {name,point,pose} of Object.values(filmViews)) {
     if (point == null) continue;
-    const [x,z] = pose ?? points[point].slice(1);
+    assert.ok(placeBook.get(point),point);
+    const [x,z] = pose ?? placeBook.get(point).pose;
     assert.ok(allowed(x,z),name);
   }
+});
+
+test('全部室外地点和旧版地面影像链接可直达步行落点', () => {
+  const {openView,location}=campusScene;
+  const before=location.hash;
+  function check(key,[x,z]){
+    location.hash='#'+key;
+    openView();
+    assert.ok(Math.hypot(pos.x-x,pos.z-z)<1e-6,key);
+  }
+  try{
+    for(const {places} of placeBook.groups){
+      for(const place of places){
+        check(place.id,place.pose);
+        if(place.alias)check(place.alias,place.pose);
+      }
+    }
+    for(const [key,{point,pose}] of Object.entries(filmViews)){
+      if(point)check(key,pose??placeBook.get(point).pose);
+    }
+  }finally{location.hash=before}
 });
 
 test('主席台、运河桥和西岸的直达链接分别落到各自步行机位', () => {

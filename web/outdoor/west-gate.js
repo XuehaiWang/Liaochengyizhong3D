@@ -28,3 +28,9 @@ function updateWestGate(eye,indoors=false){
  for(const mesh of proxyMeshes.westgate)mesh.visible=!detailed;
  renderer.shadowMap.needsUpdate=true
 }
+
+campusRegions.register('westgate',{
+ // 北院直达时，将预取的模型保留给北院加载器。
+ load(eye,indoors){if(!arrival.active||arrival.id==='westgate')updateWestGate(eye,indoors)},
+ model:()=>gateDetail
+});

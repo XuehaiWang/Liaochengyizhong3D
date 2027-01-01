@@ -71,7 +71,7 @@ def unpack(archive, out):
                     f.write(data)
     if not (out / "index.html").stat().st_size:
         raise ValueError("Missing entry point")
-    for model in (out / "assets").glob("*/*.glb"):
+    for model in (out / "assets").rglob("*.glb"):
         manifest = json.loads(model.with_name("manifest.json").read_bytes())
         sha = hashlib.sha256(model.read_bytes()).hexdigest()
         if manifest.get("localArtwork") or manifest["sha256"] != sha:

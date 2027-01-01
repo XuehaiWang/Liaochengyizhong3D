@@ -32,8 +32,11 @@ node build.mjs
 | 文件 | 用途 |
 | --- | --- |
 | `modeling/build/zhumeng.blend` | 本地可编辑工程，按四层和部件分集合。相同构件使用关联副本，可在编辑模式统一修改。若只改一间，先将网格设为单用户。 |
-| `web/assets/zhumeng/zhumeng.glb` | 网页模型，包含顶点色、法线和重复实例。主材质由网页按网格名赋予。 |
-| `web/assets/zhumeng/manifest.json` | 米制标高、房间相对位置、构件实例、碰撞盒和 GLB 摘要。与 GLB 一同更新。 |
+| `web/assets/zhumeng/manifest.json` | 楼层标高、房间相对位置和分组名。 |
+| `web/assets/zhumeng/<分组>/<分组>.glb` | 网格、顶点色、法线和重复实例。主材质由网页按网格名赋予。 |
+| `web/assets/zhumeng/<分组>/manifest.json` | 该分组的放置、碰撞盒、字节数和摘要。随分组 GLB 一同更新。 |
+
+三栋楼按[构件分组](meshkit/sections.py)导出。只改家具时运行 `node tools/model.mjs --parallel zhumeng zhuimeng yuanmeng --section=furniture`。单组导出不覆盖整栋工程或楼层索引。共用布局变化时去掉 `--section` 全量重建。见[并行分工](../docs/parallel.md#改已有部件)。
 
 修改 .blend 的结果不会自动写回 Python 或清单。提交可复用的改动时同步修改生成脚本并重建。筑梦楼西门、南门的室外台阶与绿瓦檐仍由 [buildings.js](../web/outdoor/buildings.js) 绘制。近距离开门、陈设开关、板书与光照也在网页端完成。单独查看 Blender 时可在大纲视图关掉上层和屋面检查室内，打开隐藏的 90 集合可检查位置未定的办公室。
 

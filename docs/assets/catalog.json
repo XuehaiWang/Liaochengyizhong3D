@@ -82,9 +82,9 @@
       "title": "筑梦楼、追梦楼与圆梦楼 Blender 构件",
       "paths": [
         "modeling/build.py", "modeling/wing_build.py", "modeling/geometry.py",
-        "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*.glb",
-        "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*.glb", "web/assets/zhuimeng/manifest.json",
-        "web/assets/yuanmeng/*.glb", "web/assets/yuanmeng/manifest.json", "modeling/meshkit/*.py",
+        "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*/*.glb", "web/assets/zhumeng/*/manifest.json",
+        "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*/*.glb", "web/assets/zhuimeng/*/manifest.json", "web/assets/zhuimeng/manifest.json",
+        "web/assets/yuanmeng/*/*.glb", "web/assets/yuanmeng/*/manifest.json", "web/assets/yuanmeng/manifest.json", "modeling/meshkit/*.py",
         "modeling/zhumeng/structure/*.py", "modeling/zhumeng/interiors/*.py", "modeling/zhumeng/services/*.py",
         "modeling/wings/components/*.py"
       ],

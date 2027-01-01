@@ -11,15 +11,21 @@ const app = process.env.BLENDER_BIN || (existsSync(mac) ? mac : 'blender');
 const scripts = {zhumeng:'build.py', zhuimeng:'wing_build.py', yuanmeng:'wing_build.py', westgate:'westgate_build.py', cat:'cat_build.py', south:'south_build.py', stadium:'stadium_build.py', north:'north_build.py'};
 const buildings = Object.keys(scripts);
 const args = process.argv.slice(2);
+const option = args.find(arg => arg.startsWith('--section='));
+const section = option?.slice('--section='.length) ?? '';
 const parallel = args.includes('--parallel');
 // --assemble 单独使用时只链接本地工程。也可跟在要重建的楼名后面。
 const assemble = args.includes('--assemble');
 const local = args.includes('--local');
-const selected = [...new Set(args.filter(arg => arg !== '--parallel' && arg !== '--assemble' && arg !== '--local'))];
+const selected = [...new Set(args.filter(arg => arg !== '--parallel' && arg !== '--assemble' && arg !== '--local' && arg !== option))];
 const targets = selected.length || assemble ? selected : buildings;
 // 先校验整批参数，避免输错最后一项时先改写前面的工程。
 for (const id of targets) if (!buildings.includes(id)) throw Error('未知模型 '+id);
 
+if (option && (assemble || !selected.length || targets.some(id => !['zhumeng','zhuimeng','yuanmeng'].includes(id))
+  || !['structure','corridor','classroom','furniture','equipment'].includes(section))) {
+  throw Error('分组导出需要指定教学楼和有效的 --section，不能与 --assemble 混用');
+}
 if (local && (targets.length !== 1 || targets[0] !== 'westgate')) {
   throw Error('本机素材仅用于 node tools/model.mjs westgate --local [--assemble]');
 }
@@ -37,7 +43,7 @@ function build(id) {
   }
   const child = spawn(app, ['--background', '--factory-startup',
     '--python-exit-code', '1', '--python', 'modeling/'+script, '--', argument, ...(local && id === 'westgate' ? ['--local'] : [])],
-    {cwd:root, stdio:'inherit'});
+    {cwd:root, stdio:'inherit', env:{...process.env, CAMPUS_SECTION:section}});
   return new Promise(resolve => {
     child.once('error', error => {
       console.error(id, 'Blender 未能启动，请设置 BLENDER_BIN 指向 Blender 可执行文件', error.message);

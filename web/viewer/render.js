@@ -16,26 +16,11 @@ function render(){
  const table=bird&&!study;
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);
  scene.fog.density=table?.00027:bird?.00159:.00375;
- const indoors=Zhu.inView();
- const northStart=arrival.active&&arrival.north;
- if(!northStart)updateWestGate(pos,indoors);
- if(!indoors)updateNorth(pos);
- if(arrival.active&&(!modelPrep.ready||!(northStart?northDetail:gateDetail)))return;
- JiulongPool.update(pos,indoors);
- if(!indoors)updateStadium(pos);
- Zhu.update();
+ if(!campusRegions.update(pos,Zhu.inView()))return;
  horizon.visible=!table&&seasonLight!==2;
- // 两个渲染目标在采样前解绑，避免上一帧的反射进入另一个镜面。
- gymUniforms.gymImage.value=null;
- gymUniforms.gymFacing.value.set(0,0,0);
- for(const item of gymViews)if(item.active)item.active.value=0;
- reflectWater();
- reflectGym();
+ campusRegions.reflect();
  renderer.render(scene,camera);
- if(arrival.active&&(northStart?northDetail:gateDetail)?.visible){
-  arrival.drawn();
-  modelPrep.beginMirrors()
- }
+ campusRegions.drawn();
  $('#needle').style.transform='rotate('+(-camYaw)+'rad)';
  positionLabels();if(!$('#radar').hidden&&!$('#radar').classList.contains('mini'))drawMap()
 }

@@ -13,7 +13,7 @@ const meta=JSON.parse(read('assets/westgate/manifest.json'));
 
 test('从教室起步时不预取西门，回到室外接近西门时只请求一次',()=>{
  const requests=[];
- const update=runInNewContext(read('outdoor/west-gate.js')+'\nupdateWestGate',{
+ const update=runInNewContext(read('scene/regions.js')+'\n'+read('outdoor/west-gate.js')+'\nupdateWestGate',{
   arrival:{active:false,take:()=>null},
   loadModelData:id=>{requests.push(id);return new Promise(()=>{})}
  });
@@ -46,7 +46,7 @@ test('网页实际加载的西门包含砖瓦、透明窗、浮雕、有效的�
   assert.equal(data.toString('ascii',8,12),'WEBP');
   return new T.Texture()
  };
- const load=runInNewContext(read('indoor/model.js')+'\n'+read('outdoor/west-gate.js')+'\nloadWestGate',{
+ const load=runInNewContext(read('indoor/model.js')+'\n'+read('scene/regions.js')+'\n'+read('outdoor/west-gate.js')+'\nloadWestGate',{
   T,scene,TextDecoder,URL,Blob,renderer:{capabilities:{getMaxAnisotropy:()=>4},shadowMap:{}},
   fetch:async path=>({ok:Object.hasOwn(files,path),json:()=>files[path],arrayBuffer:()=>files[path].buffer})
  });

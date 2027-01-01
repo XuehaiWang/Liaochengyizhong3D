@@ -1,4 +1,5 @@
 // 教室实例有南北两种朝向和多组开间比例，所有断言均使用当前分发清单。
+import {buildingPlan} from './support/teaching.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -10,7 +11,7 @@ const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance,classroo
 );
 
 for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuanmeng','圆梦楼']]) {
-  const data=JSON.parse(read('assets/'+id+'/manifest.json'));
+  const data=buildingPlan(id);
   const nav=data.zones?new WingWalk(data):new BuildingWalk(data),plan=indoorPlan(data);
   const classrooms=data.parts.desks.at.map(([a,y,b,s,sx=1,,sz=1])=>{
     const point=(u,v)=>[a+s*sx*u,b+s*sz*v];

@@ -65,3 +65,5 @@ function updateSouthPool(eye,indoors=false){
 
 return Object.freeze({build,heightAt,update:updateSouthPool,load:loadJiulongModel})
 })();
+
+campusRegions.register('south',{update:JiulongPool.update});

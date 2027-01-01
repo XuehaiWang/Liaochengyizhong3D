@@ -79,3 +79,12 @@ const courtFinish=()=>`
  added=mistColor*.64;
  shine=.07*pow(1.-abs(eye.y),6.)*(.66+rough.g*.68);
 `;
+
+registerFinish('gymTile',[0xe7dfd2,0xc69181,0xb2a798],gymWallFinish,{details:true});
+registerFinish('gymPane',[0x538077,0x48716d,0x59807c],gymPaneFinish,{details:true,glazing:true});
+registerFinish('gymEave',[0x329e99],gymEaveFinish);
+registerFinish('gymBanner',[0xa53338],gymClothFinish,{details:true});
+registerFinish('court',[0x81a591,0xb58271,0xd9cebe],courtFinish,{details:true});
+registerFinish('track',[0x497e9b,0xbd705b],`
+  k=1.+powder*2.11+(rough.g-.5)*.195;
+`);

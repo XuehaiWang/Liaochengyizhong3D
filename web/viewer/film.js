@@ -4,10 +4,10 @@
 const filmViews={
  poolcourt:{name:'九龙池双廊',label:'全景',aspect:4/3,shot:[-43.588,3.381,115.479,177.673,25.888,22.229,55.64]},
  pondswan:{name:'石雕与睡莲',label:'近景',aspect:4/3,shot:[-39.982,.774,112.719,-159.342,35.119,12.226,35.25]},
- gate:{name:'校名墙',t:'00:27',point:0,pose:[-56.21,16.6,-45,3.46,9.91]},
+ gate:{name:'校名墙',t:'00:27',point:'westgate',pose:[-56.21,16.6,-45,3.46,9.91]},
  garden:{name:'地理园俯瞰',t:'00:30',shot:[-18.61,0,31.8,113,88.1,52.6,38]},
- link:{name:'廊下回望',t:'00:39',point:11},
- parking:{name:'棚外小路',t:'02:02',point:20},
+ link:{name:'廊下回望',t:'00:39',point:'underlink'},
+ parking:{name:'棚外小路',t:'02:02',point:'eastbay'},
  gym:{name:'体育馆',t:'03:37',shot:[149,18,147,139,20,90,35]},
  yards:{name:'楼群与双廊',t:'03:44',shot:[-8.6,6,85,-34,32.9,119,42]},
  gardens:{name:'南庭与操场',t:'03:58',shot:[-25,1,149,81,45.5,123,42]},

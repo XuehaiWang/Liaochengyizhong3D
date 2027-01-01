@@ -3,7 +3,7 @@
 const INDOOR_PACK=null;
 
 async function loadBuilding(id){
- const {data,g,attr}=await loadModelData(id);
+ const {data,sections}=await loadTeachingSections(id);
  await modelPrep.pause();
  const nav=id==='zhumeng'?new BuildingWalk(data):new WingWalk(data);
  const group=new T.Group(),materials=new Map(),furniture=[],lights=[];
@@ -12,7 +12,7 @@ async function loadBuilding(id){
  const fade={value:0};
  const stationery=classroomStationery(group);
  const material=indoorMaterialFactory(data,nav,materials,fade,stationery);
- await mountIndoorInstances(group,data,g,attr,material,furniture,lights);
+ for(const {g,attr} of sections)await mountIndoorInstances(group,data,g,attr,material,furniture,lights);
  await modelPrep.pause();
  const doors=indoorDoors(group,data);
  const selectInstances=indoorVisibility(group);
