@@ -1,4 +1,4 @@
-// 仅由 campus.py pack 对独立发布目录调用。Git 和本机 web/ 保留 Blender 原始产物。
+// 由 campus.py pages 和 pack 对独立发布目录调用。Git 和本机 web/ 保留 Blender 原始产物。
 import {existsSync,readFileSync,readdirSync,realpathSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {publishWestGate} from './westgate.mjs';

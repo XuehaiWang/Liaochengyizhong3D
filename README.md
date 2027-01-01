@@ -2,11 +2,11 @@
 
 这座三维校园由校友一起复原。沿栋梁大道走进教学楼，或飞到操场上空看看。哪怕只记得一块匾上的几个字，也能帮我们补上模型里缺失的细节。
 
-**[国内直接漫游](http://39.106.255.92/)** · **[GitHub Pages 漫游](https://xuehaiwang.github.io/Liaochengyizhong3D/)** · [操作与本地预览](#打开校园)
+**[GitHub Pages 漫游](https://xuehaiwang.github.io/Liaochengyizhong3D/)** · [操作与本地预览](#打开校园)
 
 [浏览校园相册](docs/gallery.md) · **[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md)
 
-<a href="http://39.106.255.92/"><img src="docs/assets/preview/campus.gif" width="100%" alt="点击进入国内站在线漫游。从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和九龙池"></a>
+<a href="https://xuehaiwang.github.io/Liaochengyizhong3D/"><img src="docs/assets/preview/campus.gif" width="100%" alt="点击进入 GitHub Pages 在线漫游。从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和九龙池"></a>
 
 ## 一起复原老校区
 
@@ -46,11 +46,10 @@
 
 ## 打开校园
 
-用手机或电脑浏览器打开[国内站](http://39.106.255.92/)或 [GitHub Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/)。国内站使用 HTTP，浏览器仅允许 HTTPS 时请选择 GitHub Pages。
+用手机或电脑浏览器打开 [GitHub Pages](https://xuehaiwang.github.io/Liaochengyizhong3D/)。
 
 | 动图机位 | 走进校园 | 进入追梦楼 | 课后散步 |
 | --- | --- | --- | --- |
-| 国内站 | [西门](http://39.106.255.92/#gate) → [栋梁大道](http://39.106.255.92/#avenue) | [南廊](http://39.106.255.92/#chasecorridor) → [二层教室](http://39.106.255.92/#chaseclass) | [田径场](http://39.106.255.92/#aerial) → [九龙池](http://39.106.255.92/#pool) |
 | GitHub Pages | [西门](https://xuehaiwang.github.io/Liaochengyizhong3D/#gate) → [栋梁大道](https://xuehaiwang.github.io/Liaochengyizhong3D/#avenue) | [南廊](https://xuehaiwang.github.io/Liaochengyizhong3D/#chasecorridor) → [二层教室](https://xuehaiwang.github.io/Liaochengyizhong3D/#chaseclass) | [田径场](https://xuehaiwang.github.io/Liaochengyizhong3D/#aerial) → [九龙池](https://xuehaiwang.github.io/Liaochengyizhong3D/#pool) |
 
 电脑和手机均从西门以第一人称开始步行。按 V 或点顶部的人称按钮切换到[人物跟随视角](modeling/person/README.md)。轻点鼠标左键、按 J 或点触屏「出拳」可空击。在网址中加 `?avatar=cat` 可选择橘白猫。电脑用 WASD 移动，Shift 加速，空格跳跃，在空中再按一次二段跳。人物在平地加速跳或二段跳只屈膝缓冲。跑动中完整越过足球门或从至少 3 米高处落下，空间足够时会接肩滚。按 3 飞行，按 2 返回步行。首次点击画面或进入飞行时锁定鼠标，按 F 切换锁定和拖动，Esc 释放鼠标。手机用摇杆移动、滑动转向，右侧「跳跃」同样支持二段跳。
@@ -67,7 +66,7 @@ node tools/preview.mjs
 
 西门校名墙从左到右为聊城一中校徽与“山東省聊城第一中學”九字金属题字。保安亭有 25 块高校牌匾。可在网址末尾加 `#plaques` 查看全墙、`#tsinghua` 近看清华金牌、`#schoolwall` 查看校名墙。[模型重建与来源](modeling/README.md#西门)。
 
-每次推送到 `main`，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 都会检查网页并[生成 Brotli 模型及回退文件](tools/deploy/README.md#模型压缩)，发布到 GitHub Pages。国内站每分钟检查一次 GitHub Pages 的最新版本，校验通过后切换。两个入口可能短暂显示不同版本。修改 Blender 模型后，请一并提交重新导出的网页模型。维护者可查看[双站发布说明](tools/deploy/)。
+每次推送到 `main`，[GitHub Actions](https://github.com/XuehaiWang/Liaochengyizhong3D/actions/workflows/pages.yml) 都会检查网页并[生成 Brotli 模型及回退文件](tools/deploy/README.md#模型压缩)，发布到 GitHub Pages。修改 Blender 模型后，请一并提交重新导出的网页模型。维护者可查看[发布说明](tools/deploy/)。
 
 [全部机位、楼层与离线使用说明](docs/tour.md)
 

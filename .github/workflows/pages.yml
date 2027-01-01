@@ -1,4 +1,4 @@
-name: 发布校园漫游到 GitHub Pages 和国内站
+name: 发布校园漫游到 GitHub Pages
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions: {}
 
 concurrency:
   group: github-pages-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -20,8 +20,6 @@ jobs:
         github.ref_type == 'branch')
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    outputs:
-      manifest: ${{ steps.bundle.outputs.manifest }}
     permissions:
       contents: read
     steps:
@@ -40,11 +38,14 @@ jobs:
           node --test tests/*.mjs
           node tools/check-assets.mjs
           node build.mjs
-      - name: 为两个站点打包同一份网页
-        id: bundle
+      - name: 构建 GitHub Pages 静态站点
         run: |
-          python3 -I tools/deploy/campus.py pack "$RUNNER_TEMP/campus" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
-          echo "manifest=$(sha256sum "$RUNNER_TEMP/campus/version.json" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          site="$RUNNER_TEMP/campus"
+          python3 -I tools/deploy/campus.py pages "$site" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+          test -s "$site/index.html"
+          test -s "$site/pages-version.json"
+          test ! -e "$site/version.json"
+          test ! -e "$site/campus-$GITHUB_SHA.zip"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/campus
@@ -62,29 +63,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
-
-  mainland:
-    name: 核对国内站上线版本
-    if: github.repository == 'XuehaiWang/Liaochengyizhong3D'
-    needs: [check, deploy]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: 等待国内站同步并比对版本清单
-        env:
-          MANIFEST: ${{ needs.check.outputs.manifest }}
-        run: |
-          # 每 10 秒核对一次，第 120 次在第 20 分钟发起，避免请求耗时逐次累加。
-          start=$SECONDS
-          for attempt in {1..120}; do
-            delay=$((start + attempt * 10 - SECONDS))
-            if (( delay > 0 )); then sleep "$delay"; fi
-            if curl -fsS --connect-timeout 4 --max-time 5 --max-filesize 4096 \
-              "http://39.106.255.92/version.json?run=$GITHUB_RUN_ID&attempt=$attempt" -o version.json &&
-              echo "$MANIFEST  version.json" | sha256sum --check --status; then
-              echo "国内站已发布 $GITHUB_SHA"
-              exit 0
-            fi
-          done
-          echo "::error::国内站尚未返回本次版本，请检查 lcyz-sync.service 日志"
-          exit 1

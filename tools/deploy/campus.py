@@ -1,4 +1,4 @@
-"""Package web/ in Actions, or stage the published version on the mirror."""
+"""Build a Pages site or a dev archive. Keep the legacy fetch command separate."""
 
 import gzip
 import hashlib
@@ -33,9 +33,8 @@ def check_path(name):
         raise ValueError("Unexpected website path: " + name)
 
 
-def pack(output, commit, run):
+def build_site(output):
     output.mkdir()
-    bundle = output / ("campus-" + commit + ".zip")
     paths = sorted(Path("web").rglob("*"))
     for path in paths:
         if path.is_symlink():
@@ -54,11 +53,22 @@ def pack(output, commit, run):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
 
-    # Only the Actions runner needs Node. The existing mirror receives ordinary files.
     subprocess.run(["node", Path(__file__).with_name("brotli.mjs"), output], check=True)
+
+
+def pages(output, commit, run):
+    # The old server polls version.json for a ZIP. Pages publishes neither of those.
+    build_site(output)
+    meta = dict(commit=commit, run=int(run))
+    (output / "pages-version.json").write_text(json.dumps(meta) + "\n", encoding="utf-8")
+
+
+def pack(output, commit, run):
+    build_site(output)
+    bundle = output / ("campus-" + commit + ".zip")
     files = sorted(p for p in output.rglob("*") if p.is_file())
     if sum(p.stat().st_size for p in files) > MAX_BYTES:
-        raise ValueError("Check the mirror storage limit before publishing")
+        raise ValueError("Check the dev archive size limit before publishing")
     with ZipFile(bundle, "x", ZIP_DEFLATED) as archive:
         for path in files:
             name = path.relative_to(output).as_posix()
@@ -122,7 +132,8 @@ def stage(current, target):
 if __name__ == "__main__":
     if sys.argv[1:] == ["fetch"]:
         stage(Path("/srv/lcyz-campus/current/version.json"), Path("/run/lcyz-sync/site"))
-    elif len(sys.argv) == 5 and sys.argv[1] == "pack":
-        pack(Path(sys.argv[2]), sys.argv[3], sys.argv[4])
+    elif len(sys.argv) == 5 and sys.argv[1] in ("pages", "pack"):
+        build = pages if sys.argv[1] == "pages" else pack
+        build(Path(sys.argv[2]), sys.argv[3], sys.argv[4])
     else:
-        raise SystemExit("usage: campus.py pack OUTPUT COMMIT RUN | fetch")
+        raise SystemExit("usage: campus.py (pages|pack) OUTPUT COMMIT RUN | fetch")

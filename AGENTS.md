@@ -12,5 +12,5 @@
 - 圆梦楼南侧的九龙池以 [池心](web/plan.js) 定位。用 `node tools/model.mjs south` 重建，变更时核对 [九龙池](modeling/README.md#南庭九龙池) 的简模、碰撞、反射和近景。本机审阅页及原图留在忽略目录，不打包。
 - 前庭、地理园、东侧车棚及栋梁大道连廊按[北院定位](web/plan/north.js)对齐。用 `node tools/model.mjs north` 重建，核对[四处近景](docs/tour.md#北院四处近景)、屏后通道和两面反射。
 - 操场、主席台、精英大道排水件、体育馆外部和篮架按[共用尺寸](web/plan/sports.js)对齐，重建用 `node tools/model.mjs stadium`。改动后核对[双侧登台、分道和近景](docs/tour.md#操场与主席台)及[球场通行、场馆玻璃反射](docs/tour.md#精英大道与体育馆)。
-- 运行 `node --test tests/*.mjs` 和 `node tools/check-assets.mjs`。涉及模型压缩时，用 [双站发布说明](tools/deploy/README.md)中的 `campus.py pack` 复核带子路径的发布目录。公开发布前核对 `node tools/check-assets.mjs --release` 的待核项。
+- 运行 `node --test tests/*.mjs` 和 `node tools/check-assets.mjs`。涉及模型压缩时，用 [发布说明](tools/deploy/README.md)中的 `campus.py pages`（正式站）或 `campus.py pack`（试玩站） 复核带子路径的发布目录。公开发布前核对 `node tools/check-assets.mjs --release` 的待核项。
 - 原仓库 `dev` 推送后经 Actions 检查并自动更新[独立测试站](tools/deploy/README.md#dev-公开测试站)。PR 不触发自动检查。合并或推送到 `main` 后先检查再发布正式站。不要将服务器凭证放入仓库。
