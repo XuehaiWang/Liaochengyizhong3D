@@ -52,7 +52,7 @@ def outline(path, tolerance, letter):
     return ring
 
 
-def shell(letter, tolerance):
+def shell(letter, tolerance, inserts=()):
     # 交叠的笔画取并集，不在交叉处堆叠金属片。空腔的边界与外边界方向相反。
     points, polygons = [], []
     raw_area = 0.
@@ -61,8 +61,14 @@ def shell(letter, tolerance):
         polygons.append(list(range(len(points), len(points) + len(ring))))
         points.extend(ring)
         raw_area += sum((a - ring[0]).cross(b - ring[0]) for a, b in zip(ring, ring[1:]))
+    points.extend(inserts)
     vertices, _, faces, _, _, owners = delaunay_2d_cdt(points, [], polygons, 0, .0001, True)
     front = [tuple(f) for f, ink in zip(faces, owners) if ink]
+    if inserts:
+        used = sorted({i for face in front for i in face})
+        index = {old: new for new, old in enumerate(used)}
+        vertices = [vertices[i] for i in used]
+        front = [tuple(index[i] for i in f) for f in front]
     area = sum((vertices[j] - vertices[i]).cross(vertices[l] - vertices[i]) for i,j,l in front)
     if not 0 < area <= raw_area * 1.001:
         raise ValueError('合并后的金属字面超出原笔画，请检查轮廓方向与交点')

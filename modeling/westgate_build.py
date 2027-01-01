@@ -62,11 +62,11 @@ def build():
         count = local_art.install()
     else:
         count = plaques.install()
-    school_name.install()
+    crowns = school_name.install()
     rafters.facade()
     rafters.rafters()
     k.flush()
-    school_name.polish()
+    school_name.polish(crowns)
     shelter.bind()
     place()
     north = AXIS-(k.B['y']+k.B['depth'])*SCALE
