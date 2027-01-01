@@ -13,16 +13,20 @@ const api = runInNewContext(read('indoor/classroom.js')+'\n'+read('indoor/wing-m
     T, styleUniforms, v:(...args)=>new T.Vector3(...args), pi:Math.PI, graphic:(width,height)=>{ textures++; return new T.Texture({width,height}); }
   });
 
-test('同种顶点列共享，颜色或索引发生改变的教室保留各自的网格',()=>{
+test('同种顶点列共享，颜色、书页 UV 或索引改变的教室保留各自的网格',()=>{
   const g=new T.BoxGeometry();
   g.setAttribute('color',g.attributes.position.clone());
   const shared=api.shareDeskGeometry(g);
   assert.equal(api.shareDeskGeometry(g.clone()),shared);
-  const recolored=g.clone(),modified=g.clone();
+  const recolored=g.clone(),modified=g.clone(),differentPage=g.clone(),plain=g.clone();
   recolored.attributes.color.setX(0,.23);
   modified.index.setX(0,1);
+  differentPage.attributes.uv.setY(0,.38);
+  plain.deleteAttribute('uv');
   assert.equal(api.shareDeskGeometry(recolored),recolored);
   assert.equal(api.shareDeskGeometry(modified),modified);
+  assert.equal(api.shareDeskGeometry(differentPage),differentPage);
+  assert.equal(api.shareDeskGeometry(plain),plain);
 });
 
 test('三座楼使用一套板书、课件和阴影，站在每间教室内能看到本间全部陈设',()=>{

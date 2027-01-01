@@ -1,14 +1,14 @@
 /* 尺度纹理和天空由程序生成。实景截图只作参考，不在浏览器中请求或采样。 */
 const finish={
  paint:0,stone:1,mosaic:2,glass:3,asphalt:4,paving:5,lawn:6,roof:7,
- timber:8,stucco:9,bark:10,metal:11,track:12,turf:13,river:14,wall:15,rim:16,fan:17,rock:18,roofDeck:19,lamp:20
+ timber:8,stucco:9,bark:10,metal:11,track:12,turf:13,river:14,wall:15,rim:16,fan:17,rock:18,roofDeck:19,lamp:20,quay:21,granite:22
 };
 const glazed=new Set([glass,0x718b8e,0x8fa1a4,0x768e92,0x81999b,0x72868a,0x98afb0,0x98b3b4,0x8ba6ab,0x9dbabc,0x9db5b3,0x607d7a,0x526f72,0x6d8380,0x475e68,0x495c5e]);
 const meadow=new Set([grass,0x9eb397,0x9fb095,0x8a9481,0x95aa82]);
 const greenBelt=new Set([0xb9cbb7,0xc3d2be,0x97b09d,0xbacbab,0xa7bfae,0xc7d2b6,0xb9cbb0,0xa6bc9d,0xb7c9aa,0x9fbaa1]);
-const leafTones=[0x416335,0x738549,0x385632,0x657633,0x3e6b3f,0x6f8537,0x526f29,0x56792c,0x799343,0x42662d];
+const leafTones=[0x50763c,0x7e9353,0x43663e,0x657e37,0x447448,0x748b37,0x526f29,0x56792c,0x799343,0x42662d];
 const cladding=0xe8dfcd,faceTile=0xeeeade,roofSlab=0xb1b3ad;
-const paints=new Map([[white,0xf3ecdf],[plaster,0xece9dc],[stone,0xc9c1b3],[paper,0xf3eedf],[grass,0x699044],[roof,roofSlab],[tile,0x347168],[road,0x666669],[mute,0x818780],[trim,0xb2b2a9],[slate,0x586267],[0xe6e7e1,0xb9afa0],[0xdadfd8,0xada691],[0xd7dcd9,roofSlab],[0x9eb397,0x718b4a],[0x9fb095,0x668b4a],[0xb1c5aa,0x3e622a],[0x999f91,0x726350],[0x8a9481,0x546037],[0xc7aaa0,0xb88b7a],[0x819e9b,0x31776a],[0xd2cec3,0xbcac9b],[0x3c605b,0x254c4a],[0x798495,0x717d97],[0xb9cbc9,0x75aeb0],[0x6799b2,0x76a2b8],[0x98bebb,0x387c72],[0x81a591,0x548571],[0xb58271,0xb26e5c],[0x5988a2,0x4b839c],[0x86a46d,0x658b43],[0x698f65,0x4b753a],[0x789397,0x668276],[0xb8897e,0xa07262],[0xa3afab,0x858478]]);
+const paints=new Map([[white,0xf3ecdf],[plaster,0xece9dc],[stone,0xc9c1b3],[paper,0xf3eedf],[grass,0x699044],[roof,roofSlab],[tile,0x347168],[road,0x666669],[mute,0x818780],[trim,0xb2b2a9],[slate,0x586267],[0xe6e7e1,0xb9afa0],[0xdadfd8,0xada691],[0xd7dcd9,roofSlab],[0x9eb397,0x718b4a],[0x9fb095,0x668b4a],[0xb1c5aa,0x3e622a],[0x999f91,0x847564],[0x8a9481,0x546037],[0xc7aaa0,0xb88b7a],[0x819e9b,0x31776a],[0xd2cec3,0xbcac9b],[0x3c605b,0x254c4a],[0x798495,0x717d97],[0xb9cbc9,0x75aeb0],[0x6799b2,0x76a2b8],[0x98bebb,0x387c72],[0x81a591,0x548571],[0xb58271,0xb26e5c],[0x5988a2,0x4b839c],[0x86a46d,0x658b43],[0x698f65,0x4b753a],[0x789397,0x668276],[0xb8897e,0xa07262],[0xa3afab,0x858478]]);
 function colorFor(c){
  if(greenBelt.has(c))return leafTones[Array.from(greenBelt).indexOf(c)];
  return paints.get(c)??c
@@ -18,6 +18,8 @@ function surfaceOf(c,type,w,h,d){
  if(c===0xfff4df)return finish.lamp;
  if(c===0xe6e2d5)return finish.fan;
  if(c===0x535d5a||c===0x85857d||c===0x737c77)return finish.rock;
+ if(c===0x968e82)return finish.quay;
+ if(c===0xc2b9a8||c===0xaca495||c===0xd6cdbb)return finish.granite;
  if(c===cladding)return finish.stone;
  if(c===faceTile)return finish.mosaic;
  if(c===0x798495)return finish.wall;
@@ -104,7 +106,7 @@ const finishGLSL=`
  varying vec2 vPane;
  varying float vSkin;
  uniform sampler2D grains,ambientMap;
- uniform float warm,modelStudy;
+ uniform float warm,modelStudy,canalLevel;
  uniform vec3 keyLight,mistColor,skyTint,contactArea;
  float lot(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1137,.1379));a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);}
  float seam(float p,float w){
@@ -165,9 +167,13 @@ const surfaceGLSL=`
   vec4 b=texture2D(grains,uvw*vec2(1.,.113));
   k=1.+(b.g-.5)*.38+(b.b-.5)*.26+powder*2.;
   if(id==10){
-   vec4 flake=texture2D(grains,uvw*vec2(.557,.241));
-   k*=.77+.45*smoothstep(.384,.426,flake.g)+.47*smoothstep(.61,.64,flake.g+b.b*.057);
-   k*=.58+.42*smoothstep(0.,1.36,vSite.y);
+   vec2 barkUV=vec2(vSite.x+.73*vSite.z,vSite.y);
+   vec4 flake=texture2D(grains,barkUV*vec2(.34,.213)+.071*fine.gb);
+   float plate=smoothstep(.53,.56,flake.g+.055*b.b);
+   float split=smoothstep(.57,.7,texture2D(grains,barkUV*vec2(1.21,.14)+.02*flake.gb).g);
+   k*=.66+.29*smoothstep(.35,.39,flake.g)+.55*plate-.37*split;
+   k*=.54+.46*smoothstep(.04,1.57,vSite.y);
+   diffuseColor.rgb*=mix(vec3(.96,.94,.92),vec3(1.03,1.10,1.08),plate);
   }
  }else if(id==9){
   k=1.+powder+(fine.g-.5)*.09+(rough.g-.5)*.137;
@@ -180,6 +186,14 @@ const surfaceGLSL=`
   k=.84+.38*(w.g-.5);
   added=mix(vec3(.035,.175,.16),mistColor,.23+.18*w.g);
   shine=.63*(1.-abs(eye.y)*.65);
+ }else if(id==21){
+  vec2 p=vec2(vn.z>vn.x?vSite.x:vSite.z,vSite.y);
+  float damp=1.-smoothstep(.05,.73,vSite.y-canalLevel+.23*(fine.g-.5)+.18*rough.b);
+  k=tilework(p,vec2(.73,.305),.011,.5,.24)+powder*1.83+(fine.b-.5)*.115;
+  k*=1.-damp*.43;
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.64,.79,.56),damp);
+ }else if(id==22){
+  k=1.+powder*2.72+.105*(fine.g-.5)+.08*(rough.b-.5);
  }else if(id==20){
   added=vec3(1.8,1.05,.38);
   shine=warm*.97;

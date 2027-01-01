@@ -27,12 +27,21 @@ node build.mjs
 - 以筑梦楼西北角为局部原点，网页坐标 X 向东、Y 向上、Z 向南。导入 Blender 时映射成 `(x, -z, y)`。校园锚点取自 [sitePlan.build](../web/plan.js)。
 - 建筑外轮廓暂定 71 × 19.3 米，首层地面高 1.10 米，层高 3.72 米。走廊在局部 Z 的 8.0 至 11.3 米之间。这些数字只用于复原估算。
 - [build.py](build.py) 按楼层、南北排和开间决定各构件是否生成。房间局部 Z 从走廊指向外窗，北排整体绕竖轴转半圈。校方考场图中的留白不作为功能标注。
-- [shell.py](zhumeng/shell.py) 控制门洞、墙体、屋面和材质分区。[study.py](zhumeng/study.py) 负责教室和办公室样件。[facilities.py](zhumeng/facilities.py) 负责两段楼梯与盥洗设施。修改课桌排距时同步调整 [classroom.js](../web/indoor/classroom.js) 里的投影。
+- [shell.py](zhumeng/shell.py) 控制门洞、墙体、屋面和材质分区。[study.py](zhumeng/study.py) 负责教室和办公室样件。[facilities.py](zhumeng/facilities.py) 负责两段楼梯与盥洗设施。
 - [geometry.py](geometry.py) 汇总相同材质的网格。阻挡行走的实体使用 `solid=True` 或明确添加 `block`。灯管、门楣和高窗无需设置地面阻挡。
 - 三栋楼都调用 `shell.room_frame`。教室门扇的玻璃和五金由 `classroom_door` 生成，外观[暂作示意](../docs/evidence/classroom.md)。调整锁板或玻璃压条时，同步更新 [model.js](../web/indoor/model.js) 中木纹材质的阴影范围，再运行 `node --test tests/indoor-light.mjs tests/indoor-clearance.mjs` 检查开间两端、玻璃封边和前后门通行。
-- 教学楼读取扁平节点、未压缩三角形、顶点色和常规实例变换。西门另有带内嵌贴图的材质路径。新格式需要同步加载器和测试。
+- 教学楼读取扁平节点、未压缩三角形、顶点色、可选的 `TEXCOORD_0` 和常规实例变换。西门另有带内嵌贴图的材质路径。新格式需要同步加载器和测试。
 
-教室挂钟和两只音箱单独复用网格。`study.wall_equipment` 按房间的 Z 缩放量定位各自的中心，挂件本身按 `[sx, sy, sy]` 缩放，让表盘和扬声器在不同开间保持圆形。调整局部 Z 坐标 6.52、0.751、7.249 或安装高度时，同步修改 [classroom.js](../web/indoor/classroom.js) 的挂件阴影。运行 `node --test tests/indoor-equipment.mjs tests/indoor-kit.mjs` 检查各楼安装方向、尺寸和陈设开关。
+## 教室模板与学习用品
+
+三座楼共用[课堂照片与座位](../docs/evidence/classroom.md#课堂照片与座位)中的示意排法。修改后运行 `node tools/model.mjs --parallel zhumeng zhuimeng yuanmeng`，同步导出三栋楼的 GLB 和清单。单独查看 Blender 时能看到几何与底色，书封、题目、刻度和阴影在网页中绘制。
+
+- [study.py](zhumeng/study.py) 的 `ROWS_X` 和 `DESK_PAIRS_Z` 控制七排、三组同桌的位置。书包伸出的部分计入每组的通行边界。椅背由 `Builder.cut_panel` 按轮廓和孔洞挤出。课桌位置改变时同步核对[座位镜头](../web/indoor/wing-map.js)和下方的遮蔽范围。
+- [stationery.py](zhumeng/stationery.py) 的 `ROWS` 从前往后、从走廊到外窗描述 42 个座位。以坐下的学生为准，`u` 向右，`v` 朝黑板，`h` 向上。将公开课保留的书本和笔放到 `desks.paper`，书包、垫板、书摞等放到 `desks.personal`，桌椅本体留在 `desks.matte`。
+- [stationery.js](../web/indoor/stationery.js) 的 `studyAtlas` 与 `patch` 共用左上角为原点的 2048 × 1536 图集。前两行每格 512 × 384，第三行为封面，底行含书脊、书口、练习本、挂钟数字、国旗和小卡。未印刷面保留零坐标。桌面软影按两组物品的几何投影分别写入红、绿通道。改高度或排距时同步核对 `drawDeskShade` 与 `shadeDeskTops`。
+- 教室挂钟和两只音箱单独复用网格。`study.wall_equipment` 按房间的 Z 缩放量定位各自的中心，挂件本身按 `[sx, sy, sy]` 缩放，让表盘和扬声器在不同开间保持圆形。调整局部 Z 坐标 4.31、0.751、7.249 或安装高度时，同步修改 [classroom.js](../web/indoor/classroom.js) 的挂件阴影。
+
+运行 `node --test tests/indoor-equipment.mjs tests/indoor-kit.mjs tests/indoor-stationery.mjs tests/indoor-clearance.mjs` 复查桌沿、挂袋、提手孔、通道、挂件和机位。再从[窗边](http://127.0.0.1:4178/#desk)和[后排](http://127.0.0.1:4178/#openclass)比较陈设开关。
 
 ## 筑梦楼盥洗区
 

@@ -84,6 +84,11 @@
   <button id="kit" aria-pressed="false">陈设示意 · 关</button>
  </div>
  <small id="roomSource"></small>
+ <div id="deskSetting" role="group" aria-label="切换教室机位和示意陈列" hidden>
+  <button id="seat">坐到窗边</button>
+  <button id="daily" aria-pressed="true">日常自习</button>
+  <button id="lecture" aria-pressed="false">公开课</button>
+ </div>
  <details id="floorPlan" hidden>
   <summary><strong id="planFloor">本层平面</strong> <span id="planSummary">点击教室或走廊到达</span><span id="planStatus" role="status"></span></summary>
   <canvas id="wingMap" aria-label="当前楼层示意图，金色圆点表示你的位置与朝向"></canvas>
@@ -120,6 +125,7 @@
    <button data-room="lobby"><b>1F</b>南门厅<i data-i="go"></i></button>
    <button data-room="stairs"><b>1F</b>折返楼梯<i data-i="go"></i></button>
    <button data-room="classroom"><b>3F</b>教室 · 陈设示意<i data-i="go"></i></button>
+   <button data-room="desk"><b>3F</b>窗边课桌 · 近看<i data-i="go"></i></button>
    <button data-room="washroom"><b>3F</b>洗手间 · 陈设示意<i data-i="go"></i></button>
   </div>
  </div>
@@ -135,13 +141,15 @@
   <p><b>移动</b>　WASD 或方向键移动，Shift 加速。飞行时 E 上升、Q 下降，也可以用手机右侧的升降按钮。小地图可点选位置。</p>
   <p><b>导览</b>　自动从西门走到操场。可暂停、拖动进度条，或随时切换到步行。按 H 回到全景，L 切换地标，P 保存照片。</p>
   <p><b>进教学楼</b>　从栋梁大道进入追梦楼西北角、圆梦楼东北角，或沿筑梦楼东门台阶向西直走。地点导航也能直达室内。点 1F 至 4F 换层，筑梦楼还可走楼梯。打开本层平面，点教室或走廊换位置。陈设示意可随时关闭。</p>
+  <p><b>看课桌</b>　在教室开启陈设，点「坐到窗边」看第三排的课桌。可切换「日常自习」和「公开课」，点「回到后排」看全班。移动时从座位旁的过道起步。桌面参考老校区班级活动与公开课照片，座位数和书页内容为示意。</p>
   <p><b>视频机位</b>　在左下角地点导航里选择视频机位。时间是原片的近似位置。停车棚机位按冬季截图默认显示树枝。用右上角树形按钮或 T 键切换树冠。地面取景移动后恢复正常视角，航拍取景可拖动、缩放和双击落地。</p>
   <p><b>光线与材质</b>　点右上角晴日或按 M，在晴日、夕照和白模之间切换。白模保留玻璃、树木与标牌等辨识线索。</p>
   <h3>复原依据</h3>
   <p>按 2025 年校方示意图确定主要楼名和层数，室外细节参考 2020、2021 年发布的视频及校方照片。比例、立面、树木与场线均为估算。筑梦楼三、四层的分区参考考场图。东门通长廊、两侧有教室来自校友回忆。匾额题字未确认，一、二层隔墙、楼梯形状、卫生间细节和家具均为推定。下方开关可查看尚待确认的主要部分。</p>
   <p>追梦楼、圆梦楼参考两版老校区考场图和航拍，采用校友回忆的南廊北室。追梦楼每层中段开放五间。圆梦楼每层北翼两间、南翼四间。一层经西侧通道往返，东侧底层保留室外通道。门厅内部、通道、门位和家具为示意。卫生间和电梯只显示位置，楼梯及跨楼连廊暂未开放。楼内导引牌用于漫游。</p>
+  <p>一中运河桥的长、宽和跨度参考《聊城百科全书》的重建记录。拱高、桥栏、河水深浅、两岸景观与树种为示意。地点导航末尾可到桥上、西岸树下和桥侧。</p>
   <button id="pending" aria-pressed="false"><span></span>标出待核部分<i></i></button>
-  <p class="small">包括北侧附楼、东翼大屋顶和配楼、园亭、南庭长廊、庭院通道和东侧停车棚。其余区域也未经过测绘。远处的楼影和林带仅用于衬景。</p>
+  <p class="small">包括北侧附楼、东翼大屋顶和配楼、园亭、南庭长廊、庭院通道、东侧停车棚和运河西岸。其余区域也未经过测绘。远处的楼影和林带仅用于衬景。</p>
   <p class="small">东侧停车棚参考同学提供的《回忆聊城一中》2 分 02 秒截图。第 21 个机位对照画面，移动后恢复步行视角。第 22 个机位可直接进入棚下。拍摄方向、棚深、红墙范围及地界待核实。</p>
   <div class="sources">
    <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/uploads/school/album/2022/1226/251/63a9540663561.jpg">大道双门厅 ↗</a>
@@ -154,6 +162,8 @@
    <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/index.php?r=space/school/portal/content/view&amp;sid=0270c22d12484b819e0e9a02855040d1&amp;id=915744&amp;cid=512243">校园相册 ↗</a>
    <a target="_blank" rel="noreferrer" href="https://www.bilibili.com/video/BV1XWHszbEAC/">运动会俯拍 ↗</a>
    <a target="_blank" rel="noreferrer" href="https://lcsjyy.lcedu.cn/player/uploads/post/2024/05/16/1715823419578726.png">校门高位图 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://meta.librarydata.cn/bookview?gid=150835020220000207&amp;sid=150810020220000001&amp;vol=001">运河桥资料 ↗</a>
+   <a target="_blank" rel="noreferrer" href="https://liaocheng.iqilu.com/lcsh/lyys/2023/1129/5556922.shtml">运河近景 ↗</a>
    <a target="_blank" rel="noreferrer" href="https://livingatlas.arcgis.com/wayback/">历史俯视影像 ↗</a>
   </div>
   <p class="small">边界参考 <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/way/604218730">© OpenStreetMap contributors</a> · <a target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">ODbL</a><br>俯视参照 <a target="_blank" rel="noreferrer" href="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer">Esri World Imagery</a> · Esri, Vantor, Earthstar Geographics, and the GIS User Community.</p>
@@ -168,6 +178,7 @@
 <script src="outdoor/foliage.js"></script>
 <script src="outdoor/landscape.js"></script>
 <script src="plan.js"></script>
+<script src="outdoor/canal.js"></script>
 <script src="outdoor/campus.js"></script>
 <script src="outdoor/gardens.js"></script>
 <script src="outdoor/architecture.js"></script>
@@ -180,6 +191,7 @@
 <script src="outdoor/planting.js"></script>
 <script src="outdoor/details.js"></script>
 <script src="indoor/classroom.js"></script>
+<script src="indoor/stationery.js"></script>
 <script src="indoor/wing-map.js"></script>
 <script src="indoor/wing-signs.js"></script>
 <script src="indoor/model.js"></script>

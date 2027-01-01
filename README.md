@@ -4,7 +4,7 @@
 
 **[国内直接漫游](http://39.106.255.92/)** · **[GitHub Pages 漫游](https://xuehaiwang.github.io/Liaochengyizhong3D/)** · [操作与本地预览](#打开校园)
 
-[浏览十张大图](docs/gallery.md) · **[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md)
+[浏览校园相册](docs/gallery.md) · **[提交一处勘误](https://github.com/XuehaiWang/Liaochengyizhong3D/issues/new?template=correction.yml)** · [查看修复进度](polish/README.md)
 
 <a href="http://39.106.255.92/"><img src="docs/assets/preview/campus.gif" width="100%" alt="点击进入国内站在线漫游。从西门校名墙和栋梁大道进入追梦楼南廊与教室，转到夕照下的田径场和双廊石池"></a>
 
@@ -34,7 +34,7 @@
     <td align="center"><a href="docs/assets/preview/buildings.jpg"><img src="docs/assets/preview/buildings.jpg" width="320" alt="从空中看教学楼、连廊和南庭"></a><br>教学楼群</td>
     <td align="center"><a href="docs/assets/preview/courtyard.jpg"><img src="docs/assets/preview/courtyard.jpg" width="320" alt="从三层东侧走廊望向圆梦楼天井"></a><br>圆梦楼天井</td>
     <td align="center"><a href="docs/assets/preview/stairs.jpg"><img src="docs/assets/preview/stairs.jpg" width="320" alt="筑梦楼的折返楼梯与绿色栏杆"></a><br>筑梦楼楼梯间</td>
-    <td align="center"><a href="docs/assets/preview/classroom.jpg"><img src="docs/assets/preview/classroom.jpg" width="320" alt="窗边课桌、黑板与讲台的陈设示意"></a><br>筑梦楼三层教室</td>
+    <td align="center"><a href="docs/assets/preview/classroom.jpg"><img src="docs/assets/preview/classroom.jpg" width="320" alt="窗边课桌、黑板与讲台的陈设示意"></a><br>筑梦楼三层教室 · <a href="docs/gallery.md#窗边第三排">课桌近景</a></td>
     <td align="center"><a href="docs/assets/preview/pool.jpg"><img src="docs/assets/preview/pool.jpg" width="320" alt="两排红廊之间的山石与水面倒影"></a><br>双廊石池</td>
     <td align="center"><a href="docs/assets/preview/track.jpg"><img src="docs/assets/preview/track.jpg" width="320" alt="夕照下的蓝色跑道和篮球场"></a><br>东弯道</td>
     <td align="center"><a href="docs/assets/preview/gate.jpg"><img src="docs/assets/preview/gate.jpg" width="320" alt="晚霞下的西门和金色校名"></a><br>西门夕照</td>

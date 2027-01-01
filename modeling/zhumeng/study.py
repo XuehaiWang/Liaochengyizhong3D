@@ -8,6 +8,8 @@
 from math import cos, pi, sin
 from random import Random
 
+from . import stationery
+
 
 WOOD = "#D6A067"
 EDGE = "#96613A"
@@ -39,20 +41,35 @@ def _books(b, rng, x, base, z, count):
 def _clock(b, y=2.856, z=0):
     """静态示意钟，内嵌表盘和指针均朝向 +X。"""
     b.revolve_x("clock", y, z, (.104, .234), [
-        (.187, .234, DARK), (.202, .227, "#536163"), (.202, .214, INK),
+        (.187, .234, "#502F2D"), (.202, .227, "#793F34"), (.202, .214, "#462C29"),
         (.196, .209, "#B7AC8A"), (.189, .209, DARK), (.189, 0, "#F9F4E7"),
     ], sides=48)
     for i in range(60):
         angle = i*pi/30
         def mark(r):
             return (.191, y+r*cos(angle), z+r*sin(angle))
-        length = .041 if i%15 == 0 else .026 if i%5 == 0 else .011
-        b.rod("clockmark", mark(.192-length), mark(.192), .006 if i%5 == 0 else .0017, DARK, sides=4)
-    b.rod("hour", (.198, y, z), (.198, y+.064, z+.095), .010, INK)
-    b.rod("minute", (.207, y, z), (.207, y+.078, z-.136), .007, INK)
+        length = .024 if i%15 == 0 else .017 if i%5 == 0 else .009
+        b.rod("clockmark", mark(.192-length), mark(.192), .004 if i%5 == 0 else .0017, DARK, sides=4)
+    b.rod("hour", (.198, y, z), (.198, y+.058, z+.086), .010, INK)
+    b.rod("minute", (.207, y, z), (.207, y+.100, z-.122), .006, INK)
     b.rod("second", (.216, y+.036, z+.012), (.216, y-.15, z-.05), .0032, COVERS[1], sides=6)
     b.rod("pivot", (.193, y, z), (.221, y, z), .014, INK, sides=12)
     b.rod("pin", (.22, y, z), (.224, y, z), .007, "#C7AC6C", sides=10)
+
+
+def _front_wall_clock(b):
+    # 比照多个班级的正面照。钟面与右侧国旗等比安装，避免按教室宽度拉伸。
+    _clock(b)
+    for i in range(12):
+        a = (i+1)*pi/6
+        y, z = 2.856+.139*cos(a), -.139*sin(a)
+        b.quad([(.19, y+v, z-u) for u, v in ((-.022, -.022), (.022, -.022),
+                                              (.022, .022), (-.022, .022))],
+               '#F9F4E7', stationery.patch(1536+64*(i%4), 1152+64*(i//4), 64, 64, 1))
+    b.box('flag frame', .14, 2.866, -.619, .03, .419, .614, '#D4D0C4')
+    b.quad([(.157, 2.866+v, -.619-u) for u, v in ((-.288, -.192), (.288, -.192),
+                                                  (.288, .192), (-.288, .192))],
+           '#C8382D', stationery.patch(1536, 1344, 288, 192, 1))
 
 
 def _speaker(b):
@@ -75,7 +92,7 @@ def wall_equipment(label, x, y, z, reverse=False, scale=None):
     """按教室比例定位挂件中心，面板宽高只随层高等比变化，厚度跟随墙深。"""
     sx, sy, sz = scale or (1, 1, 1)
     for tag, name, build, offset in (
-        ("A", "clock", _clock, 6.52),
+        ("A", "clock", _front_wall_clock, 4.31),
         ("B", "speaker", _speaker, .751),
         ("C", "speaker", _speaker, 7.249),
     ):
@@ -93,13 +110,25 @@ def _curtains(b):
         for side in (-1, 1):
             x = mid + side*1.235
             b.box("bracket", x, 3.115, 7.808, .052, .05, .14, METAL)
-            for i in range(7):
-                low = .46 + (i % 3) * .022
-                high = 3.116
-                shade = ("#508886", "#74A39D", "#568E8B", "#83AEA6")[i % 4]
-                b.box("linen", x+(i-3)*.055, (high+low)/2, 7.759, .096, high-low,
-                      .032, shade, angle=.87 if i % 2 else -.87)
-            b.box("tieback", x, 1.418, 7.763, .436, .077, .112, "#446969", bevel=.009, solid=True)
+            # 浅灰窗帘在系带处收束，底边自然散开。水平截面从窗洞向墙垛渐移。
+            last = None
+            cloth = ('#C9CBD0', '#A1A5AD', '#B4B7C1', '#E4E2DD')
+            for y, w, tie, amp in ((.45, .344, .032, .036), (1.12, .259, .094, .026),
+                                    (1.406, .184, .121, .022), (1.77, .256, .11, .036),
+                                    (2.53, .403, .057, .048), (3.114, .567, .0, .052)):
+                row = []
+                for i in range(21):
+                    u = (i-10)/20
+                    off = x+tie*side+u*w
+                    h = y+(.012*sin(1.7*i+mid) if y < .5 else 0)
+                    z = 7.754+amp*cos(i*pi*.5)-.014*(1-4*u*u)
+                    row.append((off, h, z))
+                    if last and i:
+                        b.quad([last[i], last[i-1], row[i-1], row[i]], cloth[(i+1)%4])
+                last = row
+            b.box('tieback', x+.118*side, 1.418, 7.75, .225, .075, .105, '#A2A1A0', bevel=.014)
+            # 保留原有窗边净空，兼顾向内弯曲的褶边。
+            b.block(x, 7.755, .464, .135)
 
 
 def _pinboard(b, x, y, z, width, facing):
@@ -141,69 +170,125 @@ def _teaching_wall(b, rng):
         z = 2.08+i*.138
         b.rod("chalk", (.28, 1.042, z), (.275, 1.042, z+.071), .008,
               (PAPER, PAPER, "#F4B1A2", "#F9DC70")[i % 4], sides=5)
-    b.box("screenroller", .237, 2.531, 4, .14, .113, 3.324, "#E5E4D9", bevel=.014)
-    b.box("screenpull", .277, 2.466, 4, .023, .02, 3.174, "#434B4A")
+    b.box("pelmet", .222, 2.435, 4, .102, .133, 5.66, "#DDCC94", bevel=.009)
+    b.box("rail", .234, 1.714, 1.18, .074, 1.334, .134, "#DDD09C")
+    for z in (2.41, 5.59):
+        for side in (-1, 1):
+            b.rod("suspension", (1.024, 2.936, z+side*.611),
+                  (1.024, 3.52, z+side*.611), .007, '#DAD9D0')
+        b.box("board lamp", 1.024, 2.919, z, .134, .108, 1.774, '#DDDDD8', bevel=.018)
+        b.box("reflector", .983, 2.86, z, .057, .016, 1.709, '#FFFDEA')
     # 示意讲桌在粉笔槽与第一排之间留出双向通道，讲桌阴影见 classroom.js。
     x = 1.32
-    b.box("consolebase", x, .06, 4, .66, .12, 1.572, DARK)
-    b.box("lectern", x, .526, 4, .595, .816, 1.48, "#A67043")
-    b.box("lecturepanel", x+.318, .565, 4, .04, .633, 1.204, "#C68F54")
-    b.box("lecterntop", x, .965, 4, .71, .071, 1.65, EDGE, bevel=.015, solid=True)
+    b.box("consolebase", x, .06, 4, .66, .12, 1.572, "#80827D")
+    b.box("lectern", x, .526, 4, .595, .816, 1.48, "#D0C9B6")
+    b.box("lecturepanel", x+.318, .565, 4, .04, .633, 1.204, "#DDE0D2")
+    b.box("lecterntop", x, .965, 4, .71, .071, 1.65, "#B48858", bevel=.015, solid=True)
+    b.box("rim", x+.329, 1.025, 4, .043, .078, 1.64, "#B68958", bevel=.007)
     for z in (3.288, 4.712):
         b.box("silvertrim", x+.306, .526, z, .022, .816, .027, "#D4BA8B")
     b.box("monitorfoot", x+.022, 1.018, 3.568, .179, .035, .315, DARK)
     b.box("monitorarm", x+.024, 1.113, 3.568, .038, .182, .047, DARK)
     b.box("monitor", x+.025, 1.244, 3.568, .046, .272, .485, INK, bevel=.009)
     b.box("display", x, 1.244, 3.568, .007, .237, .443, "#3C5C67")
-    _books(b, rng, x+.097, 1.001, 4.485, 4)
+    # 讲义朝向老师，讲桌一角放木制粉笔盒、板擦和几册教辅。
+    with b.finish('paper'):
+        stationery.pile(b, rng, (x+.081, 1.001, 4.48), 3, notebook=True, facing=pi)
+        stationery.spread(b, stationery.frame(x-.17, 1.001, 4.09, pi-.054), 6, .33, .24, True)
+        stationery.pen(b, rng, stationery.frame(x-.157, 1.001, 4.308, .23), '#A53A32')
+    b.box('chalk caddy', x+.15, 1.048, 3.32, .227, .094, .136, '#B28955', bevel=.006)
+    b.box('chalk caddy lining', x+.15, 1.095, 3.32, .21, .003, .119, '#634637')
+    for i in range(4):
+        b.box('board eraser', x+.073+i*.048, 1.129, 3.32, .038, .079, .097,
+              ('#61816B', '#859879')[i%2], bevel=.006)
+        b.box('felt', x+.053+i*.048, 1.129, 3.32, .008, .074, .093, '#434744')
     b.rod("micstem", (x+.285, 1.001, 4.04), (x+.174, 1.316, 4.04), .009, DARK)
     b.rod("mic", (x+.186, 1.316, 4.04), (x+.094, 1.341, 4.04), .024, INK)
 
 
-def _student(b, rng, x, z, index):
-    # 双柱钢制桌架及面向学生的敞口书斗
-    top = rng.choice(("#E3D8BB", "#F1E9D5", "#D8CFBC", "#E4DDD1"))
-    b.box("desk", x, .749, z, .431, .033, .599, top, bevel=.006)
-    b.box("edging", x, .725, z, .424, .017, .595, "#827E72")
-    b.box("tray", x-.006, .575, z, .362, .019, .532, METAL)
-    b.box("modesty", x-.179, .65, z, .018, .136, .532, METAL)
-    for side in (-1, 1):
-        dz = z+side*.255
-        b.box("traywall", x-.006, .65, dz, .354, .136, .016, METAL)
-        b.box("deskleg", x, .307, dz, .056, .558, .033, DARK)
-        b.box("deskfoot", x, .02, dz, .394, .04, .037, DARK)
-    if index % 3 != 1:
-        b.box("textbook", x+.007, .605, z-.075, .268, .041, .224, PAPER)
-        b.box("spine", x+.145, .605, z-.075, .009, .042, .224, rng.choice(COVERS))
+def _chair(b, x, z, index):
+    """浅灰塑料椅。靠背轻微后倾，上沿有提手，腰部留六道通风槽。"""
+    shell = ('#999993', '#9D9B96', '#999B9B', '#A6A39B')[index % 4]
+    frame = '#939B9B'
+    b.box('seat', x, .438, z, .331, .031, .367, shell, bevel=.012)
+    for s in (-1, 1):
+        dz = z+.145*s
+        for t in (-1, 1):
+            foot = (x+t*.145, .015, dz+s*.012)
+            b.rod('chairleg', foot, (x+t*.108, .425, dz), .0105, frame, sides=6, caps=False, smooth=True)
+            b.box('plug', foot[0], .009, foot[2], .025, .018, .025, '#4D5556')
+        b.box('seatbrace', x, .411, dz, .304, .027, .019, frame)
+        b.rod('post', (x+.129, .405, dz), (x+.14, .619, dz), .0115, frame, sides=6, caps=False, smooth=True)
+        b.rod('rivet', (x+.144, .598, dz), (x+.156, .598, dz), .008, '#747D7F', sides=7, smooth=True)
+    b.rod('footbar', (x-.127, .198, z-.151), (x-.127, .198, z+.151), .01, frame, sides=6, caps=False, smooth=True)
 
-    # 公开课照片中可见浅灰色椅背和提手孔。轻微偏移，保证相邻两排之间没有交叠。
-    cx, cz = x+rng.uniform(.382, .405), z+rng.uniform(-.024, .024)
-    b.box("seat", cx, .438, cz, .331, .031, .367, "#858A84", bevel=.006)
-    for h, size in ((.657, .21), (.809, .034)):
-        b.box("chairback", cx+.166, h, cz, .028, size, .36, "#868B88", bevel=.006)
-    for s in (-1,1):
-        b.box("chairgrip", cx+.166, .777, cz+s*.121, .028, .03, .118, "#868B88")
-    for side in (-1, 1):
-        dz = cz+.147*side
-        b.box("chairleg", cx-.121, .214, dz, .025, .423, .025, DARK)
-        b.box("chairpost", cx+.131, .37, dz, .027, .74, .027, DARK)
-        b.box("seatbrace", cx, .405, dz, .306, .04, .033, DARK)
-    b.box("footbar", cx-.121, .145, cz, .022, .022, .316, METAL)
-    if index % 6 in (0, 3):
-        textile = rng.choice((INK, "#5D6474", "#3A6282", "#88493B"))
-        b.box("satchel", cx+.072, .567, cz, .133, .222, .262, textile, bevel=.023)
-        b.box("pouch", cx-.009, .535, cz, .04, .124, .228, METAL)
-    if index % 7 in (0, 1, 4):
-        _books(b, rng, x-.083, .766, z+.171, rng.randint(2, 6))
-    if index % 3 != 2:
-        a = rng.uniform(-.18, .18)
-        b.box("notebook", x+.035, .772, z-.078, .237, .012, .29, PAPER, angle=a)
-        b.box("crease", x+.035, .779, z-.078, .234, .002, .007, "#CABF9D", angle=a)
-        b.rod("pen", (x+.071, .785, z-.147), (x-.052, .785, z-.188),
-              .005, COVERS[index % len(COVERS)], sides=5)
-    if index % 5 == 1:
-        b.rod("flask", (x+.108, .766, z+.184), (x+.108, .98, z+.184), .039, "#86B9BE")
-        b.rod("lid", (x+.108, .98, z+.184), (x+.108, 1.006, z+.184), .041, DARK)
+    # 外轮廓圆角收肩，椭圆提手与六道细槽直接开孔，避免分段拼板的接缝。
+    contour = [(-.141, .494), (.141, .494), (.156, .507), (.18, .759),
+               (.178, .798), (.167, .818), (.144, .831), (0, .838),
+               (-.144, .831), (-.167, .818), (-.178, .798), (-.18, .759), (-.156, .507)]
+    handle = [(.072*cos(k*pi/7), .765-.027*sin(k*pi/7)) for k in range(14)]
+    holes = [[(u-.007, .546), (u-.007, .664), (u-.0035, .67), (u+.0035, .67),
+              (u+.007, .664), (u+.007, .546), (u+.0035, .54), (u-.0035, .54)]
+             for u in (-.115, -.069, -.023, .023, .069, .115)]
+    b.cut_panel([contour, handle, *holes], lambda u, h: (x+.15+(h-.49)*.093-.33*u*u, h, z-u),
+                (-.014, 0, 0), shell)
+
+
+def _schoolbag(b, rng, x, z, side, tote):
+    """把书包、帆布袋挂到并桌外侧的挂钩上。袋身宽边顺着走道。"""
+    tint = rng.choice(('#2D465D', '#516976', '#D4CAB5', '#284D65', '#345553', '#884E52'))
+    edge = '#867662' if tint == '#D4CAB5' else '#35414C'
+
+    def pt(u, y, extra=0):
+        return (x+.035+u, y, z+side*(.335+extra))
+
+    for s in (-1, 1):
+        b.rod('handle', pt(.091*s, .548), (x+.065, .688, z+side*.302),
+              .008 if tote else .012, edge, sides=5, caps=False, smooth=True)
+    if tote:
+        b.box('canvas bag', *pt(0, .391), .254, .335, .081, tint, bevel=.024)
+        b.box('top seam', *pt(0, .536), .256, .019, .085, edge)
+        for s in (-1, 1):
+            b.box('canvas strap', *pt(s*.091, .493, .041), .016, .111, .004, edge)
+        b.box('patch', *pt(0, .483, .041), .07, .023, .003, '#C1B69A')
+    else:
+        b.box('bag', *pt(0, .363), .266, .395, .097, tint, bevel=.031)
+        for s in (-1, 1):
+            b.box('webbing', *pt(s*.085, .449, .048), .017, .139, .006, edge)
+            b.box('buckle', *pt(s*.085, .413, .052), .021, .023, .009, '#657073', bevel=.003)
+        b.box('pocket', *pt(0, .303, .057), .208, .164, .051, rng.choice((tint, edge)), bevel=.019)
+        b.box('zipper', *pt(0, .351, .084), .169, .007, .005, edge)
+        b.box('zip pull', *pt(-.052, .34, .088), .008, .023, .005, '#AAB3B2')
+        b.box('tag', *pt(0, .467, .05), .055, .016, .003, '#DBCEB3')
+
+
+def _student(b, rng, x, z, index):
+    # 浅灰单人桌、钢架、桌脚防滑套和敞口书斗。
+    top = rng.choice(('#BBB6AC', '#B9B7B2', '#B2AEA7', '#BFBAB0'))
+    steel = '#AFB4B3'
+    b.box("desk", x, .753, z, .431, .025, .599, top, bevel=.008)
+    b.box("edging", x, .736, z, .423, .009, .591, '#857F74')
+    b.box("tray", x-.006, .577, z, .362, .015, .532, '#787A77')
+    b.box("modesty", x-.179, .657, z, .018, .15, .532, '#979B98')
+    for s in (-1, 1):
+        dz = z+s*.255
+        b.box("traywall", x-.006, .657, dz, .354, .15, .016, '#8F928E')
+        b.box("deskleg", x, .305, dz, .053, .558, .031, steel)
+        b.box("sleeve", x, .504, dz, .061, .137, .038, '#919998')
+        b.box("deskfoot", x, .019, dz, .398, .038, .037, steel)
+        for end in (-1, 1):
+            b.box("end cap", x+end*.19, .024, dz, .022, .037, .043, '#656867')
+    # 过道上的书包厚度计入下方的通行边界。
+    side = 1 if index % 2 else -1
+    b.box("hanger", x+.065, .713, z+side*.281, .031, .037, .029, steel)
+    b.box("hook", x+.065, .689, z+side*.298, .019, .018, .042, steel)
+    local = Random(6831+index)
+    with b.finish('personal'):
+        if index in (0, 2, 5, 7, 8, 10, 12, 15, 17, 19, 22, 24, 26, 29, 32, 33, 35, 38, 40):
+            _schoolbag(b, local, x, z, side, index in (2, 7, 12, 19, 29, 33))
+        stationery.tray(b, local, x, z)
+    _chair(b, x+rng.uniform(.35, .404), z+rng.uniform(-.027, .027), index)
+    stationery.desktop(b, x, z, index)
 
 
 def classroom(b):
@@ -218,17 +303,30 @@ def classroom(b):
         b.box("wainscot", (a+c)/2, .59, .142, c-a, 1.105, .019, "#9C9C98")
     b.box("tv case", .316, 1.794, 6.66, .127, 1.332, 2.23, INK, bevel=.024)
     b.box("tv frame", .386, 1.794, 6.66, .021, 1.238, 2.135, "#DEEAF2")
-    b.box("stand", .237, .708, 6.66, .171, 1.352, .221, METAL)
-    b.box("ceiling speaker", .308, 3.094, 4, .227, .421, .897, INK, bevel=.016)
+    # 电视下方为带托板和脚轮的双柱移动支架。
+    b.box("shelf", .314, .918, 6.66, .27, .036, 1.16, '#374047', bevel=.006)
+    for side in (-1, 1):
+        u = 6.66+side*.493
+        b.box("stand", .226, .665, u, .069, 1.217, .067, INK)
+        b.box("base", .30, .082, u, .358, .04, .063, INK)
+        for dx in (-.105, .105):
+            b.rod('wheel', (.3+dx, .039, u-.025), (.3+dx, .039, u+.025), .039, '#383F42')
+    b.box('air conditioner', 1.415, 2.908, .304, 1.102, .356, .312, '#E6E6DE', bevel=.042)
+    b.box('vent', 1.415, 2.784, .452, .943, .041, .054, '#535D5F')
+    b.box('louver', 1.415, 2.787, .482, .944, .013, .011, '#CBCCC3')
+    b.box('power', 1.827, 2.89, .462, .044, .009, .006, '#47806D')
     b.block( .297, 6.66, .352, 2.27)
     _curtains(b)
     for row, x in enumerate(ROWS_X):
         for pair, middle in enumerate(DESK_PAIRS_Z):
             for i in (0, 1):
-                _student(b, rng, x, middle+(i-.5)*.613, row*6+pair*2+i)
+                index = row*6+pair*2+i
+                # 每组同桌有厘米级前后误差，首尾均不越出原有碰撞范围。
+                shift = Random(514+index//2).uniform(-.008, .008) if 0 < row < 6 else 0
+                _student(b, rng, x+shift, middle+(i-.5)*.613, index)
     x1, x2 = ROWS_X[0]-.216, ROWS_X[-1]+.586
     for middle in DESK_PAIRS_Z:
-        b.block((x1+x2)/2, middle, x2-x1, 1.214)
+        b.block((x1+x2)/2, middle, x2-x1, 1.468)
 
     # 教室后方黑板报与值日角
     b.box("rearframe", 9.815, 1.795, 4.21, .073, 1.408, 4.15, EDGE)

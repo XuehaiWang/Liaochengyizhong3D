@@ -267,18 +267,20 @@ async function loadBuilding(id){
  const group=new T.Group(),materials=new Map(),furniture=[],lights=[],doors=[];
  const [ox,,oz]=sitePlan[{zhumeng:'build',zhuimeng:'chase',yuanmeng:'yuanN'}[id]];
  group.name=data.name||'筑梦楼';group.position.set(ox,0,oz);
- const fade={value:0};
+ const fade={value:0},daily={value:1};
+ let deskShadows;
  function material(key,part){
   const hall=key==='terrazzo';
   const brushed=key==='metal'&&(part==='lift'||part==='wc');
   const wet=(part==='men'||part==='women'||part==='basin')&&(key==='tile'||key==='metal');
   const stairs=key==='matte'&&/^stairs[013]$/.test(part);
-  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||hall)?part+'_'+key:key;
+  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||part==='clock'||hall)?part+'_'+key:key;
   if(materials.has(id))return materials.get(id);
   const pane=key==='glass',lit=key==='light';
   const m=lit?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}):new T.MeshLambertMaterial({
    vertexColors:true,transparent:pane,opacity:pane?.88:1,depthWrite:!pane
   });
+  const desks=part==='desks';
   if(!lit){
    const contact=hall?hallContact(data.size,nav.blocks[part==='ground'?0:1]):null;
    m.customProgramCacheKey=()=>'zhumeng_'+id;
@@ -360,7 +362,9 @@ async function loadBuilding(id){
        float litArea=smoothstep(.0,.1,projectedX)*(1.-smoothstep(9.9,10.,projectedX));
        float direct=litArea*sash*(.4+.6*mullion)*smoothstep(.89,1.12,projectedY)*(1.-smoothstep(2.96,3.11,projectedY));
        diffuseColor.rgb*=.82+.32*exp(-distanceToWindow*.39);
-       diffuseColor.rgb+=mix(vec3(.40,.30,.16),vec3(.52,.21,.064),dusk)*direct*indoor;
+       // 桌椅和书本保留墨色，窗边直射光随表面朝向和反照率变化。
+       ${desks?`diffuseColor.rgb*=(1.+mix(vec3(.44,.345,.215),vec3(.83,.42,.18),dusk)*direct*indoor*(.38+.62*n.y));`:
+       `diffuseColor.rgb+=mix(vec3(.40,.30,.16),vec3(.52,.21,.064),dusk)*direct*indoor;`}
        diffuseColor.rgb*=.80+.20*smoothstep(.0,.8,p.y+.26);
       `:'')+`
       if(study>0.){
@@ -373,6 +377,9 @@ async function loadBuilding(id){
      `).replace('#include <opaque_fragment>',`
        outgoingLight+=diffuseColor.rgb*indoor*(1.-.48*study)*mix(vec3(.292,.278,.248),vec3(.46,.38,.31),dusk);
        #include <opaque_fragment>`)
+    // 两段都紧接顶点色注入。让印刷面先着色，再投下桌板和书斗的阴影。
+    if(desks&&key!=='paper'&&deskShadows)shadeDeskTops(s,deskShadows,daily);
+    if(m.map)printStudyMaterials(s,daily)
    }
   }
   materials.set(id,m);return m
@@ -389,6 +396,7 @@ async function loadBuilding(id){
   if(primitives.length!==1||!data.parts[part]||a.COLOR_0==null)throw Error('请同步构建模型和清单 '+name);
   let geo=new T.BufferGeometry().setIndex(attr(item.indices));
   geo.setAttribute('position',attr(a.POSITION));geo.setAttribute('normal',attr(a.NORMAL));geo.setAttribute('color',attr(a.COLOR_0));
+  if(a.TEXCOORD_0!=null)geo.setAttribute('uv',attr(a.TEXCOORD_0));
   const mounted=part==='clock'||part==='speaker';
   if(part==='desks'||mounted)geo=shareDeskGeometry(geo);
   const kit=mounted||['desks','men','women','basin'].includes(part),all=appearances[i];
@@ -447,6 +455,8 @@ async function loadBuilding(id){
    doors.push({door,x,z,w,side})
   }
  }
+ const paper=group.getObjectByName('desks.paper'),personal=group.getObjectByName('desks.personal');
+ const clock=group.getObjectByName('clock.matte');
  const selectInstances=indoorVisibility(group);
  studyDetails(data.parts.desks.at,furniture,group);
  const chooseRooms=classroomVisibility(data.parts.desks.at,furniture,ox,oz,data.level);
@@ -455,7 +465,8 @@ async function loadBuilding(id){
  if(data.signs&&typeof wingSigns==='function')wingSigns(group,data);
  scene.add(group);retireProxy(id);
  renderer.shadowMap.needsUpdate=true;
- return {data,group,nav,roomAt:classroomEnclosures(group),update(pos,inside,showKit,foot,view=null,room=null){
+ return {data,group,nav,roomAt:classroomEnclosures(group),update(pos,inside,showKit,foot,view=null,room=null,lecture=false){
+  daily.value=lecture?0:1;
   selectInstances(view,room);
   const X=pos.x-ox,Z=pos.z-oz;
   const t=inside?nav.entranceMix(X,Z,foot):0;
@@ -477,7 +488,7 @@ async function loadBuilding(id){
   if(inside&&showKit)chooseRooms(X,Z,pos.y,view||camera);
   for(const {mesh:m,slots,shown} of batches){
    let count=0,dirty=false;
-   if(inside&&showKit)for(const slot of slots){
+   if(inside&&showKit&&(!lecture||m!==personal))for(const slot of slots){
     const {point,matrix,room}=slot;
     if(room&&!room.visible||Math.abs(point.y-pos.y)>2.7||Math.hypot(point.x-X,point.z-Z)>17)continue;
     if(shown[count]!==slot){
@@ -487,6 +498,15 @@ async function loadBuilding(id){
    }
    m.visible=count>0;m.count=count;
    if(dirty)m.instanceMatrix.needsUpdate=true
+  }
+  // 只在首次能看到一间陈设教室时绘制图集。室外游览和空教室不分配两张大画布。
+  if(!deskShadows&&paper?.visible&&personal){
+   deskShadows=deskContact(paper.geometry,personal.geometry);
+   const map=studyAtlas();
+   for(const mesh of [paper,personal,clock]){
+    if(!mesh?.geometry.attributes.uv)continue;
+    mesh.material.map=map;mesh.material.needsUpdate=true
+   }
   }
  }}
 }

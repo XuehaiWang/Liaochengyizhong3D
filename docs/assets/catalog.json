@@ -26,7 +26,7 @@
       "title": "筑梦楼、追梦楼与圆梦楼 Blender 构件",
       "paths": ["modeling/build.py", "modeling/wing_build.py", "modeling/geometry.py", "modeling/zhumeng/*.py", "modeling/wings/*.py", "web/assets/zhumeng/*.glb", "web/assets/zhumeng/manifest.json", "web/assets/zhuimeng/*.glb", "web/assets/zhuimeng/manifest.json", "web/assets/yuanmeng/*.glb", "web/assets/yuanmeng/manifest.json"],
       "build": "node tools/model.mjs",
-      "usage": "由本项目的 Python 几何脚本生成网页模型。筑梦楼三、四层及追梦楼、圆梦楼四层的相对分区参考校方考场图。走廊方向由校友补充。尺寸、门位、通道和家具为示意。",
+      "usage": "由本项目的 Python 几何脚本生成网页模型。筑梦楼三、四层及追梦楼、圆梦楼四层的相对分区参考校方考场图。走廊方向由校友补充。课桌及用品参考老校区班级和公开课照片，书页、封面、课表和板书由项目自绘。尺寸、门位、通道和座位数量为示意。",
       "status": "pending",
       "review": "由维护者明确模型源文件与导出资源的许可和署名方式。"
     },
@@ -53,9 +53,12 @@
         "docs/assets/preview/courtyard.jpg",
         "docs/assets/preview/stairs.jpg",
         "docs/assets/preview/classroom.jpg",
+        "docs/assets/preview/desk.jpg",
         "docs/assets/preview/pool.jpg",
         "docs/assets/preview/track.jpg",
         "docs/assets/preview/gate.jpg",
+        "polish/未修复/一中运河桥的拱形与石栏/媒体/桥侧现状.jpg",
+        "polish/未修复/教室日常座位与桌面摆放/媒体/后排看课桌.jpg",
         "polish/未修复/筑梦楼东门匾额题字/媒体/东门现状.jpg",
         "polish/未修复/行知楼南廊是否封窗/媒体/南廊现状.jpg",
         "polish/已修复/栋梁大道两侧门厅朝向/媒体/追梦楼西北角.jpg",
@@ -120,6 +123,20 @@
       "review": "公开前核对影像使用条件及参照影像估算的尺寸能否公开，必要时以独立测量或获准资料替换。"
     },
     {
+      "id": "canal-bridge",
+      "kind": "reference",
+      "title": "聊城一中运河桥条目、2020 年交通通告及附近河段图集",
+      "sources": [
+        "https://meta.librarydata.cn/bookview?gid=150835020220000207&sid=150810020220000001&vol=001",
+        "https://liaocheng.iqilu.com/lcminsheng/2020/0630/4578332.shtml",
+        "https://liaocheng.iqilu.com/lcsh/lyys/2023/1129/5556922.shtml",
+        "https://www.sohu.com/a/568760770_121218495",
+        "https://finance.sina.cn/2022-06-15/detail-imizirau8626499.d.html"
+      ],
+      "usage": "核对重建时的桥长、桥宽、跨度和材质，参考路口标线及附近水岸景观。未将报道照片、底图或书页打包进漫游。",
+      "status": "local-only"
+    },
+    {
       "id": "campus-videos",
       "kind": "reference",
       "title": "校园回忆、航拍及运动会视频",
@@ -139,7 +156,10 @@
         "https://lcsjyy.lcedu.cn/player/data1/2025/6/6/10/5/d37ca29a26314d44a09af715eb475a08/ea77da5c5b3377430252f6169c4fe467.png",
         "https://lcsjyy.lcedu.cn/player/data1/2025/6/30/10/8/d37ca29a26314d44a09af715eb475a08/7a34ef32b55a9bcf8d8f61cae3cee193.png",
         "https://lcsjyy.lcedu.cn/player/uploads/post/2024/05/16/1715823419578726.png",
+        "https://lcsjyy.lcedu.cn/index.php?r=space/school/portal/content/view&sid=0270c22d12484b819e0e9a02855040d1&cid=2548225&id=952495",
         "https://lcsjyy.lcedu.cn/player/uploads/post/2024/10/18/1729238454645503.png",
+        "https://lcsjyy.lcedu.cn/player/uploads/post/2024/10/18/1729238467815101.png",
+        "https://lcsjyy.lcedu.cn/player/uploads/school/album/2021/0816/167/611a234d6b305.jpg",
         "https://lcsjyy.lcedu.cn/player/uploads/school/album/2022/1226/139/63a953f94f8e4.jpg",
         "https://lcsjyy.lcedu.cn/player/uploads/school/album/2022/1226/171/63a954000d728.jpg",
         "https://lcsjyy.lcedu.cn/player/uploads/school/album/2022/1226/251/63a9540663561.jpg",
@@ -149,7 +169,18 @@
         "https://lcsjyy.lcedu.cn/player/data1/2025/6/6/10/5/d37ca29a26314d44a09af715eb475a08/477f6e1c2491e8a2852c6eaa2089ce34.png",
         "https://lcsjyy.lcedu.cn/player/data1/2025/6/30/10/10/d37ca29a26314d44a09af715eb475a08/fb8c8ad53be9d210e0a420dd0c6da22d.png"
       ],
-      "usage": "辅助辨认楼名、相对分区、窗框、墙面、屋檐和出入口。原件不随项目分发。",
+      "usage": "辅助辨认楼名、相对分区、窗框、墙面、屋檐和出入口。公开课配图用于核对座椅、桌面、过道、屏幕和墙裙。原件不随项目分发。",
+      "status": "local-only"
+    },
+    {
+      "id": "classroom-grade-albums",
+      "kind": "reference",
+      "title": "老校区年级组的班级活动图集与作业检查记录",
+      "sources": [
+        "https://www.meipian.cn/3g2szed9",
+        "https://www.meipian.cn/418u1gop"
+      ],
+      "usage": "核对并桌、书摞与笔筒、挂袋、敞口书斗、前后墙及讲桌。作业检查文字用于核对数学和物理错题本。仅记录观察结果，未采用人物、姓名或照片贴图。",
       "status": "local-only"
     }
   ]

@@ -20,7 +20,7 @@ test('三楼挂钟、音箱及课桌各复用一套网格，独立挂件没有�
 for(const b of buildings){
   const {group,data}=b,rooms=data.parts.desks.at;
   test(group.name+'钟面和高低音单元保持正圆，墙上安装位置不随宽高修正移动',()=>{
-    for(const [name,offsets] of [['clock',[6.52]],['speaker',[.751,7.249]]]){
+    for(const [name,offsets] of [['clock',[4.31]],['speaker',[.751,7.249]]]){
       const {geometry}=mesh(b,name);
       const p=geometry.attributes.position;
       // 在表圈和喇叭压圈上各取一圈，核对中心与半径。

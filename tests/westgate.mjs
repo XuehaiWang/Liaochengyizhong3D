@@ -12,6 +12,20 @@ const plan=runInNewContext(read('plan.js')+'\nwestGatePlan');
 const glb=read('assets/westgate/westgate.glb');
 const meta=JSON.parse(read('assets/westgate/manifest.json'));
 
+test('从教室起步时不预取西门，回到室外接近西门时只请求一次',()=>{
+ const requests=[];
+ const update=runInNewContext(read('outdoor/west-gate.js')+'\nupdateWestGate',{
+  loadModelData:id=>{requests.push(id);return new Promise(()=>{})}
+ });
+ const room={x:40,y:10,z:114};
+ update(room,true);
+ update({x:250,y:45,z:115},false);
+ assert.deepEqual(requests,[]);
+ update(room,false);
+ update({x:-60,y:1.7,z:0},false);
+ assert.deepEqual(requests,['westgate']);
+});
+
 test('西门导出、碰撞轮廓和校园总图使用同一组位置',()=>{
  assert.equal(createHash('sha256').update(glb).digest('hex'),meta.sha256);
  assert.equal(meta.bytes,glb.length);

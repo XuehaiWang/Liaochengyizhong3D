@@ -1,5 +1,5 @@
 // 仅更新文档插图时使用，需要 Chrome、Playwright 和 Sharp。
-// 先用 node build.mjs 生成离线页，再运行 node tools/readme-media.mjs。
+// 先用 node build.mjs 生成离线页。只更新教室照片时运行 node tools/readme-media.mjs classroom desk。
 import {mkdir, writeFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 
@@ -10,9 +10,13 @@ const tour = new URL('../聊城一中老校区漫游.html', import.meta.url);
 const output = new URL('../docs/assets/preview/', import.meta.url);
 const photos = [
   ['campus', ''], ['garden', 'globe'], ['bridge', 'entries'], ['buildings', 'yards'],
-  ['courtyard', 'yuancourt'], ['stairs', 'stairs'], ['classroom', 'classroom'],
+  ['courtyard', 'yuancourt'], ['stairs', 'stairs'], ['classroom', 'classroom'], ['desk', 'desk'],
   ['pool', 'pool'], ['track', 'trackrail', 1], ['gate', 'gate', 1]
 ];
+const requested = new Set(process.argv.slice(2));
+for (const name of requested) {
+  if (!photos.some(([id]) => id === name)) throw Error('没有这个静帧机位 ' + name);
+}
 const shots = [
   ['gate', '西门校名墙', 18], ['avenue', '栋梁大道', 18],
   ['chasecorridor', '追梦楼 · 南廊', 16], ['chaseclass', '追梦楼 · 二层教室', 18],
@@ -91,21 +95,24 @@ try {
   }
   const files = new Map();
   for (const [name, key, light = 0] of photos) {
+    if (requested.size && !requested.has(name)) continue;
     const image = await capture({key, light});
     files.set(name + '.jpg', await image.jpeg({quality: 88, mozjpeg: true}).toBuffer());
   }
-  const width = 704, pageHeight = 396, delay = [], pixels = [];
-  for (const [index, [key, caption, frames, light = 0]] of shots.entries()) {
-    for (let i = 0; i < frames; i++) {
-      const image = await capture({key, light, caption, index, count: shots.length, t: i / (frames - 1)});
-      pixels.push(await image.resize(width, pageHeight).removeAlpha().raw().toBuffer());
-      delay.push(i === frames - 1 ? 220 : 100);
+  if (!requested.size) {
+    const width = 704, pageHeight = 396, delay = [], pixels = [];
+    for (const [index, [key, caption, frames, light = 0]] of shots.entries()) {
+      for (let i = 0; i < frames; i++) {
+        const image = await capture({key, light, caption, index, count: shots.length, t: i / (frames - 1)});
+        pixels.push(await image.resize(width, pageHeight).removeAlpha().raw().toBuffer());
+        delay.push(i === frames - 1 ? 220 : 100);
+      }
     }
+    const raw = {width, pageHeight, height: pageHeight * pixels.length, channels: 3};
+    files.set('campus.gif', await sharp(Buffer.concat(pixels), {raw}).gif({
+      loop: 0, delay, colours: 128, dither: .08, effort: 6, interFrameMaxError: 17, interPaletteMaxError: 1
+    }).toBuffer());
   }
-  const raw = {width, pageHeight, height: pageHeight * pixels.length, channels: 3};
-  files.set('campus.gif', await sharp(Buffer.concat(pixels), {raw}).gif({
-    loop: 0, delay, colours: 128, dither: .08, effort: 6, interFrameMaxError: 17, interPaletteMaxError: 1
-  }).toBuffer());
   await mkdir(output, {recursive: true});
   for (const [name, bytes] of files) {
     await writeFile(new URL(name, output), bytes);

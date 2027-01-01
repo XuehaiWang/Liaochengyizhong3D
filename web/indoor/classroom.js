@@ -87,7 +87,9 @@ function fitLessonArtwork(shader){
 
 function studyDetails(parts,furniture,group){
  function sheets(name,map,panels,opacity=1){
-  const mat=new T.MeshBasicMaterial({map,vertexColors:true,transparent:true,depthWrite:false,opacity,polygonOffset:true,polygonOffsetFactor:-1});
+  // 桌面软影离木面已有 1 mm，按视角偏移深度会使它从斜上方透过薄讲义。
+  const mat=new T.MeshBasicMaterial({map,vertexColors:true,transparent:true,depthWrite:false,opacity,
+   polygonOffset:true,polygonOffsetFactor:name==='shadows'?0:-1,polygonOffsetUnits:-1});
   const geometry=classroomPanels(panels,map.image,name);
   if(geometry.attributes.panelFit)mat.onBeforeCompile=fitLessonArtwork;
   const slots=[],mesh=new T.InstancedMesh(geometry,mat,parts.length);
@@ -206,7 +208,7 @@ function studyDetails(parts,furniture,group){
   shader.fragmentShader=varying+shader.fragmentShader.replace('#include <map_fragment>',`
    if(mounting.z>0.){
     float z=mounting.x,y=mounting.y,ratio=mounting.z;
-    float dial=length(vec2((z-6.52)*ratio-.012,y-2.838));
+    float dial=length(vec2((z-4.31)*ratio-.012,y-2.838));
     float dz=min(abs(z-.751),abs(z-7.249))*ratio;
     float cabinet=length(max(vec2(dz-.136,abs(y-2.742)-.225),vec2(0.)));
     float shade=.46*(1.-smoothstep(.205,.292,dial))+.35*(1.-smoothstep(.0,.135,cabinet));
@@ -313,7 +315,9 @@ function lecternShade(c){
  }
  // 尺寸来自 study.py 的底座、书本、话筒和显示器。
  shade(1.342,3.568,.175,.31,9,.97);
- shade(1.417,4.485,.17,.137,14,.98);
+ shade(1.401,4.48,.215,.151,14,.98);
+ shade(1.15,4.09,.22,.30,7,.82);
+ shade(1.47,3.32,.213,.119,10,.95);
  shade(1.605,4.04,.015,.015,6,.86);
  c.restore()
 }
@@ -329,8 +333,9 @@ function sameColumn(a,b){
 }
 function shareDeskGeometry(geometry){
  for(const previous of deskGeometryCache){
-  if(sameColumn(geometry.index,previous.index)&&['position','normal','color'].every(k=>
-    sameColumn(geometry.attributes[k],previous.attributes[k])))return previous
+  const a=geometry.attributes,b=previous.attributes;
+  if(sameColumn(geometry.index,previous.index)&&Object.keys(a).length===Object.keys(b).length&&
+     Object.keys(a).every(k=>b[k]&&sameColumn(a[k],b[k])))return previous
  }
  deskGeometryCache.push(geometry);return geometry
 }

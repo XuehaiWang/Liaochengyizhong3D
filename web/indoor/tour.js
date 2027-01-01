@@ -9,6 +9,8 @@ const Zhu=(()=>{
  };
  const routes={
   ...classrooms,
+  desk:classrooms.classroom,
+  openclass:classrooms.classroom,
   corridor:['zhumeng',0,68.1,9.65,20,9.65,-.038],
   stairs:['zhumeng',0,41.85,9.96,40.4,3.68,.13],
   washroom:['zhumeng',2,68.60,6.45,68.44,2.35,-.104,true],
@@ -22,7 +24,7 @@ const Zhu=(()=>{
  };
  const roomName={classroom:'教室',unknown:'用途待核',men:'男卫生间',women:'女卫生间',computerExam:'机考考场区域',lobby:'南门厅',stairs:'楼梯间',hall:'东西走廊'};
  const buildings={},failed=new Set();
- let current,pending,foot=0,kit=false,mapPoint,entry,drawnPlan,drawnFloor,drawnX,drawnZ,drawnYaw,drawnOpen,drawnFoot;
+ let current,pending,foot=0,kit=false,lecture=false,seat,mapPoint,entry,drawnPlan,drawnFloor,drawnX,drawnZ,drawnYaw,drawnOpen,drawnFoot;
  let planSummary,planHint;
  const inView=()=>mode==='walk'&&!!current&&foot>.04;
  // 临时提示借用平面图标题行，不把窄屏上的面板向下撑到摇杆上。
@@ -36,7 +38,7 @@ const Zhu=(()=>{
  }
  function reset(){
   indoorNotice();
-  current=null;foot=0;kit=false;pending=null
+  current=null;foot=0;kit=false;lecture=false;pending=null
  }
  function setKit(value){
   if(!current)return;
@@ -49,18 +51,26 @@ const Zhu=(()=>{
    pos.x=ox+dest.x;pos.z=oz+dest.z;
    indoorNotice('已移至空位并开启陈设')
   }
+  if(!value&&selected===deskLens){selected=-1;lens=0;ui()}
   kit=value;changed=true
  }
- function land(b,i,x,z,yaw,pitch,fit){
+ function land(b,i,x,z,yaw,pitch,fit,seated=null){
   const h=b.nav.floors[i];
   if(b.nav.height(x,z,h,fit)!==h){toast('这里暂时无法落脚');return}
   indoorNotice();
   pending=null;switchList(false);stopInput();closeMenus();animated=null;
-  lens=0;selected=-1;study=null;atHome=false;mode='walk';
+  seat=seated;lens=seat?1:0;leavingShot=false;selected=seat?deskLens:-1;study=null;atHome=false;mode='walk';
   current=b;foot=h;kit=fit;
   pos.set(b.ox+x,h+1.64,b.oz+z);
   camPitch=pitch;camYaw=yaw;ui();paintPlan()
  }
+ function showClassroom(b,i,x,z,seated){
+  const room=b.plan&&indoorZoneAt(b.plan,i,x,z);
+  if(room?.kind!=='room'){toast('这间教室的位置还需核对');return}
+  const view=classroomView(room,seated);
+  land(b,i,view.x,view.z,view.yaw,view.pitch,true,view.seat)
+ }
+ const atDesk=()=>selected===deskLens&&lens>0&&!leavingShot;
  function go(key){
   if(key==='east'){
    jump(24,true);
@@ -69,12 +79,12 @@ const Zhu=(()=>{
   }
   if(!Object.hasOwn(routes,key))return false;
   const [id,i,x,z,tx,tz,pitch,fit=false]=routes[key],b=buildings[id];
-  if(b&&Object.hasOwn(classrooms,key)){
-   const room=b.plan&&indoorZoneAt(b.plan,i,x,z);
-   if(room?.kind!=='room'){toast('这间教室的位置还需核对');return true}
-   const view=classroomView(room);
-   land(b,i,view.x,view.z,view.yaw,view.pitch,true)
-  }else if(b)land(b,i,x,z,Math.atan2(tx-x,z-tz),pitch,fit);
+  if(b&&(Object.hasOwn(classrooms,key)||key==='openclass'||key==='desk')){
+   lecture=key==='openclass';
+   showClassroom(b,i,x,z,key==='desk')
+  }else if(b){
+   land(b,i,x,z,Math.atan2(tx-x,z-tz),pitch,fit)
+  }
   else if(failed.has(id))toast(names[id]+'暂时无法加载');
   else{pending=key;closeMenus();toast('正在加载'+names[id])}
   return true
@@ -200,7 +210,7 @@ const Zhu=(()=>{
  }
  function update(){
   const active=inView(),room=active?current.model.roomAt(pos):null;
-  for(const b of Object.values(buildings))b.model.update(pos,active&&b===current,kit,foot,active?camera:null,room);
+  for(const b of Object.values(buildings))b.model.update(pos,active&&b===current,kit,foot,active?camera:null,room,lecture);
   entry=!active&&mode==='walk'?nearest():null;
   setHidden($('#inside'),!active);
   setHidden($('#entry'),!entry);
@@ -222,6 +232,10 @@ const Zhu=(()=>{
   setText($('#roomSource'),evidence);
   setPressed($('#kit'),kit);
   setText($('#kit'),kit?'陈设示意 · 开':'陈设示意 · 关');
+  setHidden($('#deskSetting'),!kit||!(wing?region?.kind==='room':nav.room(x,z,foot)==='classroom'));
+  setText($('#seat'),atDesk()?'回到后排':'坐到窗边');
+  setPressed($('#daily'),!lecture);
+  setPressed($('#lecture'),lecture);
   setText($('#placeName'),'地点导航');
   setHidden($('#floorPlan'),!current.plan);
   paintPlan(stair);
@@ -239,6 +253,13 @@ const Zhu=(()=>{
    if(west){pos.x=entry.ox+2.9;camYaw=pi*.5}
   };
   $('#kit').onclick=()=>setKit(!kit);
+  $('#seat').onclick=()=>{
+   if(!inView()||!kit)return;
+   const {nav,ox,oz}=current;
+   showClassroom(current,nav.floor(foot),pos.x-ox,pos.z-oz,!atDesk())
+  };
+  $('#daily').onclick=()=>{lecture=false;changed=true};
+  $('#lecture').onclick=()=>{lecture=true;changed=true};
   $('#exitBuilding').onclick=()=>{
    const [outside,key]={zhumeng:[24,'east'],zhuimeng:[9,'chase'],yuanmeng:[8,'yuan']}[current.id];
    jump(outside,true);history.replaceState(null,'','#'+key)
@@ -266,5 +287,5 @@ const Zhu=(()=>{
    }
   }))
  }
- return {init,reset,inView,go,step,update,cameraReach,floorY,get ready(){return Object.keys(buildings).length===3},get height(){return foot},get kit(){return kit}}
+ return {init,reset,inView,go,step,update,cameraReach,floorY,get ready(){return Object.keys(buildings).length===3},get height(){return foot},get kit(){return kit},get seat(){return seat}}
 })();

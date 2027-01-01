@@ -30,7 +30,7 @@ function checkModel(data, bytes) {
   assert.deepEqual([...g.scenes[g.scene].nodes].sort((a,b) => a-b), g.nodes.map((_,i) => i));
   for (const a of g.accessors) {
     const view = g.bufferViews[a.bufferView];
-    const lanes = {SCALAR:1, VEC3:3, VEC4:4}[a.type];
+    const lanes = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4}[a.type];
     const width = {5121:1, 5123:2, 5125:4, 5126:4}[a.componentType];
     assert.ok(!a.sparse && !view.byteStride && view.buffer === 0 && a.count > 0);
     assert.ok((a.byteOffset ?? 0) + a.count * lanes * width <= view.byteLength);
@@ -63,6 +63,11 @@ function checkModel(data, bytes) {
     const count = g.accessors[a.POSITION].count;
     assert.ok(count > 0 && g.accessors[indices].count % 3 === 0, name);
     for (const attr of [a.NORMAL, a.COLOR_0]) assert.equal(g.accessors[attr].count, count, name);
+    if (a.TEXCOORD_0 != null) {
+      const uv = g.accessors[a.TEXCOORD_0];
+      assert.equal(uv.type, 'VEC2', name);
+      assert.equal(uv.count, count, name);
+    }
   }
   assert.deepEqual(seen, new Set(Object.keys(data.parts)));
 }

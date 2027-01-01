@@ -185,10 +185,13 @@ function indoorZoneAt(plan,i,u,v){
 
 // 以 10 × 8 米的教室模板为基准。后排桌沿和门把手之间取中点，
 // 正对课桌间的过道，右移可直接穿过后门。北侧教室旋转半周。
-function classroomView({rect:[a,b,c,d],row}){
- const s=row==='S'?1:-1;
- return {x:(s>0?a:c)+s*(c-a)*8.71/10,z:(s>0?b:d)+s*(d-b)*5.02/8,
-  yaw:-s*Math.PI/2,pitch:-.075}
+function classroomView({rect:[a,b,c,d],row},seated=false){
+ const s=row==='S'?1:-1,sx=(c-a)/10,sz=(d-b)/8;
+ const view={x:(s>0?a:c)+s*sx*(seated?4.86:8.71),z:(s>0?b:d)+s*sz*5.02,
+  yaw:-s*Math.PI/2,pitch:seated?-Math.atan2(.43,.485*sx):-.075};
+ // 窗边第三排靠过道的单桌中心在 Z=6.125-.613/2。脚下落点始终留在过道。
+ if(seated)view.seat={offset:s*sz*(5.8185-5.02),width:sz};
+ return view
 }
 
 // 卫生间和电梯只开放至走廊。沿走廊向西退开，从侧面看清门和门牌。

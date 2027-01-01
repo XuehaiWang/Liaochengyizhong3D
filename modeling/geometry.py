@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 from math import cos, sin, pi, tau
 from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
 import bpy
 
 
@@ -39,6 +40,7 @@ class Batch:
     def __init__(self):
         self.vertices, self.polys, self.colours = [], [], []
         self.smooth_faces = []
+        self.uv = {}
 
     def add(self, vertices, polygons, colour):
         start = len(self.vertices)
@@ -55,6 +57,14 @@ class Batch:
         attr = mesh.color_attributes.new(name='Color', type='FLOAT_COLOR', domain='POINT')
         attr.data.foreach_set('color', self.colours)
         mesh.color_attributes.active_color = attr
+        if self.uv:
+            # 只给需要印刷图案的网格分配 UV。图集从左上角起算，Blender 的 V 轴相反。
+            layer = mesh.uv_layers.new(name='UVMap')
+            coords = []
+            for loop in mesh.loops:
+                u, v = self.uv.get(loop.vertex_index, (0, 0))
+                coords.extend((u, 1-v))
+            layer.data.foreach_set('uv', coords)
         mesh.materials.append(surface(kind))
         return mesh
 
@@ -110,6 +120,34 @@ class Builder:
     def block(self, x, z, width, depth):
         self.blocks.append([round(p, 4) for p in (x-width/2, z-depth/2, x+width/2, z+depth/2)])
 
+    def quad(self, corners, color, uv=None):
+        """独立四边面。每角可指定一对归一化贴图坐标。"""
+        batch = self.batches[self.kind]
+        if uv is not None:
+            if len(uv) != 4:
+                raise ValueError('四边面需要四对 UV')
+            batch.uv.update(enumerate(uv, len(batch.vertices)))
+        batch.add(corners, [(0, 1, 2, 3)], color)
+
+    def cut_panel(self, loops, point, depth, color):
+        """按二维外轮廓和反向内孔挤出薄板。point 将正面坐标变换到场景。"""
+        points = [point(u, v) for loop in loops for u, v in loop]
+        n = len(points)
+        triangles = tessellate_polygon([[Vector((u, v, 0)) for u, v in loop] for loop in loops])
+        faces = triangles + [(c+n, b+n, a+n) for a, b, c in triangles]
+        i = 0
+        for loop in loops:
+            for j in range(len(loop)):
+                a, b = i+j, i+(j+1) % len(loop)
+                faces.append((a, a+n, b+n, b))
+            i += len(loop)
+        points += [tuple(a+b for a, b in zip(p, depth)) for p in points]
+        batch = self.batches[self.kind]
+        first = len(batch.polys)
+        batch.add(points, faces, color)
+        # 前后两张弧面各自平滑，孔壁与外缘仍是硬边。
+        batch.smooth_faces.extend(range(first, first+2*len(triangles)))
+
     def box(self, name, x, y, z, width, height, depth, color, *, angle=0, bevel=0, solid=False):
         if min(width, height, depth) <= 0:
             raise ValueError(f'Invalid dimensions: {self.name}/{name}')
@@ -132,7 +170,7 @@ class Builder:
                 z0 if d < 0 else z1) for a, b, d in CORNERS]
         self.batches[self.kind].add(pts, FACES, color)
 
-    def rod(self, name, start, end, radius, color, *, sides=8, caps=True):
+    def rod(self, name, start, end, radius, color, *, sides=8, caps=True, smooth=False):
         a, b = Vector(start), Vector(end)
         w = (b-a).normalized()
         u = w.orthogonal().normalized()
@@ -142,7 +180,12 @@ class Builder:
         for i in range(sides):
             j = (i+1) % sides
             faces.append((i, j, sides+j, sides+i))
-        self.batches[self.kind].add(pts, faces, color)
+        batch = self.batches[self.kind]
+        first = len(batch.polys)
+        batch.add(pts, faces, color)
+        if smooth:
+            # 圆管侧面共享法线，端面平整，导出时无需在每条棱上复制顶点。
+            batch.smooth_faces.extend(range(first+(2 if caps else 0), first+len(faces)))
 
     def loft(self, name, sections):
         """连接等点数的截面，共用环顶点以平滑过渡颜色和法线。沿 X 到 Z 绕行。"""

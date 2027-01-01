@@ -18,18 +18,18 @@ const bankWalk=west.map(([x,z],i)=>{
  const dx=q[0]-x,dz=q[1]-z,t=1.52/Math.hypot(dx,dz);
  return [x-4.83+t*dx,z+t*dz]
 });
+const westRoad=bankWalk.map(([x,z])=>[x-4.88,z]);
 const westLanding=[...west.map(([x,z])=>[x-.72,z]),...outerBank.slice().reverse().map(([x,z])=>[x+.62,z])];
 const grounds=[...outerBank,...campus.slice(0,-7)];
 const siteBounds=new T.Box2().setFromPoints(grounds.map(([x,z])=>new T.Vector2(x,z)));
 const siteCenter=siteBounds.getCenter(new T.Vector2());
 const siteRadius=Math.max(...grounds.map(([x,z])=>Math.hypot(x-siteCenter.x,z-siteCenter.y)));
 scenery();
-slab(grounds,-1.3,4.65,0xe6e6df,.4,true);
-slab(platform,-.08,1.35,0xdadfd8,.06,true);
+const bedY=canalBridge.water-.12;
+slab(grounds,bedY,5.95+bedY,0xe6e6df,.4,true);
+slab(platform,-.08,-bedY,0xdadfd8,.06,true);
 slab(campus,.002,.1,0xe6e7e1);
-const canalShape=new T.Shape([...shore,...west.slice().reverse()].map(([x,z])=>new T.Vector2(x,-z)));
-addWater(new T.ShapeGeometry(canalShape).rotateX(-pi/2).translate(0,-1.244,0),-1.244);
-
+canalWater();
 chain(grounds,.48,.32,-4.9,0xb2c1bd,true);
 // 沿用原版随机序列，保持树位不随水面细节调整。
 for(let i=0;i<230*3;i++)rnd();
@@ -67,56 +67,19 @@ function fence(pts,h=1.8,solid=false){
 fence([[-44.97,19.66],...campus.slice(-4),...campus.slice(0,-5)],1.95,true);
 const street=[[-49,-70],[-58,-34],[-62,0],[-69,30],[-90,64],[-106,109],[-122,153],[-146,210]];
 chain(street,10,.08,-.033,road,false,false);
-chain(street,.19,.02,.006,paper,false,false);
-// 运河桥。沿桥轴量纵距，横距垂直于桥轴。栏板、铺面和可走区域由此共用一套坐标。
-const pathOnBridge=(()=>{
- const L=Math.hypot(26,5),co=26/L,si=5/L,half=4.32;
- const point=(u,v)=>[-118+u*co-v*si,-5+u*si+v*co];
- const across=([x,z])=>(z+5)*co-(x+118)*si;
- // 两岸与桥栏的交点。桥口留空，岸沿不再横跨步道。
- function meet(bank,v){
-  for(let i=1;i<bank.length;i++){
-   const p=bank[i-1],q=bank[i],a=across(p),b=across(q);
-   if(v<a||v>b)continue;
-   const t=(v-a)/(b-a);
-   return {i,p:[mix(p[0],q[0],t),mix(p[1],q[1],t)]}
-  }
+// 西门与沿河路交叉口有黄色网格，边界与格距按路宽示意。
+chain([...street.slice(0,2),[-61.32,-5.76]],.16,.018,.012,paper,false,false);
+chain([[-63.34,5.76],...street.slice(3)],.16,.018,.012,paper,false,false);
+{
+ const a=5.65,grid=(x,z)=>[-62+x-z*.17,z],yellow=0xe7b34a;
+ chain([grid(-a,-a),grid(a,-a),grid(a,a),grid(-a,a)],.17,.018,.057,yellow,true,false);
+ for(const s of [-1,1])for(let i=-4;i<=4;i++){
+  const d=i*2*a/5,x=Math.max(-a,d-a),X=Math.min(a,d+a);
+  strip(...grid(x,s*(x-d)),...grid(X,s*(X-d)),.105,.014,.055,yellow,false)
  }
- const start=meet(shore,-half),end=meet(shore,half);
- const north=shore.slice(0,start.i).concat([start.p]),south=[end.p,...shore.slice(end.i)];
- for(const bank of [north,south]){
-  chain(bank,1.02,.23,-.045,paper);
-  fence(bank,1.05)
- }
- // 远岸只作环境示意，桥面向西补到岸边。
- const farA=meet(west,-half),farB=meet(west,half);
- approx(()=>{
-  slab([...west,...outerBank.slice().reverse()],-.003,1.32,0x95aa82,0,false);
-  chain(bankWalk,3.46,.043,.007,trim,false,false);
-  chain(bankWalk,3.12,.046,.013,stone,false,false);
-  for(const bank of [west.slice(0,farA.i).concat([farA.p]),[farB.p,...west.slice(farB.i)]])
-   chain(bank,.84,1.24,-.602,plaster);
-  strip(...point(-6.1,0),...point(-2.7,0),9.27,.076,-.029,stone,false)
- });
- // 连续桥板托住两侧栏杆。压条与铺装错开高度，防止闪动。
- strip(...point(-3.2,0),...point(L+1.2,0),9.42,1.25,-.695,white);
- strip(...point(-3.2,0),...point(L+1.2,0),8.26,.086,-.045,stone);
- for(const side of [-1,1]){
-  const a=side<0?farA.p:farB.p,b=side<0?start.p:end.p;
-  const head=point(L,side*half);
-  fence([a,head],1.06);
-  strip(...a,...head,.52,.092,.022,trim);
-  for(const [x,z] of [a,b]){
-   box(x,.16,z,.56,.34,.56,plaster);
-   box(x,.325,z,.59,.061,.59,stone);
-   box(x,.77,z,.397,.91,.397,white);
-   box(x,1.23,z,.52,.096,.52,trim)
-  }
- }
- for(const u of [0,L-2.43])strip(...point(u,-4.1),...point(u,4.1),.048,.027,.002,slate,false);
- return [point(-6.1,-4.1),point(L+1.2,-4.1),point(L+1.2,4.1),point(-6.1,4.1)]
-})();
-pad(-78,0,33,10,stone,-.008);pad(-53,0,15,21,stone,-.022);
+}
+const pathOnBridge=buildCanal();
+pad(-78,0,33,10,road,-.008);pad(-53,0,15,21,stone,-.022);
 areaRoad(-26,0,78,9.4);
 areaRoad(0,72,10.2,153.4);
 areaRoad(buildLane.east/2,131,buildLane.east,8.4);
@@ -156,14 +119,19 @@ function branchTip(x,y,z,a,d,h,fit){
   const segment=batch('twig',mid.x,mid.y,mid.z,r,delta.length(),r,bark,0,false,new T.Quaternion().setFromUnitVectors(up,delta.normalize()),'twigs');
   if(fit)segment.premultiply(fit)
  }
- const root=v(x,y,z);
+ const root=v(x,y,z),R=motifSeed((x*389+z*215+y*995)|0);
  for(let i of [-1,1]){
-  let turn=a+i*.78,crown=v(x+Math.cos(turn)*d*.62,y+h*(i>0?.84:1),z+Math.sin(turn)*d*.62);
-  twig(root,crown,.057);
-  const fork=root.clone().lerp(crown,.74);
-  for(let j of [-1,1]){
-   const end=v(crown.x+d*.47*Math.cos(turn+j),crown.y+h*(.25+.19*j),crown.z+d*.47*Math.sin(turn+j));
-   twig(fork,end,.025)
+  const turn=a+i*(.56+.63*R()),reach=d*(.38+.30*R()),rise=h*(.64+.41*R());
+  const crown=v(x+Math.cos(turn)*reach,y+rise,z+Math.sin(turn)*reach);
+  const fork=root.clone().lerp(crown,.41+.21*R());
+  fork.x+=Math.sin(turn)*d*.12;fork.z-=Math.cos(turn)*d*.12;
+  twig(root,fork,.058);twig(fork,crown,.033);
+  for(const j of [-1,1]){
+   const q=turn+j*(.69+.63*R()),len=d*(.22+.20*R());
+   const end=v(crown.x+len*Math.cos(q),crown.y+h*(.33*R()-.1),crown.z+len*Math.sin(q));
+   twig(fork,end,.026);
+   const bud=fork.clone().lerp(end,.66);
+   twig(bud,v(bud.x+len*.5*Math.cos(q+j),bud.y+rise*.32,bud.z+len*.5*Math.sin(q+j)),.013)
   }
  }
 }
@@ -189,11 +157,17 @@ function canopyFit(x,z,r){
  const sx=Math.min(right-dx,dx-left)/reach,sz=Math.min(back-dz,dz-front)/reach;
  return new T.Matrix4().set(sx,0,0,x*(1-sx)+dx,0,1,0,0,0,0,sz,z*(1-sz)+dz,0,0,0,1)
 }
-function tree(x,z,h=10,r=3.2,form=0,clearance=0){
+function tree(x,z,h=10,r=3.2,form=0,clearance=0,willow=false){
  let bark=0x999f91,clr=[0xb9cbb7,0xc3d2be,0x97b09d,0xbacbab,0xa7bfae,0xc7d2b6][Math.floor(rnd(0,6))];
  ao(x,z,r*3.05,r*2.96,.085);
- let trunk=h*(form?.71:.61),dia=clamp(h*.019,.075,.32);
- batch('branch',x,trunk/2,z,dia,trunk,dia,bark);
+ const R=motifSeed(Math.imul(Math.round(x*100),73856093)^Math.imul(Math.round(z*100),19349663));
+ const yaw=R()*tau;
+ const trunk=h*(form?.88:.65+.058*R()),dia=clamp(h*(.017+.004*R()),.075,.32);
+ batch('trunk',x,trunk/2,z,dia,trunk,dia,bark,yaw);
+ function stem(y){
+  const [,,u,w]=trunkSection(y/trunk);
+  return [x+dia*(u*Math.cos(yaw)+w*Math.sin(yaw)),y,z+dia*(w*Math.cos(yaw)-u*Math.sin(yaw))]
+ }
  if(h>4)trunks.push([x,z,dia+.21]);
  if(form===1){
   // 常绿树按层向上收尖，枝干有轻微下垂，冬季仍然保留。
@@ -211,31 +185,42 @@ function tree(x,z,h=10,r=3.2,form=0,clearance=0){
  const point=p=>fit?v(...p).applyMatrix4(fit).toArray():p;
  let n=h>7?6:4,angle=rnd(0,tau);
  const pruned=h>11.4&&Math.abs(x)<8&&z<54;
- if(h>7){
-  const R=motifSeed((x*457+z*579)|0);
-  for(let j=0;j<4;j++){
-   const q=angle+1.53*j,toward=(u,t)=>[x+Math.cos(q)*u,h*t,z+Math.sin(q)*u];
-   const elbow=point(toward(r*.42,.48+.09*R()));
-   if(pruned)continue;
-   beam(toward(0,.34),elbow,dia*.54,bark,true);
-   beam(elbow,point(toward(r*(.56+.11*R()),.748)),dia*.36,bark,true);
-   beam(toward(dia*.96,.008),toward(0,.123),dia*.51,bark,true)
-  }
+ // 保留原有树位和冠幅的随机序列。每株的偏枝、弯折和色差另用独立种子。
+ if(willow)clr=0x748e43;
+ const spread=.88+.19*R(),tone=new T.Color(colorFor(clr));
+ function sprig(a,b,r){
+  const q=v(...b).sub(v(...a)),len=q.length(),mid=v(...a).lerp(v(...b),.5);
+  mid.addScaledVector(q.normalize(),-.21*r);
+  batch('bough',mid.x,mid.y,mid.z,r,len+.42*r,r,bark,0,true,new T.Quaternion().setFromUnitVectors(up,q))
  }
+ const leader=point([x,h*.86,z]);
+ sprig(stem(trunk),leader,dia*.25);
  for(let j=0;j<n;j++){
-  const a=j*2.4+angle,f=j===0?.06:rnd(.44,.7),dx=Math.cos(a)*r*f,dz=Math.sin(a)*r*f;
-  let top=j===0?h*.845:h*rnd(.625,.817);
-  if(pruned)top=Math.max(top,.804*h);
+  const a=j*2.4+angle+(R()-.5)*.38,f=j===0?.06:rnd(.44,.7);
+  const dx=Math.cos(a)*r*f,dz=Math.sin(a)*r*f;
+  let top=j===0?h*(.84+.055*R()):h*rnd(.625,.817);
+  if(pruned&&j)top=h*(.703+.116*R());
   if(j>0){
-   const base=h*rnd(.29,.46),tip=point([x+dx*.96,top,z+dz*.96]);
-   if(pruned){
-    const elbow=point([x+dx*.63-dz*.21,mix(base,top,.45),z+dz*.63+dx*.21]);
-    beam([x,base,z],elbow,dia*.65,bark,true);
-    beam(elbow,tip,dia*.49,bark,true)
-   }else beam([x,base,z],tip,dia*.49,bark,true)
+   const base=h*rnd(.29,.46),twist=(R()-.5)*.65,side=j%2?1:-1;
+   const limb=(reach,turn,y)=>point([x+dx*reach-dz*turn,y,z+dz*reach+dx*turn]);
+   const elbow=limb(.38+.21*R(),twist,mix(base,top,.26+.18*R()));
+   const fork=limb(.75+.32*R(),twist*.82,mix(base,top,.58+.14*R()));
+   const tip=limb(.96,0,top),w=dia*(.53+.21*R());
+   if(willow)willowTips.push([...tip,a,r,clearance]);
+   sprig(stem(base),elbow,w);
+   sprig(elbow,fork,w*.63);
+   sprig(fork,tip,w*.38);
+   if(h>7){
+    const reach=.24+.23*R(),y=mix(elbow[1],top,.57);
+    const spur=limb(.78,twist+side*reach,y);
+    sprig(elbow,spur,w*.42);
+    sprig(spur,limb(1.27,twist+side*reach*1.35,top),w*.23);
+    sprig(fork,limb(1.34,-side*reach,top*.995),w*.24)
+   }
   }
   const sz=r*(j===0?.82:rnd(.5,.79));
-  const cluster=batch('leaf'+(j%4),x+dx,top,z+dz,sz,sz*rnd(.91,1.28)*(pruned?.674:1),sz*.98,clr,a,true,null,'crown');
+  const shade=tone.clone().multiplyScalar(spread*(.76+.48*R()));
+  const cluster=batch('leaf'+(j%4),x+dx,top,z+dz,sz,sz*rnd(.91,1.28)*(pruned?.74:1),sz*(.88+.16*R()),shade.getHex(),a,true,null,'crown');
   if(fit)cluster.premultiply(fit);
   if(clearance)clearCanopy(cluster,j%4,clearance+.16*(1+Math.cos(a)));
   if(j)branchTip(x+dx*.96,top,z+dz*.96,a,r*.74,(h-top)*.84,fit)
@@ -342,6 +327,7 @@ for(let x of [8,29,52,73])lamp(x,135.2,0);
 
 
 // 运河对岸仅作环境参照。稀疏的树列留出桥口，独立种子避免牵动校内树位。
+const bankTrees=[];
 approx(()=>{
  const saved=seed;
  seed=1294;
@@ -352,8 +338,11 @@ approx(()=>{
    const u=(j+.5)/count,t=mix(z,Z,u);
    if(Math.abs(t+6)<6)continue;
    // 只收西岸低垂的叶片，避免遮住两侧步行视线。净空是漫游设计值。
-   tree(mix(x,X,u)-rnd(8.2,10.35),t,rnd(5.2,7.1),rnd(1.9,2.88),0,2.48)
+   const tx=mix(x,X,u)-rnd(1.66,2.1);
+   bankTrees.push([tx,t]);
+   tree(tx,t,rnd(7.1,9.25),rnd(2.97,3.84),0,2.65,(i+j)%3!==0)
   }
  }
  seed=saved
 });
+hangWillows();

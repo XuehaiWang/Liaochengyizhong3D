@@ -32,7 +32,9 @@ let selectedSpot=[0,0];
 // 车棚远景用较窄的视角对照视频截图。开始移动时平滑恢复步行视角。
 const parkingShot=20;
 let lens=0,leavingShot=false,study=null;
-const groundLenses={0:.964,6:.644,11:.72,20:.243};
+// 窗边座位没有室外地点编号。沿用定点取景的起步过渡和人称切换。
+const deskLens=-2;
+const groundLenses={[deskLens]:.535,0:.964,6:.644,11:.72,20:.243};
 // 对照原片的机位草图，方位与焦距由人工对画面估计。
 // 上空视角用地面目标、方位、下俯角、视距、垂直视场角描述，可继续平移缩放。
 const filmViews={
@@ -128,7 +130,9 @@ const points=[
  ['西墙 · 高校牌匾',-50.15,-10.71,-47.1,1.56,-10.71],
  ['值班室 · 西窗',-49.28,-7.62,-44.5,1.48,-8.36],
  ['值班室 · 南侧入口',-44.8,-1.9,-45.1,1.42,-6.1],
- ['西门 · 校名近景',-55.93,7.32,-46.5,1.98,9.7]
+ ['西门 · 校名近景',-55.93,7.32,-46.5,1.98,9.7],
+ ['桥上望运河',-107.3,-.45,-122,0,34],
+ ['西岸树下',-125,1,-132,3.85,22]
 ];
 const marks=[
  ['西门',-44,8,-9,0],['玻璃连廊',avenueCenter,avenueLink.deck,(avenueLink.north+avenueLink.south)/2,10],['田径场',pitchCenter[0],0,pitchCenter[1],16],['东侧停车棚',eastBay.x,3.52,eastBay.z,parkingShot],['办公楼',-5,12,-36,3],
@@ -180,11 +184,13 @@ function setFov(){
  }
  if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,1.62*oh/ow))/rad);
  if(lens){
-  const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
+  const width=groundLenses[selected]*(selected===deskLens?Zhu.seat.width:1);
+  const fit=2*Math.atan(width/Math.min(ow/oh,1.85))/rad;
+  const shotFov=selected===deskLens?clamp(fit,57,113):Math.min(fov,fit);
   fov=mix(fov,shotFov,lens*lens*(3-2*lens))
  }
  camera.aspect=ow/oh;camera.fov=fov;camera.near=(Zhu.inView()||walkView.following())?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);
- if(lens)camera.near=mix(camera.near,.53,lens);
+ if(lens&&selected!==deskLens)camera.near=mix(camera.near,.53,lens);
  camera.updateProjectionMatrix()
 }
 function direction(y=camYaw,p=camPitch){return v(Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p))}
@@ -247,12 +253,18 @@ function render(){
  const bird=mode==='orbit';
  if(bird)pos.copy(focus).addScaledVector(direction(),-distance);
  camera.position.copy(pos);camera.rotation.set(camPitch,-camYaw,0,'YXZ');
+ if(lens&&selected===deskLens){
+  // 只移动相机，脚下碰撞点留在过道。切到步行时从椅前上方退出。
+  const t=lens*lens*(3-2*lens);
+  camera.position.y-=.445*t;
+  camera.position.z+=Zhu.seat.offset*t
+ }
  walkView.apply();
  camera.updateMatrixWorld();
  const table=bird&&!study;
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);
  scene.fog.density=table?.00027:bird?.00159:.00375;
- updateWestGate(pos);
+ updateWestGate(pos,Zhu.inView());
  Zhu.update();
  horizon.visible=!table&&seasonLight!==2;
  reflectWater();
@@ -400,6 +412,10 @@ function handleKeys(dt){
 function groundPoint(x,y){
  const pp=v(x/ow*2-1,1-y/oh*2,.1).unproject(camera).sub(camera.position).normalize();
  if(pp.y>=-.0001)return;
+ // 拱顶高于两岸，低角度双击时按实际桥面落脚。
+ const deck=scene.getObjectByName('canal-deck');
+ const hit=new T.Raycaster(camera.position,pp).intersectObject(deck,false)[0];
+ if(hit)return safeSpot(hit.point.x,hit.point.z,19);
  let pt=camera.position.clone().addScaledVector(pp,-camera.position.y/pp.y);
  return safeSpot(pt.x,pt.z,19)
 }
@@ -512,12 +528,18 @@ function toggle(id){
 document.querySelectorAll('.x').forEach(el=>el.onclick=closeMenus);
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=e=>changeMode(el.dataset.mode,e));
 $('#places').onclick=()=>toggle('#directory');$('#help').onclick=()=>toggle('#about');
-const groupNames={0:'入口与北院',5:'园景与主路',8:'楼群与连廊',15:'运动区及东翼',20:'行知楼与追梦楼东侧',22:'南庭与场馆',24:'教学楼入口',26:'教室外走廊',29:'圆梦楼西侧与南庭',31:'停车棚与楼东步道',35:'运河西岸（推定）',37:'筑梦楼与球场（推定）',39:'小球场（推定）',41:'园路和跑道（推定）',44:'西门近景'};
+const groupNames={0:'入口与北院',5:'园景与主路',8:'楼群与连廊',15:'运动区及东翼',20:'行知楼与追梦楼东侧',22:'南庭与场馆',24:'教学楼入口',26:'教室外走廊',29:'圆梦楼西侧与南庭',31:'停车棚与楼东步道',35:'运河西岸（推定）',37:'筑梦楼与球场（推定）',39:'小球场（推定）',41:'园路和跑道（推定）',44:'西门近景',49:'一中运河桥'};
 for(let i=-1;i<points.length;i++){
  const l=$('#placeList');
  if(groupNames[i])l.insertAdjacentHTML('beforeend','<div class="group">'+groupNames[i]+'</div>');
  let el=document.createElement('button');
- el.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+(i===-1?'全校鸟瞰':points[i][0])+svg('go');el.onclick=()=>{jump(i);if([8,9,13,14,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48].includes(i)&&!$('#radar').classList.contains('mini'))$('#minimap').click()};l.append(el)
+ el.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+(i===-1?'全校鸟瞰':points[i][0])+svg('go');el.onclick=()=>{jump(i);if((i>=24||[8,9,13,14].includes(i))&&!$('#radar').classList.contains('mini'))$('#minimap').click()};l.append(el)
+}
+{
+ const el=document.createElement('button');
+ el.innerHTML='<b>↗</b>桥侧看石拱'+svg('go');
+ el.onclick=()=>{inspectionView('canal');history.replaceState(null,'','#canal')};
+ $('#placeList').append(el)
 }
 $('#pending').onclick=()=>{
  let on=$('#pending').getAttribute('aria-pressed')!=='true';$('#pending').setAttribute('aria-pressed',String(on));
@@ -557,6 +579,9 @@ function drawMap(){
  ctx.setTransform(mapFrame.scale,0,0,mapFrame.scale,mapFrame.x,mapFrame.y);
  const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([x,z])=>ctx.lineTo(x,z));ctx.closePath();ctx.fill()};
  poly([...shore,...west.slice().reverse()],'#bcdbd9');poly(platform,'#e7ede6');poly(campus,'#d6e3d3');poly(westLanding,'#d6e3d3');poly(pathOnBridge,'#fafaf6');
+ ctx.beginPath();ctx.strokeStyle='#b9c6c5';ctx.lineWidth=5.34;
+ for(const [x,z] of westRoad)ctx.lineTo(x,z);
+ ctx.stroke();
  ctx.beginPath();ctx.strokeStyle='#fafaf6';ctx.lineWidth=3.12;
  for(const [x,z] of bankWalk)ctx.lineTo(x,z);
  ctx.stroke();
@@ -640,6 +665,11 @@ for(const [key,view] of Object.entries(filmViews)){
 }
 // 对照页记录位置与目标（米），可附加光照编号及落叶开关。旧的六项链接沿用当前光照。
 function inspectionView(key){
+ if(key==='canal'){
+  const d=clamp(1.52*oh/ow,1,3);
+  const {cx,cz}=canalBridge;
+  key='look='+[mix(cx,-100,d),1.67+2.48*d,mix(cz,-20,d),-108,.3,0].join(',')
+ }
  if(key==='tsinghua'){
   const distance=Math.max(1.02,1.53*oh/ow);
   key='look='+(-47.2-distance)+',1.73,-9.91,-47.15,1.73,-9.91'
@@ -663,7 +693,7 @@ function openView(){
  const key=location.hash.slice(1);
  if(key==='overview'){home();return}
  if(inspectionView(key)||Zhu.go(key))return;
- const locations={walk:0,entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,courtyard:12};
+ const locations={walk:0,entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,onbridge:49,willows:50,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,courtyard:12};
  if(Object.hasOwn(locations,key)){
   treeCover(false);jump(locations[key],true);
   if(!$('#radar').classList.contains('mini'))$('#minimap').click()

@@ -100,6 +100,15 @@
   let z=6.02+i*.56;
   spread(-48.97,z,.69,.56,14,.39,.34)
  }
+ // 西岸树下的低草分段绘制，根颈和步道留空，远处与校园的花带共用简化几何。
+ const bankPick=motifSeed(2157);
+ for(const [x,z] of bankTrees){
+  for(let j=0;j<54;j++){
+   const a=tau*bankPick(),radius=.34+.42*bankPick(),h=.1+.16*bankPick();
+   const t=radius*Math.sin(a)*1.6;
+   blades.push([x+radius*Math.cos(a)-.32*t,-.004,z+t,h,a,[0x557239,0x628832,0x3c6b32][j%3]])
+  }
+ }
  const gateSeed=motifSeed(106);
  for(let j=0;j<8;j++)spread(-48.6,-13.1+j*.54,.493,.51,10,.05,.18,gateSeed);
  // 花冠、花茎和叶片各自批量绘制，茎和花共用变换，避免单片花瓣悬空。
@@ -183,7 +192,7 @@
  function collect(data,key){
   for(const p of data){
    const [x,,z]=p;
-   const sector=z>100?(x< -20?'pool':'south'):x< -14?'west':z>55?'east':z<29?'north':'middle';
+   const sector=x< -90?'bank'+Math.floor(z/60):z>100?(x< -20?'pool':'south'):x< -14?'west':z>55?'east':z<29?'north':'middle';
    if(!patches.has(sector))patches.set(sector,{green:[],pink:[],box:new T.Box3()});
    const patch=patches.get(sector);
    patch[key].push(p);patch.box.expandByPoint(v(x,0,z))
@@ -203,6 +212,7 @@
    cluster(near,pink,'stems',flowers);
    cluster(far,pink,'buds',flowers)
   }
+  if(key.startsWith('bank'))for(const m of [...near.children,...far.children])tintable(m,true);
   lod.addLevel(near,0);lod.addLevel(far,close,.035);
   lod.addLevel(new T.Group(),close+68,.04);
   scene.add(lod)

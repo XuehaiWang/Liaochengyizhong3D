@@ -7,8 +7,10 @@
 | 地点 | 已整理的依据 |
 | --- | --- |
 | 西门 | [保安亭与外墙](../modeling/README.md#西门) · [西门近景](tour.md#西门近景) · [本机题字版](../modeling/README.md#西门本机题字版) · [总装校准](../modeling/README.md#四个工程的总装) |
+| 西门外古运河 | [一中运河桥、驳岸与树木](evidence/canal.md) |
 | 栋梁大道 | [两座门厅、玻璃连廊和楼名朝向](evidence/avenue.md) |
 | 筑梦楼 | [三个入口](evidence/east-entry.md) · [楼梯与盥洗区](evidence/hall.md) · [教室排布](evidence/classroom.md) |
+| 教室陈设 | [课堂照片和公众号线索](evidence/classroom.md#课堂照片与座位) · [课桌近景](gallery.md#窗边第三排) · [核对日常座位](../polish/未修复/教室日常座位与桌面摆放/) |
 | 追梦楼、圆梦楼 | [追梦楼分区](evidence/zhuimeng.md) · [圆梦楼分区](evidence/yuanmeng.md) · [室内影像线索](evidence/indoor-media.md) |
 | 行知楼 | [折廊、屋顶与东侧小路](evidence/xingzhi.md) |
 
@@ -26,6 +28,7 @@
 | 内容 | 入口文件 |
 | --- | --- |
 | 校园总图、入口与外墙 | [平面](../web/plan.js) · [转角门厅](../web/outdoor/corner-entries.js) · [教学楼](../web/outdoor/buildings.js) · [南廊](../web/indoor/south-corridors.js) |
+| 运河与绿化 | [桥与岸线](../web/outdoor/canal.js) · [水面与倒影](../web/outdoor/landscape.js) · [树干与叶片](../web/outdoor/foliage.js) · [树位及分枝](../web/outdoor/campus.js) · [地被](../web/outdoor/planting.js) |
 | 筑梦楼 Blender 源码 | [建模说明](../modeling/README.md) · [整楼装配](../modeling/build.py) · [构件](../modeling/zhumeng/) |
 | 追梦楼与圆梦楼 | [装配](../modeling/wing_build.py) · [分区](../modeling/wings/layout.py) · [构件](../modeling/wings/shapes.py) · [室内地图](../web/indoor/wing-map.js) · [导览牌](../web/indoor/wing-signs.js) |
 | 加载、碰撞、机位 | [模型导入](../web/indoor/model.js) · [步行](../web/indoor/walk.js) · [分层漫游](../web/indoor/tour.js) · [校园导航](../web/viewer.js) |

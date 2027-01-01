@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 
 const read = file => readFileSync(new URL('../web/'+file,import.meta.url),'utf8');
-const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance}=runInNewContext(
+const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance,classroomView}=runInNewContext(
   read('indoor/walk.js')+'\n'+read('indoor/wing-map.js')+
-  '\n({BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance})'
+  '\n({BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance,classroomView})'
 );
 
 for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuanmeng','圆梦楼']]) {
@@ -18,6 +18,22 @@ for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuan
     const i=nav.floor(y),h=nav.floors[i];
     const type=[s,sx.toFixed(4),sz.toFixed(4)].join('/');
     return {point,i,h,type,room:indoorZoneAt(plan,i,...point(5,4))};
+  });
+
+  test(name+'窗边机位对准本间第三排课桌，起身落在相邻过道',()=>{
+    for(const {point,h,i,room} of classrooms){
+      const {x,z,yaw,seat}=classroomView(room,true);
+      const [u,v]=point(4.86,5.8185);
+      assert.ok(Math.hypot(x-u,z+seat.offset-v)<.001);
+      assert.ok(Math.abs(seat.width-Math.abs(point(0,1)[1]-point(0,0)[1]))<.001);
+      assert.ok((point(0,4)[0]-x)*Math.sin(yaw)>0);
+      assert.equal(nav.height(x,z,h,true),h);
+      assert.equal(nav.height(x,z+seat.offset,h,true),-1);
+      assert.equal(indoorZoneAt(plan,i,x,z+seat.offset),room);
+      const rear=classroomView(room);
+      assert.equal(nav.height(rear.x,rear.z,h,true),h);
+      assert.equal(indoorZoneAt(plan,i,rear.x,rear.z),room);
+    }
   });
 
   test(name+'教室门框、把手和讲台两侧的净空',()=>{
