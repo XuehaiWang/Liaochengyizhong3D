@@ -4,7 +4,8 @@ portal(12.7,25.5,westFace,'行知楼',8.92);
 glassLink();
 // 圆梦楼与追梦楼
 showProxy='yuanmeng';
-for(let key of ['yuanN','yuanW','yuanE'])academicBlock(key);
+for(const [key,courtSide] of [['yuanN','s'],['yuanW','e'],['yuanE','w']])academicBlock(key,{courtSide});
+courtGalleries();
 southCorridorBlock('yuanS');
 showProxy='zhuimeng';southCorridorBlock('chase');showProxy=false;
 academicBlock('courtW');academicBlock('courtE',{eastDrain:true});

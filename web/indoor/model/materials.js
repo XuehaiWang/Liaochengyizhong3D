@@ -15,7 +15,7 @@ function indoorMaterialFactory(data,nav,materials,fade,stationery){
   });
   if(!lit){
    const contact=hall?hallContact(data.size,nav.blocks[part==='ground'?0:1]):null;
-   const surface=(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key,part))+
+   const surface=(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key,part,data.id))+
     (stairs||wet?'':schoolAge(key,part))+((part==='room'||part==='desks')?indoorWindowLight(part==='desks'):'');
    const signature=JSON.stringify([brushed,hall,wet&&key==='metal',part==='desks'&&key!=='paper',surface]);
    if(!indoorPrograms.has(signature))indoorPrograms.set(signature,'building-'+indoorPrograms.size);

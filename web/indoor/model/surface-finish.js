@@ -1,5 +1,5 @@
 // 教学楼表面着色。
-function indoorSurfaceFinish(key,part){
+function indoorSurfaceFinish(key,part,building){
  if(key==='floor'&&(part==='upperHall'||part==='entryHall'))return `
    float lane=abs(p.z-9.65);
    float ambient=1.-smoothstep(.48,1.64,lane);
@@ -17,16 +17,21 @@ function indoorSurfaceFinish(key,part){
    diffuseColor.rgb*=1.-.42*occlusion;`,
   ceramic:`diffuseColor.rgb*=1.-.27*grout(uv/vec2(.6,.36),1.16);
    diffuseColor.rgb*=.70+.30*smoothstep(.0,.67,min(p.y,abs(3.66-p.y)));`,
-  porcelain:`// 矮墙面和压顶的竖缝对齐，釉面上保留浅亮带和管座的接触阴影。
-   float seam=grout(vec2(p.x/.6,.5),1.16);
+  porcelain:`// 以栏墙长边为横轴。天井两端沿 Z，三段南廊沿 X。坐标对应 wings 下的 balcony。
+   bool side=${building==='yuanmeng'?'p.z>=13.&&p.z<=20.3':'false'};
+   vec2 wall=side?p.zx:p.xz;
+   float seam=grout(vec2(wall.x/.6,.5),1.16);
    vec3 sight=normalize(vViewPosition)*mat3(viewMatrix);
-   float gleam=1.-smoothstep(.01,.08,abs(sight.y+.17*abs(sight.z)-.53));
+   float gleam=1.-smoothstep(.01,.08,abs(sight.y+.17*abs(side?sight.x:sight.z)-.53));
    diffuseColor.rgb*=.87+.12*smoothstep(.0,.36,p.y)+.09*gleam;
    diffuseColor.rgb*=1.-.39*seam;
    if(n.y>.9){
-     float bay=48.75/7., span=bay-.784;
-     float u=clamp(mod(p.x-12.7,bay)-.392,0.,span);
-     float d=length(vec2(u-floor(u*4./span+.5)*span*.25,p.z-14.18));
+     // 每段的起点、柱距和墙心。短跨使用三根立柱，长跨使用五根。
+     vec3 rail=${building==='yuanmeng'?`side?vec3(13.,7.3/2.,p.x<30.?15.49:46.26):
+       p.z<13.?vec3(15.7,30.35/5.,12.79):vec3(2.4,43.6/6.,33.48)`:'vec3(12.7,48.75/7.,14.18)'};
+     float span=rail.y-.784,spacing=span/(side?2.:4.);
+     float u=clamp(mod(wall.x-rail.x,rail.y)-.392,0.,span);
+     float d=length(vec2(u-floor(u/spacing+.5)*spacing,wall.y-rail.z));
      diffuseColor.rgb*=1.-.28*(1.-smoothstep(.045,.102,d));
    }`,
   ceiling:`diffuseColor.rgb*=.965-.085*grout(uv/.67,.83);`,

@@ -86,6 +86,11 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
  for(let [side,angle,len,offset] of [['s',0,w,d/2],['n',pi,w,d/2],['e',east,d,w/2],['w',westFace,d,w/2]]){
   if(!sides.includes(side))continue;
   const count=Math.max(1,Math.floor((len-.8)/bay)),span=(len-1.18)/count;
+  // 圆梦楼朝天井的三面由 courtGalleries 单独生成，跳过窗格时保持后续树木的随机序列。
+  if(side===facade.courtSide){
+   for(let j=0;j<count*n;j++)rnd();
+   continue
+  }
   const b=local(x,z,angle),r=offset+.04;
   // 仅给原来用整条碰撞带的窄巷登记首层细部，随实体窗宽和朝向逐段收口。
   const close=facade.gutter||side==='e'&&(facade.eastSills||facade.eastDrain);

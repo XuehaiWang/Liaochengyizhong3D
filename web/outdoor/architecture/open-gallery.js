@@ -1,34 +1,48 @@
-// 追梦、圆梦楼的备用外廊。追梦首层临院侧在精模加载前也保持敞开。
+// 追梦、圆梦楼精模载入前的白砖栏墙和圆管护栏。短跨保留三根立柱。
+function galleryRail(x,z,span,base,alongX=true){
+ const steel=0xb6bfc3,half=span/2;
+ const at=u=>alongX?[x+u,z]:[x,z+u];
+ const [a,b]=at(-half),[c,d]=at(half);
+ box(x,base+.5,z,alongX?span:.25,1,alongX?.25:span,0xf6f5f4);
+ beam([a,base+1.32,b],[c,base+1.32,d],.032,steel);
+ row(...at(.16-half),...at(half-.16),span<4?3:5,(u,t)=>{
+  cyl(u,base+1.16,t,.024,.32,steel);
+  cyl(u,base+1.01,t,.056,.02,slate)
+ })
+}
+
 function openGallery(x,z,len,bays){
- const step=len/bays;
+ const step=len/bays,span=step-.74;
  for(let i=0;i<=bays;i++){
-  let X=x-len/2+i*step;
+  const X=x-len/2+i*step;
   box(X,7.67,z+1.5,.74,15.14,.83,white);
   box(X,.49,z+1.5,.81,.91,.91,trim);forbid(X,z+1.5,.76,.84);
   proxyPosts[showProxy].add(blocks.at(-1));
-  for(let k=0;k<=3;k++){
-   let y=3.82*k;
-   if(k)box(X,y+.72,z+1.94,.52,1.26,.082,0xb89c93);
-   if(i===bays)continue;
-   if(!k&&showProxy==='zhuimeng'){
-    const mid=X+step/2,span=step-.74,rail=0xb6bfc3,base=.138;
-    box(mid,base+.5,z+1.5,span,1,.25,0xf6f5f4);
-    beam([X+.37,base+1.32,z+1.5],[X+step-.37,base+1.32,z+1.5],.032,rail);
-    row(X+.53,z+1.5,X+step-.53,z+1.5,5,(u,t)=>{
-     cyl(u,base+1.16,t,.024,.32,rail);
-     cyl(u,base+1.01,t,.056,.02,slate)
-    });
-    forbid(mid,z+1.5,span,.25,false,base+1.352);
-    proxyPosts[showProxy].add(blocks.at(-1));
-    continue
-   }
-   box(X+step/2,y+.59,z+1.53,step-.68,.85,.16,0xe2e3db);
-   const span=step-.7,n=Math.round(span/1.06);
-   box(X+step/2,y+2.16,z+1.5,span,2.33,.045,0x557378,0,false);
-   box(X+step/2,y+2.54,z+1.5,span,.068,.12,0x365755,0,false);
-   for(let j=1;j<n;j++)box(X+.35+span*j/n,y+2.16,z+1.5,.072,2.33,.13,0x365755,0,false)
-  }
+  for(let k=1;k<4;k++)box(X,3.82*k+.72,z+1.94,.52,1.26,.082,0xb89c93);
+  if(i===bays)continue;
+  for(let k=0;k<4;k++)galleryRail(X+step/2,z+1.5,span,3.82*k+.138);
+  forbid(X+step/2,z+1.5,span,.25,false,.138+1.352);
+  proxyPosts[showProxy].add(blocks.at(-1))
  }
  for(let k=1;k<=4;k++)box(x,3.82*k,z+.88,len+.7,.34,2,white);
  box(x,15.42,z+1.86,len+.68,.74,.22,greenTrim)
+}
+
+// 天井北面和两端。东端从二层起，底层保留大道通往天井的穿堂。
+function courtGalleries(){
+ const west=sitePlan.yuanW[1],east=sitePlan.yuanE[0],north=sitePlan.yuanN[3],south=sitePlan.yuanS[2];
+ function run(start,end,edge,bays,alongX,first){
+  const at=u=>alongX?[u,edge]:[edge,u],step=(end-start)/bays;
+  const low=3.82*first,high=3.82*4;
+  for(let j=0;j<=bays;j++){
+   const [x,z]=at(start+j*step);
+   box(x,(low+high)/2,z,.46,high-low,.46,white);
+   if(j===bays)continue;
+   const mid=at(start+(j+.5)*step);
+   for(let k=first;k<4;k++)galleryRail(...mid,step-.46,3.82*k+.138,alongX)
+  }
+ }
+ run(west,east,north+.2,5,true,0);
+ run(north,south,west+.2,2,false,0);
+ run(north,south,east-.2,2,false,1)
 }

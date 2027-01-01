@@ -36,7 +36,7 @@
 
 ## 圆梦楼天井
 
-![从圆梦楼三层东侧栏杆向西看，天井两边的窗户和外廊彼此相对](assets/preview/courtyard.jpg)
+![从圆梦楼三层东侧护栏向西看，天井左侧是教室窗，右侧和对面是白瓷砖矮墙与圆管护栏](assets/preview/courtyard.jpg)
 
 [从三层看天井](http://127.0.0.1:4178/#yuancourt)
 
@@ -44,7 +44,7 @@
 
 ![沿一层南廊向东看，右侧瓷砖矮墙上有一道圆管护栏，栏外是院落](assets/preview/chasecorridor.jpg)
 
-[沿栏边向东](http://127.0.0.1:4178/#chasecorridor) · [走廊与护栏依据](evidence/indoor-media.md#走廊开窗)
+[一层沿栏向东](http://127.0.0.1:4178/#chasecorridor) · [三层向西看内院](http://127.0.0.1:4178/#chaseupper) · [走廊与护栏依据](evidence/indoor-media.md#走廊开窗)
 
 ## 筑梦楼楼梯间
 
