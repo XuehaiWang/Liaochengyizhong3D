@@ -61,6 +61,35 @@ test('斜段主柱的底座嵌入踏板，不悬空或伸到下一级上方',()=
   }
 });
 
+test('两跑木扶手与平台保持同宽，蓝绿色竖管间有回弯花杆和透空',()=>{
+  for(const {geometry} of stairs.slice(0,2)){
+    const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({side:T.DoubleSide}));
+    const {array,itemSize}=geometry.attributes.color;
+    for(const [j,[a,b]] of flights.entries())for(const x of [a+.055,b-.055]){
+      const side=(y,z)=>new T.Raycaster(v(x-.1,y,z),v(1,0,0),0,.2).intersectObject(mesh);
+      const width=(y,z,wood=false)=>{
+        const hits=side(y,z);
+        assert.ok(hits.length>=2,'栏杆缺面 '+[x,y,z]);
+        const k=hits[0].face.a*itemSize;
+        const [r,g,b]=array.slice(k,k+3);
+        assert.ok(wood?r>g&&g>b:b>g&&g>r,'木色与漆管颜色应有区别');
+        return hits.at(-1).distance-hits[0].distance;
+      };
+      const h=data.level/2;
+      assert.ok(Math.abs(width((j+.5)*h+1.06,(turn+front)/2,true)-.088)<.001);
+      // 第三级到第六级为一米整跨。花杆从主柱向内弯，靠近下横档处是竖管的套节。
+      const dir=j?-1:1,run=(turn-front)/12;
+      const z0=(j?turn:front)+dir*2.5*run;
+      const y=t=>h*(j+(.055+2.5*run+t)/(turn-front+.11));
+      assert.ok(width(y(0)+.363,z0+dir*.05)<.015);
+      assert.equal(side(y(0)+.56,z0+dir*.05).length,0);
+      assert.ok(width(y(.1)+.56,z0+dir*.1)<.015);
+      const pipe=width(y(.2)+.56,z0+dir*.2);
+      assert.ok(pipe>.024&&width(y(.2)+.23,z0+dir*.2)>pipe+.005);
+    }
+  }
+});
+
 test('首末层封闭段和各层护栏前止步，开放梯段保持通行',()=>{
   assert.equal(nav.stairs.length,2);
   for(const end of nav.stairs)for(const [i,h] of nav.floors.entries())for(const kit of [false,true]){

@@ -29,4 +29,4 @@ def facade(b, floor, w, d, accent):
     s.window_row(b, 57.7, w, -.03, 4)
     s.wall(b, 0, 12.7, d-.10)
     s.wall(b, 61.45, w, d-.10)
-    s.balcony(b, 12.7, 61.45, d-.22, 7, accent)
+    s.balcony(b, 12.7, 61.45, d-.22, 7, accent, open_rail=floor == 0)

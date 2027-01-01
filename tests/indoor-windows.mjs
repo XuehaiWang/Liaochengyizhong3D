@@ -41,10 +41,22 @@ for(const [id,title] of [['zhumeng','高一筑梦楼'],['zhuimeng','高二追梦
         const wall=group.children.filter(m=>m.name.startsWith(part+'.'));
         for(const [a,b,z,bays] of rows)for(let j=0;j<bays;j++){
           const x=a+j*(b-a)/bays+.67;
+          const open=id==='zhuimeng'&&k===0;
           for(const y of [1.52,2.77]){
-            assert.equal(hit(wall,world(x,h+y,z-.31),forward),part+'.glass',[k+1,j,x,z,y].join(','));
+            assert.equal(hit(wall,world(x,h+y,z-.31),forward),open?undefined:part+'.glass',[k+1,j,x,z,y].join(','));
           }
-          assert.equal(nav.height(x,z,h,false),-1,'窗下栏板需阻挡通行');
+          if(open){
+            const at=y=>hit(wall,world(x,h+y,z-.31),forward);
+            assert.equal(at(2.45),undefined,'不保留上亮窗横梃');
+            assert.equal(at(.91),'ground.porcelain');
+            assert.equal(at(.99),'ground.porcelain');
+            assert.equal(at(1.025),undefined);
+            assert.equal(at(1.32),'ground.metal');
+            const center=a+(j+.5)*(b-a)/bays;
+            assert.equal(hit(wall,world(center,h+1.2,z-.31),forward),'ground.metal');
+            assert.equal(hit(wall,world(center+.06,h+1.2,z-.31),forward),undefined);
+          }
+          assert.equal(nav.height(x,z,h,false),-1,'临院栏墙需阻挡通行');
         }
       }
     }

@@ -16,7 +16,7 @@ function indoorTourRoutes(){
   washroom:['zhumeng',2,68.60,6.45,68.44,2.35,-.104,true],
   lobby:['zhumeng',0,35.5,17.95,35.5,6.7,-.018],
   chaseinside:['zhuimeng',0,4.18,1.67,9.75,11.95,-.038],
-  chasecorridor:['zhuimeng',0,11.44,12.56,39.65,11.78,-.057],
+  chasecorridor:['zhuimeng',0,12.02,12.35,20.58,14.12,-.092],
   yuaninside:['yuanmeng',0,54.14,1.67,47.43,11.76,-.038],
   yuannorth:['yuanmeng',0,31.03,11.27,12.75,11.9,-.047],
   yuansouth:['yuanmeng',1,39.08,31.74,23.58,32.24,-.055],

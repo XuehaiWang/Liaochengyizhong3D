@@ -66,10 +66,12 @@
  pad(-50.02,10.28,6.22,11.13,stone,.039);
  for(let s of [-1,1]){
   for(let i=0;i<4;i++){
-   const X=-41.15+.62*i;
-   cyl(X,.48,s*4.24,.099,.882,slate);
-   cyl(X,.78,s*4.24,.101,.055,trim);
-   forbidRound(X,s*4.24,.101,.921)
+   // 南侧四根沿坡口两边后退，给从中心路右转的车道让开。
+   const X=s<0?-41.15+.62*i:westGarage.axis(westGarage.mouth)+(i<2?-1:1)*(westGarage.half+.19);
+   const z=s<0?-4.24:westGarage.mouth+1.02+i%2*1.62;
+   cyl(X,.48,z,.099,.882,slate);
+   cyl(X,.78,z,.101,.055,trim);
+   forbidRound(X,z,.101,.921)
   }
  }
  // 低花台的深浅两行红叶、黄杨。圆剪灌木尽量不遮字。

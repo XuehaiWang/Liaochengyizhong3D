@@ -1,26 +1,38 @@
 """教室弧背椅、侧挂书包和单人课桌。"""
-from .seat_back import seat_back
+from math import cos, pi, sin
 from random import Random
+from .seat_back import seat_back, seat_pan
 from . import stationery
 
 
-def _chair(b, x, z, index):
-    """浅灰塑料椅。靠背轻微后倾，上沿有提手，腰部留六道通风槽。"""
-    shell = ('#999993', '#9D9B96', '#999B9B', '#A6A39B')[index % 4]
-    frame = '#939B9B'
-    b.box('seat', x, .438, z, .331, .031, .367, shell, bevel=.012)
-    for s in (-1, 1):
-        dz = z+.145*s
-        for t in (-1, 1):
-            foot = (x+t*.145, .015, dz+s*.012)
-            b.rod('chairleg', foot, (x+t*.108, .425, dz), .0105, frame, sides=6, caps=False, smooth=True)
-            b.box('plug', foot[0], .009, foot[2], .025, .018, .025, '#4D5556')
-        b.box('seatbrace', x, .411, dz, .304, .027, .019, frame)
-        b.rod('post', (x+.129, .405, dz), (x+.14, .619, dz), .0115, frame, sides=6, caps=False, smooth=True)
-        b.rod('rivet', (x+.144, .598, dz), (x+.156, .598, dz), .008, '#747D7F', sides=7, smooth=True)
-    b.rod('footbar', (x-.127, .198, z-.151), (x-.127, .198, z+.151), .01, frame, sides=6, caps=False, smooth=True)
+def _tube_frame(b, x, z, side):
+    """每侧一根弯管。两端外撇，中段贴在座面下面。"""
+    # 沿管心取点，弯头和长直段共享截面。每个截面只用六点。
+    half = [(.169, .014, 1.41), (.112, .363, 1.41),
+            (.096, .394, .77), (.057, .409, 0)]
+    spine = [(-u, h, slope) for u, h, slope in half]
+    spine.extend((u, h, -slope) for u, h, slope in reversed(half))
+    rings = []
+    for u, h, slope in spine:
+        center = z+side*(.147+.045*(.409-h))
+        ring = []
+        for j in range(6):
+            r, v = .0105*cos(j*pi/3), .0105*sin(j*pi/3)
+            ring.append((x+u+r*sin(slope), h-r*cos(slope), center+v))
+        rings.append((ring, '#D2D6D5'))
+    b.loft('chair frame', rings)
+    for end in (-1, 1):
+        b.box('plug', x+end*.169, .01, z+side*.165, .025, .02, .025, '#414648')
 
+
+def _chair(b, x, z, index):
+    """视频中浅灰椅壳从座面上翻到靠背，中间没有独立靠背支柱。"""
+    shell = ('#C6C6C2', '#C8C7C3', '#C4C7C7', '#CBCAC6')[index % 4]
+    seat_pan(b, x, z, shell)
     seat_back(b, x, z, shell)
+    for s in (-1, 1):
+        _tube_frame(b, x, z, s)
+        b.box('seat brace', x+s*.056, .421, z, .031, .025, .31, '#A9B2B2')
 
 
 def _schoolbag(b, rng, x, z, side, tote):
@@ -52,23 +64,31 @@ def _schoolbag(b, rng, x, z, side, tote):
 
 
 def _student(b, rng, x, z, index):
-    # 浅灰单人桌、钢架、桌脚防滑套和敞口书斗。
-    top = rng.choice(('#BBB6AC', '#B9B7B2', '#B2AEA7', '#BFBAB0'))
-    steel = '#AFB4B3'
-    b.box("desk", x, .753, z, .431, .025, .599, top, bevel=.008)
-    b.box("edging", x, .736, z, .423, .009, .591, '#857F74')
-    b.box("tray", x-.006, .577, z, .362, .015, .532, '#787A77')
-    b.box("modesty", x-.179, .657, z, .018, .15, .532, '#979B98')
+    # 依视频示意灰白薄桌板、深色书斗和下托板。桌面与书斗底的承书标高不变。
+    top = rng.choice(('#D9D8D6', '#D7D6D4', '#D2D1D0', '#DAD9D8'))
+    steel = '#D0D5D5'
+    b.box("desk", x, .755, z, .431, .021, .599, top, bevel=.008)
+    b.box("edging", x, .742, z, .423, .006, .591, '#A19E9C')
+    b.box("tray", x-.004, .577, z, .392, .015, .532, '#51575D')
+    b.box("modesty", x-.192, .661, z, .016, .157, .532, '#343B44')
+    b.box("shelf", x-.006, .512, z, .366, .013, .529, '#424951')
+    b.box("shelf lip", x+.174, .516, z, .012, .021, .529, '#586068')
     for s in (-1, 1):
         dz = z+s*.255
-        b.box("traywall", x-.006, .657, dz, .354, .15, .016, '#8F928E')
-        b.box("deskleg", x, .305, dz, .053, .558, .031, steel)
-        b.box("sleeve", x, .504, dz, .061, .137, .038, '#919998')
+        b.box("traywall", x-.004, .661, dz, .391, .157, .016, '#AEB5B7')
+        b.box('tray hem', x+.185, .661, dz, .017, .157, .023, steel)
+        b.box("shelf flange", x-.006, .544, dz, .366, .056, .014, '#6D767C')
+        for dx in (-.045, .045):
+            b.box("deskleg", x+dx, .264, dz, .033, .46, .032, steel)
+        b.box("sleeve", x, .473, dz, .132, .073, .04, '#B2BCBE')
         b.box("deskfoot", x, .019, dz, .398, .038, .037, steel)
-        b.rod('bolt', (x, .504, dz), (x, .504, dz+s*.024), .012, '#464842', sides=6)
-        b.box('tray hem', x+.168, .657, dz, .021, .142, .025, '#8a8a80')
+        b.rod('bolt', (x, .476, dz), (x, .476, dz+s*.024), .01, '#565F61', sides=6)
         for end in (-1, 1):
-            b.box("end cap", x+end*.19, .024, dz, .022, .037, .043, '#656867')
+            # 黑色脚套外侧圆收，内侧套住横脚。
+            cap = [(-.02, .005), (.018, .005), (.018, .032),
+                   (.012, .044), (.002, .049), (-.02, .049)]
+            b.cut_panel([cap], lambda u, h: (x+end*(.195+u), h, dz+end*.025),
+                        (0, 0, -end*.05), '#222B32')
     # 过道上的书包厚度计入下方的通行边界。
     side = 1 if index % 2 else -1
     b.box("hanger", x+.065, .713, z+side*.281, .031, .037, .029, steel)

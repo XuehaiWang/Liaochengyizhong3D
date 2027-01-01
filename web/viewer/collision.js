@@ -9,12 +9,13 @@ function inside(x,z,poly){
  return hit
 }
 // 小地图与传送预留 35 厘米，正常移动使用身体半径和实际脚高。
-function allowed(x,z,feet){
- return !!campusClearance(x,z,feet??0,0,feet==null?.35:walkBody.radius)
+function allowed(x,z,feet,radius=feet==null?.35:walkBody.radius){
+ const ground=feet??(westGarage.contains(x,z)?westGarage.level(z):0);
+ return !!campusClearance(x,z,ground,0,radius)
 }
 function safeSpot(x,z,max=25){
  // 指定落点本身能容下角色时保留原位，只有搜索替代点才增加安全余量。
- if(allowed(x,z,0))return [x,z];
+ if(allowed(x,z,null,walkBody.radius))return [x,z];
  for(let r=.8;r<max;r+=.68){
   let count=Math.ceil(tau*r/.82);
   for(let i=0;i<count;i++){let px=x+r*Math.cos(tau*i/count),pz=z+r*Math.sin(tau*i/count);if(allowed(px,pz))return [px,pz]}

@@ -17,15 +17,16 @@
 
 ## 可供复核的影像
 
+- [楼梯特写 00:06 至 00:12](https://www.bilibili.com/video/BV1u44y1c7uR/?t=6)可见木纹扶手、蓝绿色漆管、套节和弯杆。楼栋待定位，筑梦楼按同校样式示意。
 - [《回忆聊城一中》00:39](https://www.bilibili.com/video/BV1FK41157hf/?t=39) 的玻璃连廊和[航拍 04:15](https://www.bilibili.com/video/BV1UK4y1H7Cj/?t=255) 的内院关系可用来校正室外方位。镜头未显示楼内折返平台。
 - [《聊城一中老校区高三高考百日誓师大会》](https://www.meipian.cn/3g2szed9)描述了 2018 级在老校区大礼堂及教室的活动，没有明确楼名，不能由此推断筑梦楼内部布置。
 - [《聊城一中老校区成人礼随拍》](https://www.bilibili.com/video/BV1ur421b7c7/) 和[《聊城一中老校区2025年秋季运动会集锦》](https://www.bilibili.com/video/BV1XWHszbEAC/)仅核到检索页的标题及简介，尚未核实具体画面。两项仅作为寻图线索。
 
 ## 如何校正模型
 
-[公共空间模块](../../modeling/zhumeng/facilities.py)中，楼梯每跑 12 级，每级高 0.155 米。前平台、转角、后墙的局部深度分别为 1.70、5.70、7.86 米。木色扶手、深绿色立柱、踏板防滑条和连续梯板均为示意。平台负责转角立柱，斜段的主柱落在第 3、6、9 级的踏面中央。
+[公共空间模块](../../modeling/zhumeng/facilities.py)中，楼梯每跑 12 级，每级高 0.155 米。前平台、转角、后墙的局部深度分别为 1.70、5.70、7.86 米。[扶手和栏杆](../../modeling/zhumeng/services/railings.py)的截面、间距及踏板防滑条为示意。平台负责转角立柱，斜段的主柱落在第 3、6、9 级的踏面中央。
 
-调整几何时，同步核对[楼梯材质](../../web/indoor/model.js)中的 `stairFinish`、[行走高度](../../web/indoor/walk.js)和平台护栏的碰撞范围。重建筑梦楼后运行 `node --test tests/indoor-stairs.mjs tests/walk.mjs`，检查重合面、底座、踏步和两处楼梯的往返。
+调整几何时，同步核对[楼梯材质](../../web/indoor/model/stair-finish.js)中的 `stairFinish`、[行走高度](../../web/indoor/walk.js)和平台护栏的碰撞范围。重建筑梦楼后运行 `node --test tests/indoor-stairs.mjs tests/walk.mjs`，检查重合面、底座、踏步和两处楼梯的往返。
 
 盥洗区暂设四只洗手盆，右侧男厕三间隔间、女厕五间隔间。瓷砖配色、门板、洁具与清洁池都可以单独改动。校友如记得楼梯靠窗方向、扶手颜色或洗手台形状，可用文字描述并注明年份。请勿在使用中的卫生间拍摄或提交含个人信息的照片。
 

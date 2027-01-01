@@ -12,8 +12,9 @@ function draw(g,c,cast=true,receive=true){
  if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:colorFor(c),side:T.DoubleSide}));
  let mesh=new T.Mesh(g,mats.get(c));mesh.castShadow=cast;mesh.receiveShadow=receive;tintable(mesh);dressMaterial(mesh.material,surfaceOf(c,"",0,1,0));scene.add(mesh);return mesh
 }
-function slab(pts,top,depth,c,bev=0,cast=false){
+function slab(pts,top,depth,c,bev=0,cast=false,hole){
  const path=new T.Shape(pts.map(([x,z])=>new T.Vector2(x,-z)));
+ if(hole)path.holes.push(new T.Path(hole.map(([x,z])=>new T.Vector2(x,-z))));
  let g=depth?new T.ExtrudeGeometry(path,{depth,bevelEnabled:!!bev,bevelSize:bev,bevelThickness:bev,bevelSegments:2}):new T.ShapeGeometry(path);
  g.rotateX(-pi/2);g.translate(0,top-depth-bev,0);return draw(g,c,cast)
 }

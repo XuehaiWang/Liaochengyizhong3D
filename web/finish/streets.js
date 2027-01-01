@@ -40,6 +40,27 @@ const curbFinish=`
  k*=1.-.16*smoothstep(.58,.76,fine.b+.21*rough.g);
 `;
 
+// 坡道的 UV 由车道断面给出。压暗挡墙底脚和过梁下方，车辙沿两条车道转弯。
+const garageFinish=()=>`
+ float grain=texture2D(grains,uvw*.46).r-.5;
+ float edge=abs(vPane.x);
+ float joint=seam((vSite.z-${westGarage.start.toFixed(2)})/3.,.002);
+ k=.98+powder*2.1+.28*grain+.24*(rough.g-.5)-.16*joint;
+ if(vn.y>.68){
+  float drift=texture2D(grains,vec2(vPane.x*.45,vSite.z*.038)).g-.5;
+  float width=${westGarage.half.toFixed(3)};
+  float wheel=abs(abs(edge-width*.5)-.76+.11*drift);
+  k-=.142*(1.-smoothstep(.06,.36,wheel))+.22*smoothstep(width-.45,width,edge);
+  k+=.12*drift;
+ }else{
+  float streak=texture2D(grains,vec2(vSite.z*.41,vSite.y*.034)).g;
+  k-=.22*(1.-smoothstep(.16,.62,vPane.y+.21*grain));
+  k-=.20*smoothstep(.46,.76,streak+.16*grain)*smoothstep(.02,.58,vSite.y);
+ }
+ k*=1.-.38*smoothstep(-2.,2.,vSite.z-${westGarage.lintel.toFixed(2)});
+`;
+
 registerFinish('asphalt',[road],streetFinish,{details:true});
+registerFinish('garageConcrete',[0xaaa89f,0xc7c5b8],garageFinish,{details:true});
 registerFinish('roadPaint',[0xe6b448,0xece6d7],roadPaintFinish,{details:true});
 registerFinish('curb',[0xbab4a6,0xa69f93],curbFinish,{details:true});

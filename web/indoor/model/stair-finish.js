@@ -3,21 +3,28 @@ const stairFinish=`
   float across=abs(p.x-5.);
   float edge=abs(across-1.3);
   float run=p.x<5.?p.z-1.70:5.70-p.z;
-  float grain=(p.z>1.65&&p.z<5.75)||(across>2.32&&p.z>=5.75&&p.z<7.71)?p.x:p.z;
-  grain+=.006*sin(13.*p.y+2.*p.x+2.*p.z);
+  // 楼层平台横向，梯段纵向。将木纹坐标转回扶手的坡度，避免侧面纹路斜切木条。
+  bool slope=p.z>1.65&&p.z<5.75;
+  bool alongZ=slope||(across>2.32&&p.z>=5.75&&p.z<7.71);
+  float u=alongZ?p.z:p.x;
+  float v=mix(p.y-(slope?run*(1.86/4.11):0.),alongZ?p.x:p.z,n.y);
+  float grain=v+.003*sin(9.*u+17.*v)+.0013*sin(24.*u+39.*v);
   float fine=1.-smoothstep(.001,.009,fwidth(grain));
   float detail=1.-smoothstep(.018,.14,fwidth(run));
   vec3 railNormal=normalize(cross(dFdx(ageP),dFdy(ageP)));
   vec3 railRay=reflect(normalize(ageP-cameraPosition),railNormal);
   float scuff=texture2D(grains,ageP.xz*vec2(.93,.58)+ageP.y*.037).g-.5;
   float boot=texture2D(grains,ageP.xz*vec2(.41,1.63)).r-.5;
-  if(diffuseColor.b>diffuseColor.r*1.16 && diffuseColor.r>.3){
-    // 拉丝不锈钢管上的窗带和廊顶高光随视角移动。
-    float skylight=smoothstep(-.24,.45,railRay.y);
-    float slit=1.-smoothstep(.0,.24,abs(railRay.y-.26+.05*noise));
-    float brush=fine*(.034*sin(grain*511.)+.021*sin(grain*911.));
-    diffuseColor.rgb*=mix(vec3(.47,.44,.39),vec3(1.08,1.15,1.21),skylight)+brush;
-    diffuseColor.rgb+=vec3(.63,.66,.69)*slit*(.93+.24*scuff);
+  if(diffuseColor.r>diffuseColor.g*1.95 && diffuseColor.g>.09){
+    float lines=sin(435.*grain+1.86*sin(96.*grain))+sin(843.*grain+.7*sin(6.*u));
+    float sheen=pow(max(0.,railRay.y),6.);
+    diffuseColor.rgb*=.98+.071*sin(159.*grain)+fine*.073*lines+.11*scuff;
+    diffuseColor.rgb+=vec3(.089,.069,.046)*sheen;
+  }else if(diffuseColor.b>diffuseColor.r*2.){
+    // 蓝绿色漆管留一条窄亮边，底座附近略暗。
+    float rim=1.-smoothstep(.0,.27,abs(railRay.y-.37));
+    diffuseColor.rgb*=.93+.12*scuff;
+    diffuseColor.rgb+=vec3(.042,.081,.091)*rim;
   }else if(diffuseColor.g>.29){
     float shade=1.;
     if(run>0.&&run<4.&&edge<1.16){

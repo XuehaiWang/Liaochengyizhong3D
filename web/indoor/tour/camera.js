@@ -19,6 +19,7 @@ function indoorFloorY({current,foot,surface}){
  return surface?.floor??outdoorFloor(pos.x,pos.z)
 }
 function outdoorFloor(x,z,step=cornerStepHeight(x,z)){
+ if(westGarage.contains(x,z))return step;
  if(x>=yuanSteps.x&&x<sitePlan.yuanE[0]&&z>=sitePlan.yuanN[3]&&z<sitePlan.yuanS[2])return .109+step;
  const yard=eastCourt.shelter;
  if(Math.abs(x-yard.x)<=yard.paving*.5&&z>=85.805&&z<=yard.end)return .14;

@@ -2,13 +2,19 @@
 
 [返回首页](../README.md) · [走进教学楼](#圆梦楼天井) · [坐到窗边](#窗边第三排) · [看操场和西门的夕照](#跑道东弯道)
 
-向下滚动浏览十一张模型渲染图。先按[漫游说明](../README.md#打开校园)启动本地预览，再点图下的链接，就能从同一机位继续走。按 M 可以切换到夕照。
+向下滚动浏览十三张模型渲染图。先按[漫游说明](../README.md#打开校园)启动本地预览，再点图下的链接，就能从同一机位继续走。按 M 可以切换到夕照。
 
 ## 全校鸟瞰
 
 ![老校区全景，右侧是田径场，左侧是教学区，沿校外缘分布着成排的树木](assets/preview/campus.jpg)
 
 [旋转校园模型](http://127.0.0.1:4178/) · 校园轮廓数据来自 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+
+## 西门内地下车库入口
+
+![进西门右转，地理园和校名墙之间有一处带浅色顶棚的地下坡道](assets/preview/garage.jpg)
+
+[顺坡走到库门](http://127.0.0.1:4178/#garage) · [航拍位置与推定细节](evidence/west-garage.md)
 
 ## 地理园
 
@@ -34,9 +40,15 @@
 
 [从三层看天井](http://127.0.0.1:4178/#yuancourt)
 
+## 追梦楼一层南廊
+
+![沿一层南廊向东看，右侧瓷砖矮墙上有一道圆管护栏，栏外是院落](assets/preview/chasecorridor.jpg)
+
+[沿栏边向东](http://127.0.0.1:4178/#chasecorridor) · [走廊与护栏依据](evidence/indoor-media.md#走廊开窗)
+
 ## 筑梦楼楼梯间
 
-![筑梦楼一层通往半层平台的台阶、绿色栏杆和木色扶手](assets/preview/stairs.jpg)
+![筑梦楼一层通往半层平台的台阶、蓝绿色弯杆和木扶手](assets/preview/stairs.jpg)
 
 [沿右侧楼梯上楼](http://127.0.0.1:4178/#stairs)
 

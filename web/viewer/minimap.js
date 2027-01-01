@@ -22,6 +22,8 @@ function drawMap(){
  ctx.fillStyle='#658b88';ctx.fillRect(-42.88,109.38,4.5,17.7);
  ctx.fillStyle='#b87852';for(let x of [-49.42,-35.78])ctx.fillRect(x,100.7,4.03,34.11);
  poly(westOutline(),$('#pending').getAttribute('aria-pressed')==='true'?'#ddb472':'#a7b7be');
+ poly(westGarage.outline(),'#fafaf6');
+ poly(westGarage.outline(westGarage.cover),$('#pending').getAttribute('aria-pressed')==='true'?'#ddb472':'#a7b7be');
  ctx.fillStyle='#b87852';
  ctx.fillRect(westArbor.x-westArbor.half,westArbor.z-westArbor.run,2*westArbor.half,2*westArbor.run);
  ctx.strokeStyle='#fafaf6';
@@ -36,6 +38,7 @@ function drawMap(){
  }
  ctx.beginPath();ctx.arc(-25.1,28.4,5.65,-.85,2.22);ctx.strokeStyle='#b87852';ctx.lineWidth=2.41;ctx.stroke();
  ctx.fillStyle='#285c52';ctx.font='bold 14px Arial';ctx.fillText('P',eastBay.x-5,eastBay.z+5);
+ ctx.fillText('P',westGarage.axis(29)-4.5,34);
  ctx.fillStyle='#a3c0b4';for(let dx of [-1,1])for(let dz of [-1,0,1])ctx.fillRect(hoops.x+dx*hoops.dx-7.5,hoops.z+dz*hoops.dz-14,15,28);
  for(const [x,z,across] of smallCourts.centers){
   const {length,width}=smallCourts,[w,h]=across?[length,width]:[width,length];

@@ -17,6 +17,18 @@ function indoorSurfaceFinish(key,part){
    diffuseColor.rgb*=1.-.42*occlusion;`,
   ceramic:`diffuseColor.rgb*=1.-.27*grout(uv/vec2(.6,.36),1.16);
    diffuseColor.rgb*=.70+.30*smoothstep(.0,.67,min(p.y,abs(3.66-p.y)));`,
+  porcelain:`// 矮墙面和压顶的竖缝对齐，釉面上保留浅亮带和管座的接触阴影。
+   float seam=grout(vec2(p.x/.6,.5),1.16);
+   vec3 sight=normalize(vViewPosition)*mat3(viewMatrix);
+   float gleam=1.-smoothstep(.01,.08,abs(sight.y+.17*abs(sight.z)-.53));
+   diffuseColor.rgb*=.87+.12*smoothstep(.0,.36,p.y)+.09*gleam;
+   diffuseColor.rgb*=1.-.39*seam;
+   if(n.y>.9){
+     float bay=48.75/7., span=bay-.784;
+     float u=clamp(mod(p.x-12.7,bay)-.392,0.,span);
+     float d=length(vec2(u-floor(u*4./span+.5)*span*.25,p.z-14.18));
+     diffuseColor.rgb*=1.-.28*(1.-smoothstep(.045,.102,d));
+   }`,
   ceiling:`diffuseColor.rgb*=.965-.085*grout(uv/.67,.83);`,
   tile:`diffuseColor.rgb*=1.-.32*grout(uv/vec2(.32,.28),1.33);`,
   mosaic:`diffuseColor.rgb*=1.-.19*grout(uv/vec2(.054,.094),.91);`,

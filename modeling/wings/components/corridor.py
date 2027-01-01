@@ -1,4 +1,4 @@
-"""楼板、走廊与有窗外廊。"""
+"""楼板、走廊与临院栏墙。"""
 from zhumeng import shell
 from .settings import TILE, PALE, BRONZE, STONE, RISE
 
@@ -28,8 +28,8 @@ def deck(b, x0, z0, x1, z1, accent):
                 shell.strip_light(b,X,Z)
 
 
-def balcony(b, a, c, z, bays, accent, along_x=True):
-    """追梦、圆梦楼。按原柱跨分窗，栏板保留原有的连续碰撞。"""
+def balcony(b, a, c, z, bays, accent, along_x=True, *, open_rail=False):
+    """追梦楼首层南廊用瓷砖矮墙和铁护栏，其余各层沿用柱间窗。"""
     def box(name,x,y,v,w,h,d,color,solid=False):
         if along_x:
             b.box(name,x,y,z+v,w,h,d,color,solid=solid)
@@ -38,10 +38,15 @@ def balcony(b, a, c, z, bays, accent, along_x=True):
 
     step = (c-a)/bays
     mid = (a+c)/2
+    if open_rail:
+        with b.finish('porcelain'):
+            box('tiled apron', mid, .5, 0, c-a, 1, .25, '#f6f5f4', True)
+    else:
+        with b.finish('ceramic'):
+            box('apron', mid, .424, 0, c-a, .848, .182, '#dedacf', True)
+        box('skirt', mid, .094, 0, c-a, .177, .205, STONE)
     with b.finish('ceramic'):
-        box('apron', mid, .424, 0, c-a, .848, .182, '#dedacf', True)
         box('head', mid, 3.374, 0, c-a+.34, .345, .492, TILE)
-    box('skirt', mid, .094, 0, c-a, .177, .205, STONE)
     for i in range(bays+1):
         u = a+step*i
         with b.finish('ceramic'):
@@ -56,8 +61,27 @@ def balcony(b, a, c, z, bays, accent, along_x=True):
                 b.box('wall clamp', u, y, z+.322, .167, .046, .104, '#666962')
                 b.rod('collar', (u, y-.028, pipe), (u, y+.028, pipe), .067, '#767469', sides=12)
             b.rod('coupling', (u, 3.38, pipe), (u, 3.54, pipe), .071, '#c3c1b3', sides=12)
-        if i < bays:
+        if i < bays and open_rail:
+            _guardrail(b, u+.232, z, step-.464)
+        elif i < bays:
             _sash(b, box, u+.232, step-.464)
+
+
+def _guardrail(b, start, z, span):
+    # BV1u44y1c7uR 的护栏近景。圆管落在两级圆形底座上，间距与管径为估计值。
+    steel = '#b6bfc3'
+    def upright(x, lo, hi, radius, color):
+        b.rod('rail mount', (x, lo, z), (x, hi, z), radius, color, sides=16, smooth=True)
+
+    with b.finish('metal'):
+        b.rod('round rail', (start, 1.32, z), (start+span, 1.32, z), .032,
+              steel, sides=20, smooth=True)
+        for j in range(5):
+            x = start+.16+(span-.32)*j/4
+            upright(x, 1, 1.007, .061, '#6f7878')
+            upright(x, 1.007, 1.02, .056, '#d4d8d7')
+            upright(x, 1.02, 1.032, .036, '#939e9e')
+            upright(x, 1.032, 1.313, .024, steel)
 
 
 def _sash(b, box, start, span):

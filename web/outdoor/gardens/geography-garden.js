@@ -4,8 +4,9 @@ function geographyGarden(){
  const {x:cx,z:cz,start:a0,end:a1,inner:ri,outer:ro,globe:[X,Z],pavilion:[px,pz]}=northPlan.grove;
  const aged=0x99513c,board=0xb6714c;
  const loc=(a,r)=>[cx+r*Math.cos(a),cz+r*Math.sin(a)];
- bed(-26,30,34.2,38.1);
- avenue(-39,15,-39,44,6,8.1,2.8);avenue(-36,46,-16,46,5,7,2.2);
+ const edge=westGarage.gardenEdge;
+ bed((edge-8.9)/2,30,-8.9-edge,38.1);
+ avenue(edge+.63,13.74,edge+.63,43,6,8.1,2.65,.16,3.86);avenue(-36,46,-16,46,5,7,2.2);
  for(let [x,z] of [[-12,14],[-13,21],[-11,37],[-11,44],[-29,13],[-35,19]])tree(x,z,8,2.35);
  // A 00:30 的浅色曲径有深色收边，绕过地球仪圆台后接入方亭铺地。
  const paths=geographyPaths;

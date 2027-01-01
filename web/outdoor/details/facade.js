@@ -2,8 +2,9 @@
 function facadeStrokes(){
  // 校名墙的灰砖由材质按米制勾缝
  for(let s of [-1,1]){
-  for(let j=0;j<=10;j++)box(-38+.176*j,.58,4.53*s,.074,1.08,.31,0xc4cdca);
-  box(-37.1,1.13,4.53*s,2.06,.081,.41,slate);forbid(-37.1,4.53*s,2.06,.41,false,1.171)
+  const x=s<0?-37.1:westGarage.axis(westGarage.mouth)+westGarage.half+1.68;
+  for(let j=-5;j<=5;j++)box(x+.176*j,.58,4.53*s,.074,1.08,.31,0xc4cdca);
+  box(x,1.13,4.53*s,2.06,.081,.41,slate);forbid(x,4.53*s,2.06,.41,false,1.171)
  }
  // 街道树下的绿篱与路缘
  for(let s of [-1,1])for(let [a,b] of [[10,19],[24,33],[35,39],[48,52],[86,93],[117,126]]){

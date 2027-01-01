@@ -15,6 +15,7 @@
 - [Esri World Imagery](https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) 影像署名为 Esri, Vantor, Earthstar Geographics, and the GIS User Community。仅在本地比较屋顶轮廓、楼间开口和操场位置。公开前还需复核依据影像估算的参数及其使用条件。
 - [《回忆聊城一中》](https://www.bilibili.com/video/BV1FK41157hf/) 用于核对校门、园景、玻璃连廊及东侧车棚。校友提供的车棚截图对应约 02:02。
 - [聊城一中航拍](https://www.bilibili.com/video/BV1UK4y1H7Cj/) 与[运动会视频](https://www.bilibili.com/video/BV1XWHszbEAC/) 用于核对教学区、东翼和运动区。
+- [《【聊城一中】母校啊，我永远热泪盈眶》](https://www.bilibili.com/video/BV1u44y1c7uR/)用于比对课桌椅、楼梯和外廊护栏。车库入口路面参考[老校区维修公告](https://www.lcyz.cn/index.php?cid=2536799&id=959066&r=space%2Fschool%2Fportal%2Fcontent%2Fview)。
 - 聊城一中的[校区示意图](https://lcsjyy.lcedu.cn/player/data1/2025/6/30/10/8/d37ca29a26314d44a09af715eb475a08/7a34ef32b55a9bcf8d8f61cae3cee193.png)、[林荫道照片](https://lcsjyy.lcedu.cn/player/uploads/school/album/2022/1226/251/63a9540663561.jpg)和楼门近照用于校对楼名、朝向及外观。
 
 原图、截图、视频、影像瓦片和本地对照页均留在发布目录之外。引用链接用于追溯来源，不代表已获原件的再分发许可。项目代码及模型的许可另行确定，以上第三方条款各自适用。
