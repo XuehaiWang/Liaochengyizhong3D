@@ -1,26 +1,34 @@
 // 步频按实际位移驱动，跳跃由公共重力与起跳次数驱动。局部坐标面向 -Z。
-function personMotion(group,body,b){
- let settlingPunch=false;
+function personMotion(group,body,b,inPlace=false){
+ let facing=0;
  const box=personBoxing(),hip=b.pelvis.position.clone();
  const legHeight=-b.kneeL.position.y-b.footL.position.y;
  let age=0,phase=0,stride=0,run=0,heading=0,land=0,airborne=false,sideStep=0,advance=1;
  function pose(point,floor,yaw,dt,reset,reduced,lift=0,velocity=0,jumps=0,terrain){
   const dx=point.x-group.position.x,dz=point.z-group.position.z;
   const distance=Math.hypot(dx,dz),speed=distance/Math.max(dt,.001);
+  let turning=0;
   if(reset||distance>1.25){
-   heading=yaw;stride=run=land=phase=sideStep=0;advance=1;airborne=false;
+   facing=heading=yaw;stride=run=land=phase=sideStep=0;advance=1;airborne=false;
    box.relax()
   }else{
-   const turn=(distance>.0001||settlingPunch)?yaw-heading:0;
-   heading+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*17));
+   // 位移已经过镜头坐标转换和碰撞处理。停步后继续完成转身，原地环视不改变朝向。
    const moving=distance>.0001;
+   if(moving&&!inPlace)facing=Math.atan2(dx,-dz);
+   const gap=Math.atan2(Math.sin(facing-heading),Math.cos(facing-heading));
+   // 沿最短弧转身，限制掉头时的峰值角速度，接近目标时减速。
+   const step=reduced||Math.abs(gap)<.003?gap:clamp(gap*(1-Math.exp(-dt*28)),-18*dt,18*dt);
+   heading+=step;
+   turning=gap-step;
    const k=1-Math.exp(-dt*19);
    stride+=((moving?1:0)-stride)*k;
    run+=(clamp((speed-3.7)/2.1,0,1)-run)*k;
    if(moving){
     const sin=Math.sin(heading),cos=Math.cos(heading);
-    advance+=((dx*sin-dz*cos)/distance-advance)*k;
-    sideStep+=((dx*cos+dz*sin)/distance-sideStep)*k;
+    const along=(dx*sin-dz*cos)/distance,across=(dx*cos+dz*sin)/distance;
+    // 急转时收短步幅，避免两脚在转身中交叉。原地动作库仍能独立导出后退与侧步。
+    advance+=((inPlace?along:Math.max(0,along))-advance)*k;
+    sideStep+=((inPlace?across:across*.32)-sideStep)*k;
     phase=(phase+tau*Math.min(distance/(1.68+run*1.46),dt*(2.12+.77*run)))%tau
    }
   }
@@ -35,7 +43,6 @@ function personMotion(group,body,b){
   const punch=box.sample(dt),{guard,wind,reach,hook,side}=punch;
   const gait=stride*(1-air),swing=Math.cos(phase),pace=swing*gait;
   const breath=reduced?0:Math.sin(age*1.87)*(1-stride)*(1-air)*(1-guard);
-  settlingPunch=punch.active;
   const turn=side*((hook?.63:.44)*reach-.16*wind);
   group.position.set(point.x,floor,point.z);
   group.rotation.y=-heading;
@@ -66,7 +73,7 @@ function personMotion(group,body,b){
                         -.106*pace+turn*.34,-sideStep*gait*.072+.034*pace);
   b.chest.rotation.set(.011*breath-.054*air,-.119*pace+turn*.36,.057*side*reach);
   b.head.rotation.set(-.077+.065*gait+.04*guard+.065*rise*air+.009*breath,
-                      .118*pace-turn*.78,.018*breath);
+                      .118*pace-turn*.78-clamp(turning*.24,-.35,.35),.018*breath);
   body.morphTargetInfluences[0]=guard;
   for(const {s,lead,forward,across,up,swingFoot} of feet){
    const id=s===1?'R':'L',w=s*pace;
@@ -91,7 +98,7 @@ function personMotion(group,body,b){
    b['elbow'+id].rotation.set(elbow,0,-s*(guard*.44+(hook?.70:-.31)*hit),'XZY');
    b['hand'+id].rotation.set(guard*.045,s*(guard*.19+hit*.88),s*.12*guard)
   }
-  return punch.active||land>0||stride>.003||airborne
+  return punch.active||land>0||stride>.003||airborne||turning!==0
  }
  pose.strike=box.strike;pose.relax=box.relax;
  return pose

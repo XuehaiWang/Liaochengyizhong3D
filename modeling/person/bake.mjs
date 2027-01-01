@@ -36,7 +36,8 @@ function add(values,type,width,extent=false){
  return g.accessors.push(a)-1
 }
 const fps=30,dt=1/fps,clips=[],markers=[],show=[];
-const player=await loadCampusPerson(),body=player.group.getObjectByName('Walker');
+// 单独导出后退和侧步时保持固定朝向，避免把原地动作烘成向前走。
+const player=await loadCampusPerson({inPlace:true}),body=player.group.getObjectByName('Walker');
 const mesh=g.nodes.findIndex(n=>n.mesh===0);
 const grip=body.geometry.morphAttributes.position[0].array;
 g.meshes[0].primitives[0].targets=[{POSITION:add(grip,'VEC3',3,true)}];

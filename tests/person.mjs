@@ -39,6 +39,54 @@ test('轻量人物的骨架、颜色和压缩法线可直接用于蒙皮',async(
  }
 });
 
+test('人物朝行进方向转身，向镜头走、横走和斜走后停步仍可独立环视',async()=>{
+ const {actor,point}=await sample();
+ const facing=()=>new T.Vector3(0,0,-1).applyQuaternion(actor.group.quaternion);
+ for(const fps of [24,60,120]){
+  const yaw=.93,dt=1/fps;
+  actor.pose(point,0,yaw,0,true,false);
+  for(const angle of [Math.PI,-Math.PI/2,Math.PI/2,Math.PI*.75,0]){
+   const step=new T.Vector3(Math.sin(yaw+angle),0,-Math.cos(yaw+angle));
+   for(let i=0;i<fps*.45;i++){
+    const before=facing();
+    point.addScaledVector(step,3.65*dt);
+    actor.pose(point,0,yaw,dt,false,false);
+    assert.ok(before.angleTo(facing())<=18*dt+1e-6,'转身速度不应随帧率跳变')
+   }
+   assert.ok(facing().dot(step)>.9999);
+   for(let i=0;i<fps*.5;i++)actor.pose(point,0,yaw+2,dt,false,false);
+   assert.ok(facing().dot(step)>.9999,'转动镜头不应带动停下的身体')
+  }
+ }
+});
+
+test('轻点 S 完成转身，跳跃与空击不拉回镜头朝向，传送会重新定位',async()=>{
+ const {actor,point,pose}=await sample();
+ point.z+=.04;pose(1/60);
+ for(let i=0;i<30;i++)pose(1/60);
+ const forward=()=>new T.Vector3(0,0,-1).applyQuaternion(actor.group.quaternion);
+ assert.ok(forward().z>.9999);
+ actor.strike();pose(.085);pose(.09);
+ assert.ok(forward().z>.9999);
+ pose(.08,.45,4,1);pose(.09,.74,5,2);
+ assert.ok(forward().z>.9999);
+ point.x+=6;pose(.03);assert.ok(forward().z<-.9999);
+ point.z+=.04;actor.pose(point,0,0,1/60,false,true);
+ assert.ok(forward().z>.9999,'减少动态效果时立即转向')
+});
+
+test('原地烘焙模式仍可独立导出倒退和左右移步',async()=>{
+ const actor=await api.loadCampusPerson({inPlace:true}),point=new T.Vector3();
+ actor.pose(point,0,0,0,true,false);
+ for(const [x,z] of [[0,1],[-1,0],[1,0]]){
+  for(let i=0;i<24;i++){
+   point.x+=x*.04;point.z+=z*.04;
+   actor.pose(point,0,0,1/60,false,false);
+   assert.ok(Math.abs(actor.group.rotation.y)<1e-6)
+  }
+ }
+});
+
 test('刺拳、后手直拳与摆拳依次伸出，手指不再拉向裤腿，收拳后复位',async()=>{
  const {actor,body,pose,bone}=await sample();
  const g=body.geometry,q=new T.Vector3(),p=g.attributes.position;

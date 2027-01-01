@@ -1,5 +1,5 @@
 // 从标准 glTF 骨架恢复局部绑定位置，保留肤色、发梢和衣料的顶点色。
-async function loadCampusPerson(){
+async function loadCampusPerson({inPlace=false}={}){
  const {data,buffer,g,attr}=await loadModelData('person');
  if(buffer.byteLength!==data.bytes)throw Error('人物模型与清单不匹配');
  const skin=g.skins[0],primitive=g.meshes[0].primitives[0],a=primitive.attributes;
@@ -31,7 +31,7 @@ async function loadCampusPerson(){
  group.add(body,contact);
  await modelPrep.warm(group);
  group.visible=false;scene.add(group);
- const pose=personMotion(group,body,bones);
+ const pose=personMotion(group,body,bones,inPlace);
  return {group,contact,pose,strike:pose.strike,relax:pose.relax}
 }
 
