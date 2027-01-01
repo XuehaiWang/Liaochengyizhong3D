@@ -29,7 +29,7 @@ function addClassroomShadows(group,sheets){
   shader.fragmentShader=varying+shader.fragmentShader.replace('#include <map_fragment>',`
    if(mounting.z>0.){
     float z=mounting.x,y=mounting.y,ratio=mounting.z;
-    float dial=length(vec2((z-6.52)*ratio-.012,y-2.838));
+    float dial=length(vec2((z-4.31)*ratio-.012,y-2.838));
     float dz=min(abs(z-.751),abs(z-7.249))*ratio;
     float cabinet=length(max(vec2(dz-.136,abs(y-2.742)-.225),vec2(0.)));
     float shade=.46*(1.-smoothstep(.205,.292,dial))+.35*(1.-smoothstep(.0,.135,cabinet));

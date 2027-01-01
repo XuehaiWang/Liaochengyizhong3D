@@ -9,6 +9,8 @@ function indoorTourRoutes(){
  };
  const routes={
   ...classrooms,
+  desk:classrooms.classroom,
+  openclass:classrooms.classroom,
   corridor:['zhumeng',0,68.1,9.65,20,9.65,-.038],
   stairs:['zhumeng',0,41.85,9.96,40.4,3.68,.13],
   washroom:['zhumeng',2,68.60,6.45,68.44,2.35,-.104,true],

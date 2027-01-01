@@ -15,6 +15,19 @@ test('步行地点、视频中的地面机位均能原地落脚', () => {
   }
 });
 
+test('主席台、运河桥和西岸的直达链接分别落到各自步行机位', () => {
+  const {openView,location}=campusScene;
+  const before=location.hash;
+  try{
+    for(const [key,name] of [['onstage','主席台上 · 面向跑道'],['onbridge','桥上望运河'],['willows','西岸树下']]){
+      const [,x,z]=points.find(p=>p[0]===name);
+      location.hash='#'+key;
+      openView();
+      assert.ok(Math.hypot(pos.x-x,pos.z-z)<1e-6,key);
+    }
+  }finally{location.hash=before}
+});
+
 test('从西门经栋梁大道和连廊往返操场，整条导览路线均可步行', () => {
   const path = Array.from({length:811}, (_,i) => routeFrame(i/10));
   roundTrip(path);

@@ -2,7 +2,7 @@
 const Zhu=(()=>{
  const {names,routes,classrooms,roomName}=indoorTourRoutes();
  const buildings={},failed=new Set();
- const tour={current:null,foot:0,kit:false};
+ const tour={current:null,foot:0,kit:false,lecture:false,seat:null};
  let pending,entry;
  const inView=()=>mode==='walk'&&!!tour.current&&tour.foot>.04;
  const planControls=indoorFloorPlan(tour,inView,land);
@@ -10,7 +10,7 @@ const Zhu=(()=>{
  function reset(){
   walkJump.reset();
   indoorNotice();
-  tour.current=null;tour.foot=0;tour.kit=false;pending=null
+  tour.current=null;tour.foot=0;tour.kit=false;tour.lecture=false;tour.seat=null;pending=null
  }
  function setKit(value){
   if(!tour.current)return;
@@ -23,19 +23,27 @@ const Zhu=(()=>{
    pos.x=ox+dest.x;pos.z=oz+dest.z;
    indoorNotice('已移至空位并开启陈设')
   }
+  if(!value&&selected===deskLens){selected=-1;lens=0;tour.seat=null;ui()}
   tour.kit=value;changed=true
  }
- function land(b,i,x,z,yaw,pitch,fit){
+ function land(b,i,x,z,yaw,pitch,fit,seated=null){
   const h=b.nav.floors[i];
   if(b.nav.height(x,z,h,fit)!==h){toast('这里暂时无法落脚');return}
   indoorNotice();
   walkJump.reset();
   pending=null;switchList(false);stopInput();closeMenus();animated=null;
-  lens=0;selected=-1;study=null;atHome=false;mode='walk';
+  tour.seat=seated;lens=seated?1:0;leavingShot=false;selected=seated?deskLens:-1;study=null;atHome=false;mode='walk';
   tour.current=b;tour.foot=h;tour.kit=fit;
   pos.set(b.ox+x,h+1.64,b.oz+z);
   camPitch=pitch;camYaw=yaw;ui();paintPlan()
  }
+ function showClassroom(b,i,x,z,seated){
+  const room=b.plan&&indoorZoneAt(b.plan,i,x,z);
+  if(room?.kind!=='room'){toast('这间教室的位置还需核对');return}
+  const view=classroomView(room,seated);
+  land(b,i,view.x,view.z,view.yaw,view.pitch,true,view.seat)
+ }
+ const atDesk=()=>selected===deskLens&&lens>0&&!leavingShot;
  function go(key){
   if(key==='east'){
    jump(24,true);
@@ -44,12 +52,12 @@ const Zhu=(()=>{
   }
   if(!Object.hasOwn(routes,key))return false;
   const [id,i,x,z,tx,tz,pitch,fit=false]=routes[key],b=buildings[id];
-  if(b&&Object.hasOwn(classrooms,key)){
-   const room=b.plan&&indoorZoneAt(b.plan,i,x,z);
-   if(room?.kind!=='room'){toast('这间教室的位置还需核对');return true}
-   const view=classroomView(room);
-   land(b,i,view.x,view.z,view.yaw,view.pitch,true)
-  }else if(b)land(b,i,x,z,Math.atan2(tx-x,z-tz),pitch,fit);
+  if(b&&(Object.hasOwn(classrooms,key)||key==='openclass'||key==='desk')){
+   tour.lecture=key==='openclass';
+   showClassroom(b,i,x,z,key==='desk')
+  }else if(b){
+   land(b,i,x,z,Math.atan2(tx-x,z-tz),pitch,fit)
+  }
   else if(failed.has(id))toast(names[id]+'暂时无法加载');
   else{pending=key;closeMenus();toast('正在加载'+names[id])}
   return true
@@ -63,13 +71,20 @@ const Zhu=(()=>{
  function floorY(){return indoorFloorY(tour)}
  function update(){
   const active=inView(),room=active?tour.current.model.roomAt(pos):null;
-  for(const b of Object.values(buildings))b.model.update(pos,active&&b===tour.current,tour.kit,tour.foot,active?camera:null,room);
+  for(const b of Object.values(buildings))b.model.update(pos,active&&b===tour.current,tour.kit,tour.foot,active?camera:null,room,tour.lecture);
   entry=!active&&mode==='walk'?nearestIndoorEntrance(buildings):null;
-  showIndoorStatus(tour,active,entry,names,roomName,planControls)
+  showIndoorStatus(tour,active,entry,names,roomName,planControls,atDesk())
  }
  function init(){
   $('#entry').onclick=()=>enterIndoorBuilding(entry,go);
   $('#kit').onclick=()=>setKit(!tour.kit);
+  $('#seat').onclick=()=>{
+   if(!inView()||!tour.kit)return;
+   const {nav,ox,oz}=tour.current;
+   showClassroom(tour.current,nav.floor(tour.foot),pos.x-ox,pos.z-oz,!atDesk())
+  };
+  $('#daily').onclick=()=>{tour.lecture=false;changed=true};
+  $('#lecture').onclick=()=>{tour.lecture=true;changed=true};
   $('#exitBuilding').onclick=()=>{
    const [outside,key]={zhumeng:[24,'east'],zhuimeng:[9,'chase'],yuanmeng:[8,'yuan']}[tour.current.id];
    jump(outside,true);history.replaceState(null,'','#'+key)
@@ -93,5 +108,5 @@ const Zhu=(()=>{
    }
   }))
  }
- return {init,reset,inView,go,step,update,cameraReach,floorY,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit}}
+ return {init,reset,inView,go,step,update,cameraReach,floorY,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit},get seat(){return tour.seat}}
 })();

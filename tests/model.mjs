@@ -63,7 +63,7 @@ test('全部场景节点与清单中的实例一一对应，包含北排的半�
 function attribute(id, type) {
   const a = gltf.accessors[id], view = gltf.bufferViews[a.bufferView];
   const Type = {5121:Uint8Array, 5123:Uint16Array, 5125:Uint32Array, 5126:Float32Array}[a.componentType];
-  const stride = {SCALAR:1, VEC3:3, VEC4:4}[type];
+  const stride = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4}[type];
   assert.equal(a.type, type);
   assert.ok(Type && stride && a.count > 0 && !view.byteStride && !a.sparse && view.buffer === 0);
   const start = view.byteOffset ?? 0, offset = a.byteOffset ?? 0;
@@ -81,6 +81,11 @@ test('每个网格有有效的顶点、法线、三角形索引及顶点色', ()
     const xyz = attribute(a.POSITION, 'VEC3'), normal = attribute(a.NORMAL, 'VEC3');
     assert.ok(xyz.every(Number.isFinite) && normal.every(Number.isFinite), name);
     assert.equal(xyz.length, normal.length, name);
+    if (a.TEXCOORD_0 != null) {
+      const uv = attribute(a.TEXCOORD_0, 'VEC2');
+      assert.equal(uv.length / 2, xyz.length / 3, name);
+      assert.ok(uv.every(t => t >= 0 && t <= 1), name);
+    }
     const ids = attribute(indices, 'SCALAR');
     assert.ok(ids.length % 3 === 0 && ids.every(i => Number.isInteger(i) && i < xyz.length / 3), name);
     const color = gltf.accessors[a.COLOR_0];

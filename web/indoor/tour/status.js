@@ -10,7 +10,7 @@ function setIndoorText(el,text){
  if(el.textContent!==text)el.textContent=text
 }
 
-function showIndoorStatus({current,foot,kit},active,entry,names,roomName,plan){
+function showIndoorStatus({current,foot,kit,lecture},active,entry,names,roomName,plan,seated){
  setIndoorHidden($('#inside'),!active);
  setIndoorHidden($('#entry'),!entry);
  if(entry)setIndoorText($('#entryName'),'走进'+names[entry.id]);
@@ -31,6 +31,10 @@ function showIndoorStatus({current,foot,kit},active,entry,names,roomName,plan){
  setIndoorText($('#roomSource'),evidence);
  setIndoorPressed($('#kit'),kit);
  setIndoorText($('#kit'),kit?'陈设示意 · 开':'陈设示意 · 关');
+ setIndoorHidden($('#deskSetting'),!kit||!(wing?region?.kind==='room':nav.room(x,z,foot)==='classroom'));
+ setIndoorText($('#seat'),seated?'回到后排':'坐到窗边');
+ setIndoorPressed($('#daily'),!lecture);
+ setIndoorPressed($('#lecture'),lecture);
  setIndoorText($('#placeName'),'地点导航');
  setIndoorHidden($('#floorPlan'),!current.plan);
  plan.paintPlan(stair);

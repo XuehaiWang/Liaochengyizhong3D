@@ -6,6 +6,15 @@ const {
   styleUniforms, siteCenter, siteRadius, mapFrame, horizon, westBounds, T
 } = campusScene;
 
+test('护岸和桥石与路标、体育馆使用独立的材质编号和着色分支', () => {
+  const {finish,surfaceGLSL}=campusScene;
+  assert.equal(new Set(Object.values(finish)).size,Object.keys(finish).length);
+  const branches=Array.from(surfaceGLSL().matchAll(/\bid==([0-9]+)\b/g),m=>Number(m[1]));
+  for(const key of ['quay','granite','roadPaint','gymTile']){
+    assert.equal(branches.filter(id=>id===finish[key]).length,1,key);
+  }
+});
+
 test('树冠、落叶枝梢和灌木避开各栋建筑、西侧长棚与南庭木架', () => {
   const bounds=[...Object.entries(sitePlan),['圆梦楼西侧长棚',westBounds[0]],['南庭木架',westBounds[1]]],m=new T.Matrix4(),p=new T.Vector3();
   // 按平面的实际角点检查，即使贴图的角落透明也留出空间。

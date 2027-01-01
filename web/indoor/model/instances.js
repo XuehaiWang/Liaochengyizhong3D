@@ -13,6 +13,7 @@ async function mountIndoorInstances(group,data,g,attr,material,furniture,lights)
   if(primitives.length!==1||!data.parts[part]||a.COLOR_0==null)throw Error('请同步构建模型和清单 '+name);
   let geo=new T.BufferGeometry().setIndex(attr(item.indices));
   geo.setAttribute('position',attr(a.POSITION));geo.setAttribute('normal',attr(a.NORMAL));geo.setAttribute('color',attr(a.COLOR_0));
+  if(a.TEXCOORD_0!=null)geo.setAttribute('uv',attr(a.TEXCOORD_0));
   const mounted=part==='clock'||part==='speaker';
   if(part==='desks'||mounted)geo=shareDeskGeometry(geo);
   const kit=mounted||['desks','men','women','basin'].includes(part),all=appearances[i];

@@ -7,6 +7,7 @@ class Batch:
     def __init__(self):
         self.vertices, self.polys, self.colours = [], [], []
         self.smooth_faces = []
+        self.uv = {}
 
     def add(self, vertices, polygons, colour):
         start = len(self.vertices)
@@ -23,5 +24,13 @@ class Batch:
         attr = mesh.color_attributes.new(name='Color', type='FLOAT_COLOR', domain='POINT')
         attr.data.foreach_set('color', self.colours)
         mesh.color_attributes.active_color = attr
+        if self.uv:
+            # 只给需要印刷图案的网格分配 UV。图集从左上角起算，Blender 的 V 轴相反。
+            layer = mesh.uv_layers.new(name='UVMap')
+            coords = []
+            for loop in mesh.loops:
+                u, v = self.uv.get(loop.vertex_index, (0, 0))
+                coords.extend((u, 1-v))
+            layer.data.foreach_set('uv', coords)
         mesh.materials.append(surface(kind))
         return mesh

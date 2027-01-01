@@ -19,17 +19,30 @@ def classroom(b):
             b.box("wainscot", (a+c)/2, .59, .142, c-a, 1.105, .019, "#9C9C98")
     b.box("tv case", .316, 1.794, 6.66, .127, 1.332, 2.23, INK, bevel=.024)
     b.box("tv frame", .386, 1.794, 6.66, .021, 1.238, 2.135, "#DEEAF2")
-    b.box("stand", .237, .708, 6.66, .171, 1.352, .221, METAL)
-    b.box("ceiling speaker", .308, 3.094, 4, .227, .421, .897, INK, bevel=.016)
+    # 电视下方为带托板和脚轮的双柱移动支架。
+    b.box("shelf", .314, .918, 6.66, .27, .036, 1.16, '#374047', bevel=.006)
+    for side in (-1, 1):
+        u = 6.66+side*.493
+        b.box("stand", .226, .665, u, .069, 1.217, .067, INK)
+        b.box("base", .30, .082, u, .358, .04, .063, INK)
+        for dx in (-.105, .105):
+            b.rod('wheel', (.3+dx, .039, u-.025), (.3+dx, .039, u+.025), .039, '#383F42')
+    b.box('air conditioner', 1.415, 2.908, .304, 1.102, .356, .312, '#E6E6DE', bevel=.042)
+    b.box('vent', 1.415, 2.784, .452, .943, .041, .054, '#535D5F')
+    b.box('louver', 1.415, 2.787, .482, .944, .013, .011, '#CBCCC3')
+    b.box('power', 1.827, 2.89, .462, .044, .009, .006, '#47806D')
     b.block( .297, 6.66, .352, 2.27)
     _curtains(b)
     for row, x in enumerate(ROWS_X):
         for pair, middle in enumerate(DESK_PAIRS_Z):
             for i in (0, 1):
-                _student(b, rng, x, middle+(i-.5)*.613, row*6+pair*2+i)
+                index = row*6+pair*2+i
+                # 每组同桌有厘米级前后误差，首尾均不越出原有碰撞范围。
+                shift = Random(514+index//2).uniform(-.008, .008) if 0 < row < 6 else 0
+                _student(b, rng, x+shift, middle+(i-.5)*.613, index)
     x1, x2 = ROWS_X[0]-.216, ROWS_X[-1]+.586
     for middle in DESK_PAIRS_Z:
-        b.block((x1+x2)/2, middle, x2-x1, 1.214)
+        b.block((x1+x2)/2, middle, x2-x1, 1.468)
 
     # 教室后方黑板报与值日角
     b.box("rearframe", 9.815, 1.795, 4.21, .073, 1.408, 4.15, EDGE)

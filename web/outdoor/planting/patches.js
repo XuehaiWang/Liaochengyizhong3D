@@ -6,7 +6,7 @@ function addGroundcoverPatches(blades,petals,cluster){
  function collect(data,key){
   for(const p of data){
    const [x,,z]=p;
-   const sector=z>100?(x< -20?'pool':'south'):x< -14?'west':z>55?'east':z<29?'north':'middle';
+   const sector=x< -90?'bank'+Math.floor(z/60):z>100?(x< -20?'pool':'south'):x< -14?'west':z>55?'east':z<29?'north':'middle';
    if(!patches.has(sector))patches.set(sector,{green:[],pink:[],box:new T.Box3()});
    const patch=patches.get(sector);
    patch[key].push(p);patch.box.expandByPoint(v(x,0,z))
@@ -26,6 +26,7 @@ function addGroundcoverPatches(blades,petals,cluster){
    cluster(near,pink,'stems',flowers);
    cluster(far,pink,'buds',flowers)
   }
+  if(key.startsWith('bank'))for(const m of [...near.children,...far.children])tintable(m,true);
   lod.addLevel(near,0);lod.addLevel(far,close,.035);
   lod.addLevel(new T.Group(),close+68,.04);
   scene.add(lod)
