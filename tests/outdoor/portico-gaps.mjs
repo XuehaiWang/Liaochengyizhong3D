@@ -27,7 +27,7 @@ test('办公楼、逸夫楼、转角门厅和筑梦楼的挑檐、灯具、横�
  roundTrip([[55.474,-4],[55.474,3]]);
 });
 
-test('简模换成精模后东门台阶、挑檐与门匾保持原位，两栋窗廊的旧梁板同时撤下',()=>{
+test('简模换成精模后东门台阶、挑檐与门匾保持原位，两栋外廊的旧梁板同时撤下',()=>{
  const s=outdoorScene(),space=s.campusClearance;
  const x=82.739,z=107.25;
  s.setWalk(x,z);
@@ -53,6 +53,29 @@ test('简模换成精模后东门台阶、挑檐与门匾保持原位，两栋�
  assert.equal(space(-40,75,.1).ceiling,Infinity);
  assert.equal(space(-30,60,16.5).top,15.842);
  assert.equal(space(35,100,16.5).top,16.1375);
+});
+
+test('追梦和圆梦外廊四层栏墙挡住平走，管顶可越过，天井东口底层留空',()=>{
+ const s=outdoorScene();
+ for(const [x,z] of [[53,72.5],[-40,93.4],[-34,71.4]]){
+  for(let floor=0;floor<4;floor++){
+   const base=floor*3.82;
+   assert.ok(!s.allowed(x,z,base+.2));
+   assert.ok(!s.allowed(x,z,base+1.48));
+   assert.ok(s.allowed(x,z,base+1.50),'护栏上方不能有旧玻璃碰撞');
+  }
+ }
+ // 从天井侧探入护栏，避开与楼体外墙刚好相切的浮点边界。
+ const east=s.sitePlan.yuanE[0]-.3;
+ assert.ok(s.allowed(east,74.85,0));
+ assert.ok(!s.allowed(east,74.85,5.4),'二层天井立柱应挡人');
+ assert.ok(!s.allowed(east,73.85,5.25),'天井二层的圆管应挡人');
+ assert.ok(s.allowed(east,73.85,5.4),'两柱间的护栏上方应留空');
+ s.retireProxy('yuanmeng');
+ assert.ok(s.allowed(-34,71.4,0));
+ assert.ok(!s.allowed(53,72.5,0),'撤掉圆梦简模不能误撤追梦栏墙');
+ s.retireProxy('zhuimeng');
+ assert.ok(s.allowed(53,72.5,0));
 });
 
 test('两座转角门厅低栏挡住平走，二段跳能从檐下越过且不会钻入门罩',()=>{

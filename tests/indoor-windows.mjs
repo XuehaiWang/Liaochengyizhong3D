@@ -8,7 +8,7 @@ const hit=(meshes,p,dir,max=.45)=>new T.Raycaster(p,dir,0,max)
   .intersectObjects(meshes,false)[0]?.object.name;
 
 for(const [id,title] of [['zhumeng','高一筑梦楼'],['zhuimeng','高二追梦楼'],['yuanmeng','高三圆梦楼']]){
-  test(title+'四层教室走廊隔墙、门上部与临院窗按楼栋区分',async()=>{
+  test(title+'四层教室门窗与临院外廊分别核对',async()=>{
     const {group,data,nav}=await load(id);
     const solid=id==='zhumeng';
     const room=group.children.filter(m=>m.name.startsWith('room.')).map(m=>{
@@ -35,16 +35,32 @@ for(const [id,title] of [['zhumeng','高一筑梦楼'],['zhuimeng','高二追梦
       }
       assert.ok(group.getObjectByName('windowWall.glass'),'保留教室外窗');
     }else{
-      const rows=id==='zhuimeng'?[[12.7,61.45,14.18,7]]:[[2.4,46,33.48,6],[15.7,46.05,12.79,5]];
+      // [起点、终点、墙心、跨数、射线的 X 方向]。南廊朝南，天井两端从廊内向院中看。
+      const rows=id==='zhuimeng'?[[12.7,61.45,14.18,7]]:[
+        [2.4,46,33.48,6],[15.7,46.05,12.79,5],[13,20.3,15.49,2,1],[13,20.3,46.26,2,-1]
+      ];
       for(const [k,h] of nav.floors.entries()){
         const part=k?'upper':'ground';
         const wall=group.children.filter(m=>m.name.startsWith(part+'.'));
-        for(const [a,b,z,bays] of rows)for(let j=0;j<bays;j++){
-          const x=a+j*(b-a)/bays+.67;
-          for(const y of [1.52,2.77]){
-            assert.equal(hit(wall,world(x,h+y,z-.31),forward),part+'.glass',[k+1,j,x,z,y].join(','));
+        for(const [a,b,z,bays,dx=0] of rows){
+          const dir=dx?v(dx,0,0):forward;
+          const origin=(u,y)=>dx?world(z-dx*.31,h+y,u):world(u,h+y,z-.31);
+          const at=(u,y)=>hit(wall,origin(u,y),dir,.58);
+          if(dx<0&&!k){
+            // 首层东侧穿堂不设栏墙，两翼之间可从大道通往天井。
+            for(const y of [.95,1.32,1.75])assert.equal(at(16.65,y),undefined);
+            continue;
           }
-          assert.equal(nav.height(x,z,h,false),-1,'窗下栏板需阻挡通行');
+          for(let j=0;j<bays;j++){
+            const step=(b-a)/bays, u=a+j*step+.67, center=a+(j+.5)*step;
+            const note=[k+1,z,j].join(',');
+            for(const y of [1.025,1.52,2.45,2.77])assert.equal(at(u,y),undefined,note);
+            for(const y of [.91,.99])assert.equal(at(u,y),part+'.porcelain',note);
+            assert.equal(at(u,1.32),part+'.metal',note);
+            assert.equal(at(center,1.2),part+'.metal',note);
+            assert.equal(at(center+.06,1.2),undefined,note);
+            assert.equal(nav.height(dx?z:u,dx?u:z,h,false),-1,'临院栏墙需阻挡通行 '+note);
+          }
         }
       }
     }

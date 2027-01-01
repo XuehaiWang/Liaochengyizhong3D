@@ -6,7 +6,7 @@
 
 | 地点 | 已整理的依据 |
 | --- | --- |
-| 西门 | [保安亭与外墙](../modeling/README.md#西门) · [西门近景](tour.md#西门近景) · [本机题字版](../modeling/README.md#西门本机题字版) · [总装校准](../modeling/README.md#校园总装) |
+| 西门 | [保安亭与外墙](../modeling/README.md#西门) · [地下车库入口](evidence/west-garage.md) · [西门近景](tour.md#西门近景) · [本机题字版](../modeling/README.md#西门本机题字版) · [总装校准](../modeling/README.md#校园总装) |
 | 前庭、地理园、东侧车棚、栋梁大道连廊 | [北院四处近景](tour.md#北院四处近景) · [部件与建模依据](../modeling/README.md#前庭地理园停车棚和跨街连廊) |
 | 操场与主席台 | [球场与跑道](../web/outdoor/sports/) · [建模](../modeling/README.md#操场与主席台) · [登台路线](tour.md#操场与主席台) |
 | 圆梦楼南庭 · 九龙池 | [双廊、假山与石雕](../modeling/README.md#南庭九龙池) · [照片视角](tour.md#南庭九龙池) · [九龙池模块](../web/outdoor/south-pool.js) |

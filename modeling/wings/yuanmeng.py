@@ -42,8 +42,8 @@ def facade(b, floor, w, d, accent):
     s.wall(b, 44.4, 48.25, 20.4)
     s.wall(b, 20.3, 29.78, 48.25, False)
     s.balcony(b, 15.7, 46.05, 12.79, 5, accent)
-    s.balcony(b, 13, 20.3, 15.49, 2, accent, False)
-    # Preserve the existing outdoor passage from the avenue into the courtyard.
+    s.balcony(b, 13, 20.3, 15.49, 2, accent, along_x=False)
+    # 东侧首层留出大道通往天井的穿堂，从二层起才有侧廊和栏墙。
     if not floor:
         s.wall(b, 46.05, w, 12.90)
         s.wall(b, 48.25, w, 20.40)
@@ -55,7 +55,7 @@ def facade(b, floor, w, d, accent):
             s.panel(b, (w+46.05)/2, z, w-46.05, 1.425)
             b.box('base', (w+46.05)/2, -.267, z, w-46.05, .54, 1.425, s.STONE)
     else:
-        s.balcony(b, 13, 20.3, 46.26, 2, accent, False)
+        s.balcony(b, 13, 20.3, 46.26, 2, accent, along_x=False)
         s.wall(b, 9.55, d, w-.10, False)
         s.window_row(b, 9.55, d, w+.03, 6, True)
     s.wall(b, 0, 2.4, d-.10)

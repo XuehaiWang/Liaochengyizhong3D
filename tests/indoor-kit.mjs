@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
 import {readScript as read} from '../tools/modules.mjs';
+import {load} from './support/indoor-model.mjs';
 
 const T = runInNewContext(read('vendor/three.min.js')+'\nTHREE');
 let textures=0;
@@ -12,6 +13,27 @@ const api = runInNewContext(read('indoor/classroom.js')+'\n'+read('indoor/wing-m
   '\n({shareDeskGeometry,studyDetails,classroomVisibility,indoorPlan,mapDestination})',{
     T, styleUniforms, v:(...args)=>new T.Vector3(...args), pi:Math.PI, graphic:(width,height)=>{ textures++; return new T.Texture({width,height}); }
   });
+
+test('第一排课桌有上下两层敞口，左右两副 T 脚保留双柱间隙',async()=>{
+  const {group}=await load('zhumeng');
+  const frame=new T.Mesh(group.getObjectByName('desks.matte').geometry,
+    new T.MeshBasicMaterial({side:T.DoubleSide}));
+  // 第一排不做随机平移。射线从学生侧向黑板，只检查桌子前半段。
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(-1,0,0),0,.26);
+  const hit=(y,z=0)=>{
+    ray.ray.origin.set(2.76+.245,y,1.725-.3065+z);
+    return ray.intersectObject(frame,false).length>0;
+  };
+  for(const y of [.512,.577,.755])assert.ok(hit(y),'缺少板面 '+y);
+  for(const y of [.545,.647])assert.ok(!hit(y),'书斗开口被封 '+y);
+  for(const z of [-.255,.255]){
+    assert.ok(hit(.25,z)&&hit(.02,z));
+    ray.ray.origin.set(2.76,.25,1.725-.3065+z-.08);
+    ray.ray.direction.set(0,0,1);
+    assert.equal(ray.intersectObject(frame,false).length,0);
+    ray.ray.direction.set(-1,0,0);
+  }
+});
 
 test('同种顶点列共享，颜色、书页 UV 或索引改变的教室保留各自的网格',()=>{
   const g=new T.BoxGeometry();

@@ -10,6 +10,7 @@ function gymOuterStepHeight(x,z){
  return null
 }
 function cornerStepHeight(x,z){
+ if(westGarage.contains(x,z))return westGarage.level(z);
  const gym=gymOuterStepHeight(x,z);
  if(gym!==null)return gym;
  if(z>149){

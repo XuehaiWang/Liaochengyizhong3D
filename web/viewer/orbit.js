@@ -29,11 +29,16 @@ function tilt(dx,dy){
 function groundPoint(x,y){
  const pp=v(x/ow*2-1,1-y/oh*2,.1).unproject(camera).sub(camera.position).normalize();
  if(pp.y>=-.0001)return;
- // 拱顶高于两岸，低角度双击时按实际桥面落脚。
- const deck=scene.getObjectByName('canal-deck');
- const hit=new T.Raycaster(camera.position,pp).intersectObject(deck,false)[0];
- if(hit)return safeSpot(hit.point.x,hit.point.z,19);
- let pt=camera.position.clone().addScaledVector(pp,-camera.position.y/pp.y);
+ // 先检查桥面。只有从开口看下去或已在坡内时，才允许落在地平面以下。
+ const pt=camera.position.clone().addScaledVector(pp,-camera.position.y/pp.y);
+ const ray=new T.Raycaster(camera.position,pp);
+ const deck=ray.intersectObject(scene.getObjectByName('canal-deck'),false)[0];
+ if(deck)return safeSpot(deck.point.x,deck.point.z,19);
+ if(camera.position.y<0||westGarage.contains(pt.x,pt.z)){
+  const hit=ray.intersectObject(scene.getObjectByName('west-garage-drive'),false)[0];
+  if(hit)return safeSpot(hit.point.x,hit.point.z,19)
+ }
+ if(camera.position.y<0)return;
  return safeSpot(pt.x,pt.z,19)
 }
 function land(x,y){

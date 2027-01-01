@@ -9,8 +9,9 @@ const sharp = require('sharp');
 const tour = new URL('../聊城一中老校区漫游.html', import.meta.url);
 const output = new URL('../docs/assets/preview/', import.meta.url);
 const photos = [
-  ['campus', ''], ['garden', 'globe'], ['bridge', 'entries'], ['buildings', 'yards'],
-  ['courtyard', 'yuancourt'], ['stairs', 'stairs'], ['classroom', 'classroom'], ['desk', 'desk'],
+  ['campus', ''], ['garage', 'garage'], ['garden', 'globe'], ['bridge', 'entries'], ['buildings', 'yards'],
+  ['courtyard', 'yuancourt'], ['chasecorridor', 'chasecorridor'], ['stairs', 'stairs'],
+  ['classroom', 'classroom'], ['desk', 'desk'],
   ['pool', 'pool'], ['track', 'trackrail', 1], ['gate', 'gate', 1]
 ];
 const requested = new Set(process.argv.slice(2));

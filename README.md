@@ -29,11 +29,13 @@
 <table>
   <tr>
     <td align="center"><a href="docs/assets/preview/campus.jpg"><img src="docs/assets/preview/campus.jpg" width="320" alt="教学区、林荫道和田径场的相对位置"></a><br>全校鸟瞰</td>
+    <td align="center"><a href="docs/assets/preview/garage.jpg"><img src="docs/assets/preview/garage.jpg" width="320" alt="西门内右转，地理园西侧的地下车库坡道"></a><br><a href="docs/evidence/west-garage.md">西门内地下车库入口</a></td>
     <td align="center"><a href="docs/assets/preview/garden.jpg"><img src="docs/assets/preview/garden.jpg" width="320" alt="地理园中绿树环绕的弧形木架"></a><br>地理园</td>
     <td align="center"><a href="docs/assets/preview/bridge.jpg"><img src="docs/assets/preview/bridge.jpg" width="320" alt="横跨栋梁大道的玻璃连廊和两侧门厅"></a><br>玻璃连廊</td>
     <td align="center"><a href="docs/assets/preview/buildings.jpg"><img src="docs/assets/preview/buildings.jpg" width="320" alt="从空中看教学楼、连廊和南庭"></a><br>教学楼群</td>
     <td align="center"><a href="docs/assets/preview/courtyard.jpg"><img src="docs/assets/preview/courtyard.jpg" width="320" alt="从三层东侧走廊望向圆梦楼天井"></a><br>圆梦楼天井</td>
-    <td align="center"><a href="docs/assets/preview/stairs.jpg"><img src="docs/assets/preview/stairs.jpg" width="320" alt="筑梦楼的折返楼梯与绿色栏杆"></a><br>筑梦楼楼梯间</td>
+    <td align="center"><a href="docs/assets/preview/chasecorridor.jpg"><img src="docs/assets/preview/chasecorridor.jpg" width="320" alt="追梦楼一层南廊临院一侧的白瓷砖矮墙和铁护栏"></a><br>追梦楼一层南廊</td>
+    <td align="center"><a href="docs/assets/preview/stairs.jpg"><img src="docs/assets/preview/stairs.jpg" width="320" alt="筑梦楼的折返楼梯、蓝绿色栏杆和木扶手"></a><br>筑梦楼楼梯间</td>
     <td align="center"><a href="docs/assets/preview/classroom.jpg"><img src="docs/assets/preview/classroom.jpg" width="320" alt="窗边课桌、黑板与讲台的陈设示意"></a><br>筑梦楼三层教室 · <a href="docs/gallery.md#窗边第三排">课桌近景</a></td>
     <td align="center"><a href="docs/assets/preview/pool.jpg"><img src="docs/assets/preview/pool.jpg" width="320" alt="两排红廊之间的山石与水面倒影"></a><br>九龙池</td>
     <td align="center"><a href="docs/assets/preview/track.jpg"><img src="docs/assets/preview/track.jpg" width="320" alt="夕照下的蓝色跑道和篮球场"></a><br>东弯道</td>

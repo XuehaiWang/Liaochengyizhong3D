@@ -9,6 +9,7 @@ import './outdoor/xingzhi.mjs';
 import './outdoor/gym.mjs';
 import './outdoor/canal.mjs';
 import './outdoor/west-gate.mjs';
+import './outdoor/west-garage.mjs';
 import './outdoor/environment.mjs';
 import './outdoor/corridors.mjs';
 import './outdoor/west-shelter.mjs';

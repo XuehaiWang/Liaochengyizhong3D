@@ -99,10 +99,10 @@ test('三处室外门厅均可登阶、到门前再下阶，玻璃门保持关�
 test('门柱、伸缩门、路桩、灯杆和长椅有阻挡，西门中段保持开放', () => {
   for(let z=-2.4;z<=2.4;z+=.8)roundTrip([[-55,z],[-33,z]]);
   for(const x of [-47.2,-41.2])assert.ok(!allowed(x,-4.36));
-  for(const s of [-1,1]){
-    for(let i=0;i<4;i++)assert.ok(!allowed(-41+.58*i,s*4.24));
-    assert.ok(!allowed(-37.1,4.53*s)&&!allowed(-46.65,4.01*s));
-  }
+  for(let i=0;i<4;i++)assert.ok(!allowed(-41+.58*i,-4.24));
+  for(const x of [-44.05,-36.99])for(const z of [5.72,7.34])assert.ok(!allowed(x,z));
+  assert.ok(!allowed(-37.1,-4.53)&&!allowed(-35.5,4.53));
+  for(const s of [-1,1])assert.ok(!allowed(-46.65,4.01*s));
   for(const [x,z] of [[-44.977,20.32],[-46.5,9.5],[-35,-8.6],[5.52,33],[-18,-5.42],[-6.3,5],[7.84,14],[34,135.9],[-33,20.5],[-71,146.68]])
     assert.ok(!allowed(x,z),'有构件的位置 '+x+', '+z);
 });

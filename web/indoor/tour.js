@@ -80,7 +80,7 @@ const Zhu=(()=>{
   const {current:b,foot,kit}=tour,x=pos.x+dx,z=pos.z+dz;
   const target=b?b.nav.height(x-b.ox,z-b.oz,foot,kit):cornerStepHeight(x,z);
   const origin=b?foot:cornerStepHeight(pos.x,pos.z);
-  return target!=null&&target>=0&&Math.abs(target-origin)<=.26?target-origin:0
+  return target!=null&&(!b||target>=0)&&Math.abs(target-origin)<=.26?target-origin:0
  }
  function bodySpace(x,z,feet,emit){
   const b=tour.current;
