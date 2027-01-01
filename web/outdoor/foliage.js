@@ -13,8 +13,6 @@ function enrichCanopy(mesh,type,kind,approx){
  fan.instanceColor=mesh.instanceColor;fan.instanceMatrix=mesh.instanceMatrix;fan.frustumCulled=true;
  fan.receiveShadow=true;fan.castShadow=true;
  scene.add(fan);
- // 树心只保留一小块深色体积，外轮廓、地面上的筛影由同一份有透明度的叶片形成。
- mesh.geometry=geo[type].clone().scale(.42,.44,.41);
  if(kind==='crown')seasons.crown.push(fan);
  if(kind==='south')proxyMeshes.south.push(fan);
  tintable(fan,approx)

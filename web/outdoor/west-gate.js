@@ -1,10 +1,11 @@
 // 全校鸟瞰和远处用与精模同位置的简模。只在接近时加载一次，切换时留出缓冲距离。
 let gateRequested=false, gateDetail=null;
-function updateWestGate(eye){
+function updateWestGate(eye,indoors=false){
  const range=Math.hypot(eye.x+45,eye.y-3,eye.z);
  // 无效的自定义坐标会落回全景，不能等待一个在此距离永远不可见的精模。
  if(arrival.active&&range>=136)arrival.skip();
- if(!gateRequested&&range<165){
+ // 从教室链接起步时窗外沿用简模。走到室外再按距离请求西门，不打断已经加载的精模。
+ if(!gateRequested&&!indoors&&range<165){
   gateRequested=true;
   const report=arrival.active?arrival.progress:null;
   loadWestGate(arrival.take()??undefined,report).then(group=>{

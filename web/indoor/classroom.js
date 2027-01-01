@@ -3,7 +3,9 @@ const classroomMaps={};
 
 function studyDetails(parts,furniture,group){
  function sheets(name,map,panels,opacity=1){
-  const mat=new T.MeshBasicMaterial({map,vertexColors:true,transparent:true,depthWrite:false,opacity,polygonOffset:true,polygonOffsetFactor:-1});
+  // 桌面软影离木面已有 1 mm，按视角偏移深度会使它从斜上方透过薄讲义。
+  const mat=new T.MeshBasicMaterial({map,vertexColors:true,transparent:true,depthWrite:false,opacity,
+   polygonOffset:true,polygonOffsetFactor:name==='shadows'?0:-1,polygonOffsetUnits:-1});
   const geometry=classroomPanels(panels,map.image,name);
   if(geometry.attributes.panelFit)mat.onBeforeCompile=fitLessonArtwork;
   const slots=[],mesh=new T.InstancedMesh(geometry,mat,parts.length);

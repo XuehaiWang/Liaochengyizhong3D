@@ -1,4 +1,5 @@
 """窗帘与公告板。"""
+from math import cos, pi, sin
 from .settings import EDGE, METAL, DARK, PAPER, COVERS
 
 
@@ -9,13 +10,25 @@ def _curtains(b):
         for side in (-1, 1):
             x = mid + side*1.235
             b.box("bracket", x, 3.115, 7.808, .052, .05, .14, METAL)
-            for i in range(7):
-                low = .46 + (i % 3) * .022
-                high = 3.116
-                shade = ("#508886", "#74A39D", "#568E8B", "#83AEA6")[i % 4]
-                b.box("linen", x+(i-3)*.055, (high+low)/2, 7.759, .096, high-low,
-                      .032, shade, angle=.87 if i % 2 else -.87)
-            b.box("tieback", x, 1.418, 7.763, .436, .077, .112, "#446969", bevel=.009, solid=True)
+            # 浅灰窗帘在系带处收束，底边自然散开。水平截面从窗洞向墙垛渐移。
+            last = None
+            cloth = ('#C9CBD0', '#A1A5AD', '#B4B7C1', '#E4E2DD')
+            for y, w, tie, amp in ((.45, .344, .032, .036), (1.12, .259, .094, .026),
+                                    (1.406, .184, .121, .022), (1.77, .256, .11, .036),
+                                    (2.53, .403, .057, .048), (3.114, .567, .0, .052)):
+                row = []
+                for i in range(21):
+                    u = (i-10)/20
+                    off = x+tie*side+u*w
+                    h = y+(.012*sin(1.7*i+mid) if y < .5 else 0)
+                    z = 7.754+amp*cos(i*pi*.5)-.014*(1-4*u*u)
+                    row.append((off, h, z))
+                    if last and i:
+                        b.quad([last[i], last[i-1], row[i-1], row[i]], cloth[(i+1)%4])
+                last = row
+            b.box('tieback', x+.118*side, 1.418, 7.75, .225, .075, .105, '#A2A1A0', bevel=.014)
+            # 保留原有窗边净空，兼顾向内弯曲的褶边。
+            b.block(x, 7.755, .464, .135)
 
 
 def _pinboard(b, x, y, z, width, facing):

@@ -32,15 +32,16 @@ function buildGarden(){
  buildJiulongBasin(mid,poolZ);
  proxyMeshes.south.push(...scene.children.slice(first));
  showProxy=false;
- addWater(new T.PlaneGeometry(3.34,17.15).rotateX(-pi/2).translate(mid,.369,poolZ),.369,true);
+ addWater(new T.PlaneGeometry(3.34,17.15).rotateX(-pi/2).translate(mid,.369,poolZ),.369,{pool:true});
  plantJiulongCanopy()
 }
 
 const poolShadows=createJiulongShadows();
 let southDetail=null,southLoading=false;
-function updateSouthPool(eye){
+function updateSouthPool(eye,indoors=false){
  const range=Math.hypot(eye.x-southPool[0],eye.z-southPool[1],eye.y-2);
- if(!southLoading&&range<100){
+ // 筑梦楼教室也在百米内。室内保留简模，回到户外再请求精模。
+ if(!southLoading&&!indoors&&range<100){
   southLoading=true;
   loadJiulongModel().then(group=>{
    group.visible=false;

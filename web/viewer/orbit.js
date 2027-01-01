@@ -29,6 +29,10 @@ function tilt(dx,dy){
 function groundPoint(x,y){
  const pp=v(x/ow*2-1,1-y/oh*2,.1).unproject(camera).sub(camera.position).normalize();
  if(pp.y>=-.0001)return;
+ // 拱顶高于两岸，低角度双击时按实际桥面落脚。
+ const deck=scene.getObjectByName('canal-deck');
+ const hit=new T.Raycaster(camera.position,pp).intersectObject(deck,false)[0];
+ if(hit)return safeSpot(hit.point.x,hit.point.z,19);
  let pt=camera.position.clone().addScaledVector(pp,-camera.position.y/pp.y);
  return safeSpot(pt.x,pt.z,19)
 }

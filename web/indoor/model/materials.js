@@ -1,11 +1,11 @@
 // 教学楼材质分配。
-function indoorMaterialFactory(data,nav,materials,fade){
+function indoorMaterialFactory(data,nav,materials,fade,stationery){
  return function material(key,part){
   const hall=key==='terrazzo';
   const brushed=key==='metal'&&(part==='lift'||part==='wc');
   const wet=(part==='men'||part==='women'||part==='basin')&&(key==='tile'||key==='metal');
   const stairs=key==='matte'&&/^stairs[013]$/.test(part);
-  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||hall)?part+'_'+key:key;
+  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||part==='clock'||hall)?part+'_'+key:key;
   if(materials.has(id))return materials.get(id);
   const pane=key==='glass',lit=key==='light';
   const m=lit?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}):new T.MeshLambertMaterial({
@@ -53,7 +53,7 @@ function indoorMaterialFactory(data,nav,materials,fade){
        sheen*=.92+.33*band+.23*streak+.29*edgeBand+brush;
        diffuseColor.rgb*=mix(sheen,vec3(1.),study);
       `:'')+(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key))+
-      ((part==='room'||part==='desks')?indoorWindowLight:'')+`
+      ((part==='room'||part==='desks')?indoorWindowLight(part==='desks'):'')+`
       if(study>0.){
        // 白模保留顶面、立面与材质原有的明暗关系，室外仍沿用校园底色。
        float value=clamp(dot(diffuseColor.rgb,vec3(.213,.715,.072)),0.,1.);
@@ -64,6 +64,7 @@ function indoorMaterialFactory(data,nav,materials,fade){
      `).replace('#include <opaque_fragment>',`
        outgoingLight+=diffuseColor.rgb*indoor*(1.-.48*study)*mix(vec3(.292,.278,.248),vec3(.46,.38,.31),dusk);
        #include <opaque_fragment>`)
+    stationery.decorate(s,m,part,key)
    }
   }
   materials.set(id,m);return m

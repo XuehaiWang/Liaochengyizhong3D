@@ -8,11 +8,13 @@ function setFov(){
  }
  if(study)fov=Math.min(86,2*Math.atan(Math.tan(study.shot[6]*rad/2)*Math.max(1,(study.aspect||1.62)*oh/ow))/rad);
  if(lens){
-  const shotFov=Math.min(fov,2*Math.atan(groundLenses[selected]/Math.min(ow/oh,1.85))/rad);
+  const width=groundLenses[selected]*(selected===deskLens?Zhu.seat.width:1);
+  const fit=2*Math.atan(width/Math.min(ow/oh,1.85))/rad;
+  const shotFov=selected===deskLens?clamp(fit,57,113):Math.min(fov,fit);
   fov=mix(fov,shotFov,lens*lens*(3-2*lens))
  }
  camera.aspect=ow/oh;camera.fov=fov;camera.near=(Zhu.inView()||walkView.following())?.045:mode==='orbit'?Math.max(.19,distance*.061):Math.max(.17,pos.y*.032);
- if(lens)camera.near=mix(camera.near,.53,lens);
+ if(lens&&selected!==deskLens)camera.near=mix(camera.near,.53,lens);
  camera.updateProjectionMatrix()
 }
 function direction(y=camYaw,p=camPitch){return v(Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p))}

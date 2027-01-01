@@ -18,6 +18,7 @@ const bankWalk=west.map(([x,z],i)=>{
  const dx=q[0]-x,dz=q[1]-z,t=1.52/Math.hypot(dx,dz);
  return [x-4.83+t*dx,z+t*dz]
 });
+const westRoad=bankWalk.map(([x,z])=>[x-4.88,z]);
 const westLanding=[...west.map(([x,z])=>[x-.72,z]),...outerBank.slice().reverse().map(([x,z])=>[x+.62,z])];
 const grounds=[...outerBank,...campus.slice(0,-7)];
 const siteBounds=new T.Box2().setFromPoints(grounds.map(([x,z])=>new T.Vector2(x,z)));

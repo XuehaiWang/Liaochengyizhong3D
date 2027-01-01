@@ -7,7 +7,7 @@ const finishGLSL=`
  varying vec2 vPane;
  varying float vSkin;
  uniform sampler2D grains,ambientMap;
- uniform float warm,modelStudy;
+ uniform float warm,modelStudy,canalLevel;
  uniform vec3 keyLight,mistColor,skyTint,contactArea;
  float lot(vec2 p){vec3 a=fract(p.xyx*vec3(.1031,.1137,.1379));a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);}
  float seam(float p,float w){
@@ -68,9 +68,13 @@ const surfaceGLSL=`
   vec4 b=texture2D(grains,uvw*vec2(1.,.113));
   k=1.+(b.g-.5)*.38+(b.b-.5)*.26+powder*2.;
   if(id==10){
-   vec4 flake=texture2D(grains,uvw*vec2(.557,.241));
-   k*=.77+.45*smoothstep(.384,.426,flake.g)+.47*smoothstep(.61,.64,flake.g+b.b*.057);
-   k*=.58+.42*smoothstep(0.,1.36,vSite.y);
+   vec2 barkUV=vec2(vSite.x+.73*vSite.z,vSite.y);
+   vec4 flake=texture2D(grains,barkUV*vec2(.34,.213)+.071*fine.gb);
+   float plate=smoothstep(.53,.56,flake.g+.055*b.b);
+   float split=smoothstep(.57,.7,texture2D(grains,barkUV*vec2(1.21,.14)+.02*flake.gb).g);
+   k*=.66+.29*smoothstep(.35,.39,flake.g)+.55*plate-.37*split;
+   k*=.54+.46*smoothstep(.04,1.57,vSite.y);
+   diffuseColor.rgb*=mix(vec3(.96,.94,.92),vec3(1.03,1.10,1.08),plate);
   }
  }else if(id==9){
   k=1.+powder+(fine.g-.5)*.09+(rough.g-.5)*.137;
@@ -83,6 +87,14 @@ const surfaceGLSL=`
   k=.84+.38*(w.g-.5);
   added=mix(vec3(.035,.175,.16),mistColor,.23+.18*w.g);
   shine=.63*(1.-abs(eye.y)*.65);
+ }else if(id==21){
+  vec2 p=vec2(vn.z>vn.x?vSite.x:vSite.z,vSite.y);
+  float damp=1.-smoothstep(.05,.73,vSite.y-canalLevel+.23*(fine.g-.5)+.18*rough.b);
+  k=tilework(p,vec2(.73,.305),.011,.5,.24)+powder*1.83+(fine.b-.5)*.115;
+  k*=1.-damp*.43;
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.64,.79,.56),damp);
+ }else if(id==22){
+  k=1.+powder*2.72+.105*(fine.g-.5)+.08*(rough.b-.5);
  }else if(id==20){
   added=vec3(1.8,1.05,.38);
   shine=warm*.97;
