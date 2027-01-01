@@ -1,5 +1,6 @@
 // 行走和飞行位移。
 function move(dx,dz,dy=0){
+ if(mode==='walk'&&walkView.rolling)return;
  if(dx||dz){
   if(walkView.detail){walkView.frameDetail(false);ui()}
   releaseLens()

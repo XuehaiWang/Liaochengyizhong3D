@@ -1,7 +1,10 @@
 // 航拍可见两端深浅相间的门框及边线四座白色小门。支架、网深和网眼为示意。
+const goalFrames=[];
 function footballGoal(x,z,angle,large){
  const bar=local(x,z,angle),half=large?3.64:2.5,h=large?2.51:2.04,t=large?.14:.10;
  const depth=large?1.8:1.28,top=depth*.34,foot=.147;
+ // 与横梁和球网共用位置、朝向和尺寸，供跳跃判断是否从门框上方完整越过。
+ goalFrames.push({x,z,nx:Math.sin(angle),nz:Math.cos(angle),half:half-t/2,height:h+t/2,depth,top});
  function pos(u,y,d){const [X,Z]=at(x,z,angle,u,d);return [X,y,Z]}
  function stop(u,d,w,l,bottom,high=h+t/2){
   const [X,Z]=at(x,z,angle,u,d);

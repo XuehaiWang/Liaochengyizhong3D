@@ -1,10 +1,11 @@
 """将烘焙的动作时间轴导入 Blender，生成独立的本地工程，保留可编辑骨骼和握拳形态键。"""
 import json
+import sys
 import bpy
 from mathutils import Vector
 from pathlib import Path
 
-dest=Path(__file__).resolve().parents[2]/'output/characters/person-motion'
+dest=Path(__file__).resolve().parents[2]/'output/characters'/('person-jump' if '--jump' in sys.argv else 'person-motion')
 timeline=json.loads((dest/'timeline.json').read_text(encoding='utf8'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
@@ -84,7 +85,8 @@ for marker in timeline['markers']:
 print('sample',sample)
 assert sample['二段跳'][1]>sample['待机'][1]+.5
 assert sample['离台下落'][0]<-.1
-scene.frame_set(0)
+start=next(m['start']-1 for m in timeline['markers'] if m['name']=='起跳落地') if '--jump' in sys.argv else 0
+scene.frame_set(start)
 scene.render.engine='BLENDER_WORKBENCH'
 scene.display.shading.color_type='VERTEX'
 scene.display.shading.light='STUDIO'

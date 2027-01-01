@@ -9,7 +9,7 @@ function createWalkView(){
  function frameDetail(value){detail=value}
  const cat=/(?:^|[?&])avatar=cat(?:&|$)/.test(globalThis.location?.search||'');
  let busy=false;
- const {tick,apply,strike,relax}=followCamera(following,()=>{third=false},cat,value=>{
+ const {tick,apply,strike,relax,roll}=followCamera(following,()=>{third=false},cat,value=>{
   busy=value;sync()
  });
  window.addEventListener('blur',relax);
@@ -53,11 +53,11 @@ function createWalkView(){
  }
  function perspective(){
   if(mode!=='walk')return;
-  third=!following();
+  relax();third=!following();
   lens=0;leavingShot=false;detail=false;
   ui()
  }
  view.onclick=perspective;
  mouse.onclick=toggleMouse;
- return {sync,hint,punch,frameDetail,get detail(){return detail},perspective,toggleMouse,enterFlight,pointer,release,tick,apply,following,freeLook}
+ return {sync,hint,punch,frameDetail,get rolling(){return roll.active},get detail(){return detail},perspective,toggleMouse,enterFlight,pointer,release,tick,apply,following,freeLook}
 }

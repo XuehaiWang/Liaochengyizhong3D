@@ -14,7 +14,7 @@ function setup(coarse=false){
   exitPointerLock(){this.pointerLockElement=null;events.pointerlockchange()}
  };
  const state={
-  $,canvas,document,coarse,window:{addEventListener:listen},matchMedia:()=>({matches:false}),
+  $,canvas,document,coarse,goalFrames:[],window:{addEventListener:listen},matchMedia:()=>({matches:false}),
   mode:'walk',lens:0,leavingShot:false,activePointers:new Map(),svg:()=>'',toast(){},
   tilt:(x,y)=>turns.push([x,y]),stopInput(){},closeMenus(){},ui:()=>view.sync()
  };

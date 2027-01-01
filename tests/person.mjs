@@ -139,3 +139,38 @@ test('支撑脚踏地，楼梯左右脚分别采样，二段跳换腿，落地�
  assert.ok(bone('pelvis').y<rest-.05);
  pose(.25);assert.ok(Math.abs(bone('pelvis').y-rest)<.002)
 });
+
+test('一段跳手臂和脚不断调整，二次蹬伸换腿转肩，下降时伸脚准备接地',async()=>{
+ const {bone,pose}=await sample();
+ pose(.10,.51,4.18,1);
+ const hand=bone('handR'),leg=bone('kneeL').y-.51;
+ hand.y-=.51;
+ pose(.13,.9,1.9,1);pose(.10,1,0,1);
+ const apex=bone('handR');apex.y-=1;
+ assert.ok(hand.distanceTo(apex)>.16);
+ assert.ok(Math.abs(bone('kneeL').y-1-leg)>.025);
+ pose(.11,1.45,3.3,2);
+ assert.ok(bone('kneeR').y>bone('kneeL').y);
+ assert.ok(Math.abs(bone('armR').z-bone('armL').z)>.08);
+ const foot=bone('footR').y-1.45;
+ pose(.18,1.77,0,2);pose(.25,1.22,-4.4,2);pose(.18,.10,-7,2);
+ assert.ok(bone('footR').y-.1<foot-.08)
+});
+
+test('肩滚全身网格不入地，手脚和头背不能伸出已查净空',async()=>{
+ const {actor,body,point}=await sample(),v=new T.Vector3();
+ point.set(-16,0,184);
+ actor.pose(point,1.021,.85,0,true,false);
+ for(let i=0;i<=16;i++){
+  actor.pose(point,1.021,.85,1/60,false,false,0,0,0,null,i/16);
+  actor.group.updateMatrixWorld(true);
+  let low=Infinity,high=-Infinity,side=0,reach=0;
+  for(let j=0;j<meta.vertices;j++){
+   body.getVertexPosition(j,v);
+   low=Math.min(low,v.y);high=Math.max(high,v.y);
+   side=Math.max(side,Math.abs(v.x));reach=Math.max(reach,Math.abs(v.z))
+  }
+  assert.ok(low>=0&&low<.012,'接触点高度 '+low);
+  assert.ok(high<1.78&&side<.48&&reach<.81,'翻滚扫过的空间超出边界')
+ }
+});
