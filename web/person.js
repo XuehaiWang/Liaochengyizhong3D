@@ -32,7 +32,7 @@ async function loadCampusPerson({inPlace=false}={}){
  await modelPrep.warm(group);
  group.visible=false;scene.add(group);
  const pose=personMotion(group,body,bones,inPlace);
- return {group,contact,pose,strike:pose.strike,relax:pose.relax}
+ return {group,body,contact,pose,strike:pose.strike,relax:pose.relax}
 }
 
 function personGrip({position:p,skinIndex:ids}){

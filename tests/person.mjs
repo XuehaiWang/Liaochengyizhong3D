@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {buildingPlan} from './support/teaching.mjs';
 import {runInNewContext} from 'node:vm';
 import {createHash} from 'node:crypto';
 import {readBytes as read} from '../tools/modules.mjs';
@@ -173,4 +174,67 @@ test('肩滚全身网格不入地，手脚和头背不能伸出已查净空',asy
   assert.ok(low>=0&&low<.012,'接触点高度 '+low);
   assert.ok(high<1.78&&side<.48&&reach<.81,'翻滚扫过的空间超出边界')
  }
+});
+
+// 正式检测用整个模型的顶点，避免只检查运行时用来预测碰撞的轮廓样本。
+function skinBounds(body){
+ body.parent.updateMatrixWorld(true);
+ const v=new T.Vector3(),bounds=new T.Box3();
+ for(let i=0;i<meta.vertices;i++)bounds.expandByPoint(body.getVertexPosition(i,v).applyMatrix4(body.matrixWorld));
+ return bounds
+}
+
+test('三栋教学楼贴墙停步、跑跳、出拳时手脚留在室内，脚下路线不变',async()=>{
+ const {BuildingWalk,WingWalk}=runInNewContext(read('indoor/walk.js')+'\n;({BuildingWalk,WingWalk})');
+ const {actor,point,body}=await sample();
+ for(const id of ['yuanmeng','zhuimeng','zhumeng']){
+  const data=buildingPlan(id),nav=data.zones?new WingWalk(data):new BuildingWalk(data);
+  const [a,h,b,s,sx=1,,sz=1]=data.parts.room.at[id==='yuanmeng'?1:0];
+  const wall=a+s*sx*.108,space=(x,z,feet,emit)=>nav.bodySpace(x,z,h,false,emit,feet-h);
+  point.set(wall+s*.192,0,b+s*sz*6);
+  const yaw=s<0?Math.PI:0;
+  function step(yaw,reset=false,lift=0){
+   actor.pose(point,h+lift,yaw,1/60,reset,false,lift,lift?3:0,lift?2:0,null,null,null,space)
+  }
+  function verify(){
+   assert.equal(nav.height(point.x,point.z,h,false),h);
+   assert.ok(actor.pose.fits&&actor.group.position.x===point.x&&actor.group.position.z===point.z);
+   const box=skinBounds(body);
+   assert.ok(s<0?box.max.x<wall:box.min.x>wall,id+' 身体伸入隔墙')
+  }
+  step(yaw,true);verify();
+  for(let i=0;i<9;i++){point.z-=s*.09;step(yaw)}
+  verify();
+  for(let i=0;i<8;i++)step(yaw,false,.6);
+  verify();
+  step(-s*Math.PI/2,true);
+  actor.strike();
+  for(let i=0;i<10;i++)step(-s*Math.PI/2);
+  verify();
+  if(nav.stairs.length){
+   const end=nav.stairs[0],x=end-data.stair.flights[0][0];
+   point.set(x-.19,0,data.hall[0]-3.7);
+   const level=h+data.level/4;
+   assert.ok(Math.abs(nav.height(point.x,point.z,level,false)-level)<.001);
+   actor.pose(point,level,0,1/60,true,false,0,0,0,null,null,null,
+    (x,z,y,emit)=>nav.bodySpace(x,z,y,false,emit));
+   assert.ok(actor.pose.fits&&skinBounds(body).max.x<x-.055-.044)
+  }
+ }
+});
+
+test('窄道侧身，离开墙面恢复站位，传送后不带上次的横移',async()=>{
+ const {actor,point,body}=await sample();
+ const passage=(x,z,h,emit)=>{emit(.20,0);emit(-.20,0)};
+ const step=(space,reset)=>actor.pose(point,0,0,1/60,reset,false,0,0,0,null,null,null,space);
+ step(passage,true);
+ const box=skinBounds(body);
+ assert.ok(actor.pose.fits&&box.max.x<.20&&box.min.x>-.20);
+ step((x,z,h,emit)=>emit(.19,0),true);
+ assert.ok(body.position.x<-.1);
+ for(let i=0;i<40;i++)step(()=>{},false);
+ assert.ok(body.position.length()<.001&&body.rotation.y===0);
+ step((x,z,h,emit)=>emit(-.19,0),false);
+ point.z+=4;step(()=>{},false);
+ assert.equal(body.position.length(),0)
 });

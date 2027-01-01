@@ -80,6 +80,11 @@ const Zhu=(()=>{
   const origin=b?foot:cornerStepHeight(pos.x,pos.z);
   return target!=null&&target>=0&&Math.abs(target-origin)<=.26?target-origin:0
  }
+ function bodySpace(x,z,feet,emit){
+  const b=tour.current;
+  if(b)b.nav.bodySpace(x-b.ox,z-b.oz,tour.foot,tour.kit,emit,feet-tour.foot);
+  else campusClearance.bodySpace(x,z,feet,emit)
+ }
  function floorY(){return indoorFloorY(tour)}
  function update(){
   const active=inView(),room=active?tour.current.model.roomAt(pos):null;
@@ -120,7 +125,7 @@ const Zhu=(()=>{
    }
   }))
  }
- return {init,reset,inView,go,step,update,cameraReach,floorY,ceilingY,stepDelta,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit},get seat(){return tour.seat}}
+ return {init,reset,inView,go,step,update,cameraReach,floorY,ceilingY,stepDelta,bodySpace,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit},get seat(){return tour.seat}}
 })();
 
 campusRegions.register('teaching',{init:Zhu.init,update:Zhu.update});

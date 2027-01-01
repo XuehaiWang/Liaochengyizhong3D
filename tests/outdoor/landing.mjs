@@ -66,13 +66,18 @@ test('从球门侧边、门柱或门下经过，或者腾空后折返，不算�
  assert.ok(pos.x<x&&!j.landing.overGoal)
 });
 
-test('主席台真实落差触发肩滚，距离不随帧率变化，低处落下和原地急转不滑行',()=>{
+test('主席台净落差 2.995 米不滚，体育馆二层越栏下落超过 3 米才滚，距离不随帧率变化',()=>{
  const p=stadiumPlan,dt=1/60;
  for(const fps of [24,60,120]){
   const roll=landingRunout(),dz=-3.65/fps;
   setWalk(p.x,p.z+p.front+1);
   for(let i=0;i<2*fps&&!j.landing;i++){move(0,dz);j.tick(1/fps)}
-  assert.ok(j.landing.drop>2.9&&roll.begin(j.landing,0,dz,1/fps,0));
+  assert.ok(Math.abs(j.landing.drop-2.995)<1e-5);
+  assert.ok(!roll.begin(j.landing,0,dz,1/fps,0));
+  setWalk(154.4,119);move(0,11);move(-16,0);move(0,-3);
+  j.takeOff();j.takeOff();
+  for(let i=0;i<2*fps&&!j.landing;i++){move(0,dz);j.tick(1/fps)}
+  assert.ok(j.landing.drop>4&&roll.begin(j.landing,0,dz,1/fps,0));
   const start=pos.z;
   let frames=0;
   while(roll.active&&frames<fps){
@@ -82,9 +87,9 @@ test('主席台真实落差触发肩滚，距离不随帧率变化，低处落�
   assert.equal(frames,Math.ceil(.79*fps));
   assert.ok(Math.abs(pos.z-start+2.18)<1e-5)
  }
- const roll=landingRunout(),high={...hit,drop:2};
+ const roll=landingRunout(),high={...hit,drop:3};
  setWalk(cx,cz);
- assert.ok(!roll.begin({...hit,drop:1.99},0,-.15,dt,0));
+ assert.ok(!roll.begin({...hit,drop:2.9999},0,-.15,dt,0));
  assert.ok(!roll.begin(high,0,0,dt,0));
  assert.ok(!roll.begin(high,0,.06,dt,0));
  assert.ok(roll.begin(high,0,-.06,dt,0));
@@ -105,11 +110,30 @@ test('体育馆墙前、廊柱旁和主席台临空边缘即使脚下可站也�
  }
 });
 
-test('跃过普通矮栏、从主席台梯栏落下不足两米，均屈膝缓冲',()=>{
+test('跃过普通矮栏、从主席台梯栏落下不足三米，均屈膝缓冲',()=>{
  const rail=campusScene.scene.getObjectByName('track-side-fence').geometry.attributes.position.getX(0);
  for(const [x,z,dx,dz] of [[rail-1.2,158,1,0],[6.8,244.58,0,-1]]){
   const {started}=runJump(x,z,dx,dz,{second:.15});
   assert.ok((pos.x-x)*dx+(pos.z-z)*dz>2.8);
   assert.ok(!started&&!j.landing.overGoal&&j.landing.drop<2)
  }
+});
+
+test('人物避让读取真实墙面、廊柱、低柱脚和树干，越过柱脚后只保留上部',()=>{
+ const {campusClearance,trunks}=campusScene;
+ function nearby(x,z,h){
+  const result=[];
+  campusClearance.bodySpace(x,z,h,(dx,dz,r,bottom,top)=>{
+   result.push({gap:Math.hypot(dx,dz)-r,top,r})
+  });
+  return result
+ }
+ const wall=nearby(129,sitePlan.gym[2]-.21,.018);
+ assert.ok(wall.some(p=>Math.abs(p.gap-.21)<1e-6));
+ const x=eastCourt.posts[1]+.44,z=eastCourt.z-1.88;
+ const base=nearby(x,z,.105),above=nearby(x,z,.60);
+ assert.ok(base.some(p=>Math.abs(p.gap-.206)<1e-6&&Math.abs(p.top-.464)<1e-6));
+ assert.ok(!above.some(p=>p.gap<.26)&&above.some(p=>Math.abs(p.gap-.27)<1e-6));
+ const [u,v,r]=trunks[10];
+ assert.ok(nearby(u+r+.01,v,0).some(p=>p.r>0&&Math.abs(p.gap-.21)<1e-6));
 });

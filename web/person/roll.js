@@ -42,15 +42,17 @@ function shoulderPose(b,t){
  }
 }
 
-// 从每个骨骼对应的网格选出不同方向最外侧的点。只在装载时选一次，翻滚时
-// 对这批点做蒙皮，找出脚、手掌、肩背、臀部中这一帧最低的接触点。
+// 装载时按骨骼挑出轮廓点，供贴墙姿势和肩滚接地共用。水平环额外覆盖袖口和鞋尖。
 function rollContacts(body){
  const {position,skinIndex}=body.geometry.attributes;
- const angles=16,n=angles*3,indices=new Uint32Array(n*body.skeleton.bones.length);
+ const angles=16,n=angles*4,indices=new Uint32Array(n*body.skeleton.bones.length);
  const best=new Float32Array(indices.length).fill(-Infinity);
  // 腰背在蜷曲时有局部凸起，沿衬衫与裤腰逐带保留后侧表面。
  const back=new Map();
- const dirs=Array.from({length:n},(_,j)=>[.6*(Math.floor(j/angles)-1),Math.cos(tau*j/angles),Math.sin(tau*j/angles)]);
+ const dirs=Array.from({length:n},(_,j)=>{
+  const c=Math.cos(tau*j/angles),s=Math.sin(tau*j/angles);
+  return j>=angles*3?[c,0,s]:[.6*(Math.floor(j/angles)-1),c,s]
+ });
  for(let i=0;i<position.count;i++){
   const first=n*skinIndex.getX(i),x=position.getX(i),y=position.getY(i),z=position.getZ(i);
   if(y>.72&&y<1.5&&Math.abs(x)<.26){
@@ -64,10 +66,11 @@ function rollContacts(body){
   }
  }
  const points=[...new Set([...indices,...back.values()])],v=new T.Vector3();
- return function(group){
+ function support(group){
   group.updateMatrixWorld(true);
   let low=Infinity;
   for(const i of points)low=Math.min(low,body.getVertexPosition(i,v).y);
   return .006-low
  }
+ return {support,points}
 }

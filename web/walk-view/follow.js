@@ -35,7 +35,12 @@ function followCamera(following,onFailure,cat,notify){
   actor.contact.position.y=.012-lift;
   actor.contact.scale.setScalar(1/(1+lift*.72));
   actor.contact.visible=lift<1.75;
-  settling=actor.pose(pos,ground+lift,camYaw,dt,!active,reduced.matches,lift,walkJump.velocity,walkJump.jumps,Zhu.stepDelta,roll.phase,walkJump.landing);
+  settling=actor.pose(pos,ground+lift,camYaw,dt,!active,reduced.matches,lift,walkJump.velocity,walkJump.jumps,Zhu.stepDelta,roll.phase,walkJump.landing,Zhu.bodySpace);
+  if(actor.body){
+   actor.contact.position.x=actor.body.position.x;
+   actor.contact.position.z=actor.body.position.z
+  }
+  if(actor.pose.fits===false){reach=0;active=true;elapsed=0;return}
   // 立即收近，缓慢拉远。极窄处退回原视点，防止镜头穿过角色和墙。
   const pitch=clamp(camPitch-(cat?.31:.24),-1.37,.81),dir=direction(camYaw,pitch);
   const length=cat?(Zhu.inView()?1.38:1.72):(Zhu.inView()?2.27:2.94);

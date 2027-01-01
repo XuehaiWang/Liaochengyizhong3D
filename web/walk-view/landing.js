@@ -18,7 +18,7 @@ function landingRunout(){
   const distance=Math.hypot(mx,mz),speed=distance/Math.max(dt,.001);
   if(Zhu.inView()||speed<3||speed>11||hit.speed<4.6)return false;
   // 比较起跳前和落地时的支撑面，空中最高点、冲刺速度和跳跃次数都不算落差。
-  const highDrop=hit.drop>=2;
+  const highDrop=hit.drop>=3;
   if(!hit.overGoal&&!highDrop)return false;
   dx=mx/distance;dz=mz/distance;
   if(dx*Math.sin(heading)-dz*Math.cos(heading)<.94)return false;

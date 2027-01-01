@@ -2,11 +2,14 @@
 function personMotion(group,body,b,inPlace=false){
  let facing=0;
  const box=personBoxing(),flight=personFlight(),hip=b.pelvis.position.clone();
- const support=rollContacts(body);
+ const {support,points}=rollContacts(body);
+ const fit=personWallFit(group,body,b,hip,points);
  let strength=1;
  const legHeight=-b.kneeL.position.y-b.footL.position.y;
  let age=0,phase=0,stride=0,run=0,heading=0,land=0,airborne=false,sideStep=0,advance=1;
- function pose(point,floor,yaw,dt,reset,reduced,lift=0,velocity=0,jumps=0,terrain,roll=null,landing=null){
+ function pose(point,floor,yaw,dt,reset,reduced,lift=0,velocity=0,jumps=0,terrain,roll=null,landing=null,space=null){
+  body.position.set(0,0,0);body.rotation.y=0;
+  pose.fits=true;
   if(roll!=null){
    box.relax();flight.reset();
    airborne=false;land=0;stride=run=phase=sideStep=0;advance=1;
@@ -103,7 +106,7 @@ function personMotion(group,body,b,inPlace=false){
    const knee=Math.acos(clamp((d*d-thigh*thigh-calf*calf)/(2*thigh*calf),-1,1));
    const angle=Math.atan2(forward,down)+Math.atan2(calf*Math.sin(knee),thigh+calf*Math.cos(knee));
    b['hip'+id].rotation.set(angle+.005,0,Math.atan2(across,down),'ZXY');
-   b['knee'+id].rotation.x=-knee+.079;
+   b['knee'+id].rotation.set(-knee+.079,0,0);
    b['foot'+id].rotation.set(knee-angle-.084-.24*swingFoot-limb.toe*air,0,-across*.64);
    // 左刺拳、右直拳、左摆拳。肩带和脚步先转，另一只手保持防守。
    const hit=s===side?reach:0,prep=s===side?wind:0;
@@ -117,6 +120,7 @@ function personMotion(group,body,b,inPlace=false){
    b['elbow'+id].rotation.set(elbow,0,-s*(guard*.44+(hook?.70:-.31)*hit),'XZY');
    b['hand'+id].rotation.set(guard*.045-.24*air*rise,s*(guard*.19+hit*.88+.17*air),s*(.12*guard+tilt*air))
   }
+  if(space)pose.fits=fit(space,dt,reset||distance>1.25||reduced,!flying);
   return punch.active||land>0||stride>.003||airborne||turning!==0
  }
  pose.strike=box.strike;pose.relax=box.relax;

@@ -20,6 +20,16 @@ class BuildingWalk{
   this.floors=Array.from({length:data.levels},(_,i)=>data.base+i*data.level);
   this.blocks=this.floors.map(()=>[]);
   this.stairs=(data.rooms||[]).filter(r=>r[0]===0&&r[4]==='stairs').map(r=>r[2]);
+  // 斜梯和半层平台在 height() 里按踏步通行，没有导出到平层的 blocks。
+  // 补上 services/stairs.py 中扶手轴线，含 5.5 厘米内缩及折返处的横栏。
+  this.rails=[];
+  for(const end of this.stairs){
+   const {front,turn,end:back,flights:[[a,b],[c,d]]}=data.stair;
+   const near=data.hall[0]-front+.055,far=data.hall[0]-back+.14,mid=data.hall[0]-turn-.055;
+   const left=end-d+.055,right=end-a-.055,l=end-c-.055,r=end-b+.055;
+   this.rails.push([left,far,left,near],[right,far,right,near],[left,far,right,far],
+                   [l,mid,l,near],[r,mid,r,near],[l,mid,r,mid])
+  }
   for(const [kind,part] of Object.entries(data.parts)){
    const fitout=['desks','men','women'].includes(kind);
    for(const [x,y,z,s,sx=1,,sz=1] of part.at){
@@ -78,6 +88,17 @@ class BuildingWalk{
   }
   if(Math.abs(h-this.floors[floor])>.28)return -1;
   return this.passable(x,z,floor,kit,margin)
+ }
+ // 只供第三人称姿势使用。门框、隔墙和可切换陈设与通行检测共用坐标。
+ bodySpace(x,z,h,kit,emit,lift=0){
+  if(lift<1.16)for(const [a,b,c,d] of this.rails){
+   if(x<a-1||x>c+1||z<b-1||z>d+1)continue;
+   emit(Math.max(a,Math.min(c,x))-x,Math.max(b,Math.min(d,z))-z,.051,-Infinity,1.16-lift)
+  }
+  for(const [a,b,c,d,extra] of this.blocks[this.floor(h)]){
+   if((extra&&!kit)||x<a-1||x>c+1||z<b-1||z>d+1)continue;
+   emit(Math.max(a,Math.min(c,x))-x,Math.max(b,Math.min(d,z))-z)
+  }
  }
  passable(x,z,floor,kit,margin=.18){
   for(const [a,b,c,d,extra] of this.blocks[floor]){
