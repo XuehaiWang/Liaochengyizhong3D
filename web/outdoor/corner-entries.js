@@ -37,6 +37,8 @@ function cornerEntry(x,z,side,name){
  }
  for(let k=0;k<8;k++){
   const u=left+.75+1.33*k,l=top+.65+1.32*k;
+  forbid(x+side*u,z+top+1.64,.168,.166,false,3.456,3.432);
+  forbid(x+side*(left+1.3),z+l,.168,.166,false,3.456,3.432);
   b(u,3.444,top+1.64,.168,.024,.166,k%2?0x88847f:0xfff7d7,false);
   b(left+1.3,3.444,l,.168,.024,.166,k%2?0xfff7d7:0x88847f,false)
  }
@@ -50,7 +52,8 @@ function cornerEntry(x,z,side,name){
    if(u<0)[...'立大志展宏图圆理想之梦'].forEach((letter,k)=>
     plaque(letter,x+side*u,3.285-k*.226,z+l-.30,.202,.221,pi,'#ffead1'))
   }
-  forbid(x+side*u,z+l,.51,.52)
+  forbid(x+side*u,z+l,.51,.5,false,3.498);
+  forbid(x+side*u,z+l,.568,.55,false,.833)
  }
  // 在原窗格外重新包覆一层浅色石材，两面的门框分别退入柱后。
  for(const angle of [pi,outward]){
@@ -73,7 +76,7 @@ function cornerEntry(x,z,side,name){
   for(let j of [-1,1])for(let k=-2;k<=2;k++)
    p((north?2.96:2.05)+j*3.94,3.94+k*.059,(north?-top:-left)+.016,1.72,.022,.018,0xc2c3c0)
  }
- b(0,1.998,0,1.39,3,1.39,faceTile);forbid(x,z,1.39,1.39);
+ b(0,1.998,0,1.39,3,1.39,faceTile);forbid(x,z,1.39,1.39,false,3.498);
  b(0,2.04,-.702,.77,.38,.028,0xf3eeea);
  b(0,2.254,-.713,.77,.11,.022,0x983427);
  plaque(side===1?'高二教学楼':'高三教学楼',x,2.049,z-.724,.688,.158,pi,'#434542');
@@ -95,9 +98,9 @@ function cornerEntry(x,z,side,name){
  // 简模的面板比精模外挑，加载后撤下多出的两层，避免门前横走被旧玻璃挡住。
  const panels=proxyPosts[side===1?'zhuimeng':'yuanmeng'];
  const mark=blocks.length;
- forbid(x+side*3.69,z-.255,8.45,.51);
- forbid(x-.255*side,z+3.69,.51,8.45);
- forbid(x+side*3.67,z-.589,5.83,.21);
- forbid(x-.589*side,z+3.67,.21,5.83);
+ forbid(x+side*3.69,z-.255,8.45,.51,false,3.54);
+ forbid(x-.255*side,z+3.69,.51,8.45,false,3.54);
+ forbid(x+side*3.67,z-.589,5.83,.21,false,3.325);
+ forbid(x-.589*side,z+3.67,.21,5.83,false,3.325);
  for(const p of blocks.slice(mark))panels.add(p)
 }

@@ -47,7 +47,8 @@ function drawMap(){
  ctx.shadowColor='#11362a55';ctx.shadowBlur=6;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(12,12);ctx.lineTo(0,8);ctx.lineTo(-12,12);ctx.closePath();ctx.fillStyle='#12604e';ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();ctx.fill()
 }
 $('#map').onclick=e=>{
- const r=e.target.getBoundingClientRect(),x=((e.clientX-r.x)*520/r.width-mapFrame.x)/mapFrame.scale,z=((e.clientY-r.y)*424/r.height-mapFrame.y)/mapFrame.scale;
+ const r=playPoint(e,e.target.getBoundingClientRect());
+ const x=(r.x*520/r.width-mapFrame.x)/mapFrame.scale,z=(r.y*424/r.height-mapFrame.y)/mapFrame.scale;
  const p=safeSpot(x,z,21);if(!p){toast('请点击校园范围内的位置');return}
  if(mode==='fly'){pos.x=p[0];pos.z=p[1];changed=true}
  else setWalk(...p)

@@ -8,6 +8,22 @@ function teachingHeight(b,x,z,foot,kit){
  }
  return b.nav.height(u,v,foot,kit,walkJump.feet)
 }
+// 门厅由楼内导航接管，不能继续用室外的整块楼体。按首层门楣和上亮横档的实际
+// 位置单独测头顶，横跳和原地起跳共用；越过门框后即恢复原楼层净空。
+function entryBeamY(b,x,z,h){
+ const {base,size:[w,d],hall}=b.nav.data;
+ if(Math.abs(h-base)>.01)return Infinity;
+ const u=x-b.ox,v=z-b.oz,r=walkBody.radius;
+ if(b.id==='zhumeng'){
+  if(Math.abs(v-(hall[0]+hall[1])/2)<1.65+r&&Math.min(u,w-u)>=-r&&Math.min(u,w-u)<.5+r)return base+2.7;
+  if(Math.abs(u-w/2)<2.52+r&&Math.abs(v-d)<=.18+r)return base+2.7
+ }else{
+  const a=b.id==='yuanmeng'?w-u:u;
+  const atBeam=(along,depth)=>Math.abs(along-3.692)<2.8515+r&&Math.abs(depth+.364)<.0625+r;
+  if(atBeam(a,v)||atBeam(v,a))return base+2.228
+ }
+ return Infinity
+}
 function moveIndoors(tour,buildings,x,z){
  let b=tour.current,h=null;
  if(b)h=teachingHeight(b,x,z,tour.foot,tour.kit);
@@ -24,7 +40,7 @@ function moveIndoors(tour,buildings,x,z){
  }else if(h<0)return;
  else{
   const from=indoorFloorY(tour);
-  if(walkJump.airborne&&h>walkJump.feet+.0001)return;
+  if(walkJump.airborne&&(h>walkJump.feet+.0001||walkJump.feet+walkBody.height>entryBeamY(b,x,z,h)+.0001))return;
   if(from-h>walkBody.drop)walkJump.depart(from);
   tour.current=b;tour.foot=h;tour.surface=null
  }
@@ -49,5 +65,5 @@ function outdoorLanding(x,z){
  const rise=cornerStepHeight(x,z);
  const ground=outdoorFloor(x,z,rise),floor=Math.max(ground,room.top);
  if(floor>feet+step+.0001||floor+walkBody.height>room.ceiling+.0001)return null;
- return {floor,eyeBase:room.top>ground?floor:rise,ceiling:room.ceiling}
+ return {floor,eyeBase:room.top>ground?floor:rise,ceiling:room.ceiling,revision:collisionRevision}
 }

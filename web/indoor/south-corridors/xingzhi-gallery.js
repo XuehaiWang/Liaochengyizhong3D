@@ -8,9 +8,12 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
  const lowY=(soffit+sillTop)/2,lowH=soffit-sillTop;
  box((left+edge)/2,lowY,z,edge-left,lowH,.207,white);
  box(west+.11,lowY,(sideStart+z)/2,.225,lowH,z-sideStart+.008,white);
+ forbid((left+edge)/2,z,edge-left,.207,false,soffit,sillTop);
+ forbid(west+.11,(sideStart+z)/2,.225,z-sideStart+.008,false,soffit,sillTop);
  // 玻璃与首跨的交缝处共用一条竖框，承接被截短的横梁和栏杆。
  const railTop=floor*(levels-1)+1.35;
  box(edge+.08,(railTop+sillTop)/2,z,.22,railTop-sillTop,.43,plaster);
+ forbid(edge+.08,z,.22,.43,false,railTop,sillTop);
  for(let j=0;j<=rooms*2;j++){
   const x=left+run*j,w=colWidth(j);
   if(j===0){
@@ -25,8 +28,9 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
   box(x,3.193,z,w+.087,.041,.512,0xacb7a9,0,false);
   ao(x,z,1.92,1.41,.143);
   forbid(x,z,w+.076,.555,false,.923);
-  forbid(x,z,w,.479);
+  forbid(x,z,w,.479,false,height);
   forbid(x,z,w+.235,.592,false,3.432,3.21);
+  forbid(x,z,w+.087,.512,false,3.214,3.1725);
   if(j>0&&j%4===0){
    // 落水管避开外挑的楼板线脚，背后卡箍固定到廊柱。
    const face=z+.44;
@@ -55,6 +59,8 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
    box(mid,y+.609,z,opening,.91,.207,white);
    box(mid,y+1.074,z,opening,.076,.282,trim);
    box(mid,y+1.317,z,opening,.062,.071,frame);
+   forbid(mid,z,opening,.207,false,y+1.112,y+.154);
+   forbid(mid,z,opening,.071,false,y+1.348,y+1.084);
    for(let k=-2;k<=2;k++)box(mid+k*opening/5,y+1.197,z,.04,.226,.047,slate,0,false)
   }
  }
@@ -63,14 +69,14 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
   const start=y>soffit&&y<deck?edge:west;
   const mid=(start+eastEnd)/2,length=eastEnd-start;
   box(mid,y,south+1.025,length+.028,.352,2.146,plaster);
-  if(i===1){
-   // 首层柱间直通小路。楼板和外沿过梁只在抬头跳起时限高。
-   forbid(mid,south+1.025,length+.028,2.146,false,y+.176,y-.176);
-   forbid(mid,z+.096,length+.083,.456,false,y+.101,y-.385)
-  }
+  // 逐层收至折廊外缘，不把首层柱间或上层步道合成整堵墙。
+  forbid(mid,south+1.025,length+.028,2.146,false,y+.176,y-.176);
+  forbid(mid,z+.096,length+.083,.456,false,y+.101,y-.385);
+  forbid(mid,z+.327,length+.105,.089,false,y+.1445,y+.0615);
   box(mid,y-.142,z+.096,length+.083,.486,.456,white);
   box(mid,y+.103,z+.327,length+.105,.083,.089,trim,0,false);
   if(i===levels)continue;
+  forbid(eastEnd-.128,(south+z)/2,.225,z-south+.008,false,y+1.348,y+.1625);
   box(eastEnd-.128,y+.619,(south+z)/2,.225,.913,z-south+.008,white);
   box(eastEnd-.128,y+1.206,(south+z)/2,.114,.284,z-south+.008,frame)
  }

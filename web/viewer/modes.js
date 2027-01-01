@@ -1,6 +1,6 @@
 // 步行、飞行、导览模式切换。
 function stopInput(){
- keys.clear();activePointers.clear();joy.x=joy.z=joy.lift=0;$('#stick div').style.transform=''
+ keys.clear();activePointers.clear();lastTap=0;joy.lift=0;releaseStick()
 }
 function changeMode(next,event){
  if(Zhu.inView()&&next==='walk'){closeMenus();return}

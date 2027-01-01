@@ -35,10 +35,8 @@ function cornerStepHeight(x,z){
   const inset=Math.min(u-e.left+.86,l-e.top+.86,e.right+.16-u,e.back+.16-l);
   if(inset>0)return Math.min(.473,inset*.535)
  }
- if(eastPorchReady){
-  const [a,b]=visitorEntries.buildEast;
-  if(x>=a&&x<=a+3.10&&Math.abs(z-b)<=3.5)return eastPorchHeight(x-a,Math.abs(z-b))
- }
+ const [eastX,eastZ]=visitorEntries.buildEast;
+ if(x>=eastX&&x<=eastX+3.10&&Math.abs(z-eastZ)<=3.5)return eastPorchHeight(x-eastX,Math.abs(z-eastZ));
  // 办公楼、逸夫楼和行知楼三面退台。侧向登阶也按边缘逐渐抬高视角。
  for(const p of porchSteps){
   const u=p.turned?z-p.z:x-p.x,v=p.turned?p.x-x:z-p.z;

@@ -32,6 +32,39 @@ test('栋梁大道连廊保留两排十四格窗，玻璃之间通透，顶板�
   for(const x of [-2.75,.1,3.75])roundTrip([[x,north-4],[x,south+4]]);
 });
 
+test('栋梁大道桥下能二段跳，低梁、板面与玻璃有碰撞，两排窗墙之间仍留空',()=>{
+  const {campusClearance:space,walkJump:jump}=campusScene;
+  const {north,south,deck,panes}=avenueLink;
+  const x=avenueCenter,z=(north+south)/2;
+  assert.equal(space(x,z,0).ceiling,5.049);
+  assert.equal(space(x,z+(south-north)/14,0).ceiling,5.19);
+  assert.equal(space(x,z,4),null);
+  for(const [lo,hi] of panes){
+    assert.equal(space(x,z,lo).ceiling,hi);
+    for(const edge of [north,south])assert.equal(space(x,edge,lo),null);
+  }
+  assert.equal(space(x,z,deck).top,deck);
+  assert.equal(space(x,north,deck),null);
+  setWalk(x,z-1.3);
+  assert.ok(jump.takeOff()&&jump.takeOff());
+  for(let i=0;i<75;i++){
+    if(i<44)move(0,.06);
+    jump.tick(1/60);
+  }
+  assert.ok(!jump.airborne&&pos.z>z+1.3);
+});
+
+test('东庭上空的五根格栅按各自投影阻挡，格栅之间保持通透',()=>{
+  const {campusClearance:space}=campusScene;
+  for(let j=0;j<5;j++){
+    const x=eastCourt.right-5.72+1.31*j;
+    assert.equal(space(x,76.5,5).ceiling,14.705);
+    if(j===4)continue;
+    assert.equal(space(x+.655,76.5,5).ceiling,Infinity);
+    assert.equal(space(x+.655,77.8,5).ceiling,14.285);
+  }
+});
+
 test('从栋梁大道穿过西翼走廊到东庭，廊下三线、三条园路和南棚均可往返',()=>{
   const {z,posts,paths}=eastCourt;
   for(const delta of [-1.1,0,1.1])roundTrip([[0,z+delta],[21.6,z+delta],[68.9,z+delta]]);

@@ -13,8 +13,9 @@ function courtShelter({x,z,w,d,columns,rows}){
   at(.514,.114,.018,0x8f7460);
   for(const i of halves)for(const j of halves)cyl(a+i*.124,.437,b+j*.124,.015,.039,zinc);
   at(3.038,.118,.078,rail);box(a,3.095,b,.37,.044,.31,steel);
-  beam([a,2.51,b],[a+s*.793,3.18,b],.043,rail);
-  beam([a,2.63,b],[a,3.166,b+t*.66],.032,rail);
+  for(const [from,to,r] of [[[a,2.51,b],[a+s*.793,3.18,b],.043],[[a,2.63,b],[a,3.166,b+t*.66],.032]]){
+   beam(from,to,r,rail);shelterBeamSpace(from,to,2*r)
+  }
   for(const i of halves){
    box(a+s*.06,2.55,b+i*.072,.173,.143,.017,steel);
    beam([a+s*.094,2.55,b+i*.078],[a+s*.094,2.55,b+i*.097],.017,zinc)
@@ -31,7 +32,9 @@ function courtShelter({x,z,w,d,columns,rows}){
   // 集水沟经偏心弯头接到柱外，管口收在格栅正上方。
   const b=rows[0],q=a+(i?1:-1)*.168;
   beam([q,3.302,front],[q,3.046,b],.042,steel);
+  shelterBeamSpace([q,3.302,front],[q,3.046,b],.084);
   cyl(q,1.616,b,.041,2.89,zinc);
+  forbidRound(q,b,.041,3.061,.171);
   for(const h of [.253,.71,2.19,2.94]){
    cyl(q,h,b,.048,.042,steel);box((q+a)/2,h,b,.164,.023,.032,steel)
   }
@@ -48,15 +51,22 @@ function courtShelter({x,z,w,d,columns,rows}){
   box(a,3.389,z,.074,.103,d,rail);
   box(a,top+.03,z,.067,.026,d+.036,zinc);
   box(a,3.333,z,.098,.018,d,0x9ba9a6,0,false);
+  forbid(a,z,.098,d,false,top+.043,3.324);
   for(const b of [front+.12,...rows,back-.165])cyl(a,top+.05,b,.018,.015,steel)
  }
- for(let j=1;j<=5;j++)box(x,3.404,front+d*j/6,w,.064,.048,0x829597);
+ for(let j=1;j<=5;j++){
+  const b=front+d*j/6;
+  box(x,3.404,b,w,.064,.048,0x829597);
+  forbid(x,b,w,.048,false,3.436,3.372)
+ }
  for(const b of [front,back]){
   box(x,3.396,b,w+.096,.212,.087,0xd8d6c9);
   box(x,3.292,b,w+.108,.029,.113,rail);
-  box(x,3.499,b,w+.119,.034,.118,zinc)
+  box(x,3.499,b,w+.119,.034,.118,zinc);
+  forbid(x,b,w+.119,.118,false,3.516,3.2775)
  }
  box(x,3.307,front-.066,w+.08,.105,.124,steel);
+ forbid(x,front-.066,w+.08,.124,false,3.3595,3.2545);
  box(x,3.367,front-.127,w+.09,.025,.038,zinc);
  for(let j=-4;j<=4;j++)box(x+j*.99,3.313,front-.098,.043,.137,.09,0x829597)
 }

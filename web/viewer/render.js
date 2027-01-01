@@ -20,6 +20,7 @@ function render(){
  horizon.visible=!table&&seasonLight!==2;
  campusRegions.reflect();
  renderer.render(scene,camera);
+ walkView.drawHands(renderer);
  campusRegions.drawn();
  $('#needle').style.transform='rotate('+(-camYaw)+'rad)';
  positionLabels();if(!$('#radar').hidden&&!$('#radar').classList.contains('mini'))drawMap()

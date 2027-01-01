@@ -1,5 +1,5 @@
 // 第三人称相机与按需装载。碰撞和落脚面与第一人称共用。
-function followCamera(following,onFailure,cat,notify){
+function followCamera(following,onFailure,cat,notify,impact){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let actor=null,loading=false,active=false,reach=0,extending=false,elapsed=0;
  let settling=false;
@@ -20,8 +20,9 @@ function followCamera(following,onFailure,cat,notify){
    loading=true;notify(true);
    (cat?loadCampusCat():loadCampusPerson()).then(model=>{actor=model;changed=true}).catch(err=>{
     console.warn('角色模型加载失败',err);
+    if(!following())return;
     onFailure();
-    if(mode==='walk'){ui();toast('角色未能加载，已切换到第一人称。按 V 可重试')}
+    if(mode==='walk'){ui();toast('角色未能加载，已回到旁观视角。按 V 可重试')}
    }).finally(()=>{loading=false;notify(false)})
   }
   elapsed=Math.min(.1,elapsed+dt);
@@ -41,6 +42,7 @@ function followCamera(following,onFailure,cat,notify){
    actor.contact.position.z=actor.body.position.z
   }
   if(actor.pose.fits===false){reach=0;active=true;elapsed=0;return}
+  if(actor.pose.contact)impact(-actor.group.rotation.y,0,actor.pose.contact,false);
   // 立即收近，缓慢拉远。极窄处退回原视点，防止镜头穿过角色和墙。
   const pitch=clamp(camPitch-(cat?.31:.24),-1.37,.81),dir=direction(camYaw,pitch);
   const length=cat?(Zhu.inView()?1.38:1.72):(Zhu.inView()?2.27:2.94);

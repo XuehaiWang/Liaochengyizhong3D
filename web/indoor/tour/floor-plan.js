@@ -46,8 +46,9 @@ function indoorFloorPlan(tour,inView,land){
   if(!inView()||!tour.current.plan)return;
   paintPlan();
   const rect=e.target.getBoundingClientRect(),i=drawnFloor;
-  const [u,v]=mapPoint((e.clientX-rect.x)/rect.width,(e.clientY-rect.y)/rect.height);
-  const covered=Math.max(rect.right,$('#inside').getBoundingClientRect().right)-$('#world').getBoundingClientRect().left;
+  const r=playPoint(e,rect),[u,v]=mapPoint(r.x/r.width,r.y/r.height);
+  const panel=$('#inside').getBoundingClientRect(),world=$('#world').getBoundingClientRect();
+  const covered=sideways?Math.max(rect.bottom,panel.bottom)-world.top:Math.max(rect.right,panel.right)-world.left;
   const {x,z,yaw,pitch,note}=mapDestination(tour.current.plan,i,u,v,{width:ow,height:oh,covered,fov});
   if(x!=null)land(tour.current,i,x,z,yaw,pitch,tour.kit);
   if(note)indoorNotice(note)

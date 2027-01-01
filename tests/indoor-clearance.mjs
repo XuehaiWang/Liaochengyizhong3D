@@ -13,6 +13,27 @@ const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance,classroo
 for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuanmeng','圆梦楼']]) {
   const data=buildingPlan(id);
   const nav=data.zones?new WingWalk(data):new BuildingWalk(data),plan=indoorPlan(data);
+  test(name+'首层进门时脚下能过、头顶碰横梁就停，二楼不受首层门楣影响',()=>{
+    const walkJump={feet:data.base,airborne:false};
+    const {entryBeamY,moveIndoors}=runInNewContext(
+      read('indoor/tour/movement.js')+'\n({entryBeamY,moveIndoors})',
+      {walkJump,walkBody:{radius:.2,height:1.78,drop:.26},indoorFloorY:t=>t.foot,
+       cornerStepHeight:()=>.473,pos:{set(){}}});
+    const b={id,ox:0,oz:0,nav},tour={current:b,foot:data.base,kit:false};
+    const clearance=data.doors?2.228:2.7;
+    for(const [x,z] of data.doors||[[.18,9.65],[70.82,9.65],[35.5,19.235]]){
+      assert.equal(entryBeamY(b,x,z,data.base),data.base+clearance);
+      assert.equal(entryBeamY(b,x,z,nav.floors[1]),Infinity);
+      assert.ok(moveIndoors(tour,{},x,z));
+      walkJump.airborne=true;
+      walkJump.feet=data.base+clearance-1.77;
+      assert.ok(!moveIndoors(tour,{},x,z));
+      walkJump.feet-=.02;
+      assert.ok(moveIndoors(tour,{},x,z));
+      walkJump.airborne=false;
+      walkJump.feet=data.base
+    }
+  });
   const classrooms=data.parts.desks.at.map(([a,y,b,s,sx=1,,sz=1])=>{
     const point=(u,v)=>[a+s*sx*u,b+s*sz*v];
     const i=nav.floor(y),h=nav.floors[i];

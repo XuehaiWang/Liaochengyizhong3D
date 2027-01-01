@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scripts, styles, members, readScript, stylesheet} from '../tools/modules.mjs';
+import {scripts, styles, members, readBytes, readScript, stylesheet} from '../tools/modules.mjs';
 import {releaseFiles} from '../tools/deploy/scripts.mjs';
 import {outdoorScene} from './support/create-scene.mjs';
 
@@ -25,6 +25,9 @@ test('发布包只加载预取、Three.js、场景三个脚本，逐项保留本
   assert.deepEqual(refs, ['startup.js','vendor/three.min.js','campus.js']);
   assert.match(index,/href="style.css\?v=[a-f0-9]{16}"/);
   const js = packed.get('startup.js') + packed.get('campus.js');
+  const version = JSON.parse(readBytes('assets/person/manifest.json')).sha256.slice(0,16);
+  assert.ok(packed.get('startup.js').includes('const PERSON_REVISION="'+version+'";'));
+  assert.match(js,/walk-view\/forearms\.bin\?v=[0-9a-f]{16}/);
   const order = [...js.matchAll(/^\/\/ web\/([\w./-]+\.js)$/gm)].map(m=>m[1]);
   assert.deepEqual(order,scripts.filter(f=>f!==refs[1]));
   assert.ok(packed.get('startup.js').includes('const INDOOR_PACK=null;'));

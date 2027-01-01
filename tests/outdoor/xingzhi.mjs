@@ -11,6 +11,33 @@ test('行知楼折廊两端接楼，廊底可从大道穿至东侧路口', () =>
   roundTrip([[0,44],[25,44],[25,36.75],[21.6,36.75],[21.6,44],[84,44]]);
 });
 
+test('折廊长短梁与楼板分开限高，凹角外不挡人，行知楼各层南廊可落脚',()=>{
+  const {campusClearance:space,walkJump:jump,setWalk}=campusScene;
+  const {north,soffit}=eastLink;
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<.001);
+  close(space(16.5,44,0).ceiling,soffit);
+  close(space(14.95,44,0).ceiling,soffit-.3675);
+  close(space(16.5,north+1.01,0).ceiling,soffit-.355);
+  close(space(22,north+.89,0).ceiling,soffit-.29);
+  close(space(27.1,35.8,0).ceiling,soffit);
+  for(const z of [35.95,44])assert.equal(space(22,z,0).ceiling,Infinity);
+  const [,,,south,count]=sitePlan.xWing;
+  for(let i=0;i<count;i++){
+    const floor=i*3.82;
+    close(space(31,south+.95,floor+.176).ceiling,floor+3.82-.176);
+    if(i)assert.equal(space(31,south+1.79,floor+.176),null);
+  }
+  setWalk(31,south+1.9);
+  assert.ok(jump.takeOff()&&jump.takeOff());
+  let head=0;
+  for(let i=0;i<90;i++){
+    jump.tick(1/60);
+    head=Math.max(head,jump.feet+1.78);
+  }
+  close(head,3.82-.385);
+  assert.ok(!jump.airborne);
+});
+
 test('行知楼南廊可沿各柱内侧步行，底层柱脚和折廊承重柱不可穿过', () => {
   const [west,east,,south]=sitePlan.xWing;
   roundTrip([[east+1,south+.95],[west+.66,south+.95],[west+2.8,south+.95],[west+2.8,36.85],[20,36.85]]);
@@ -45,6 +72,10 @@ test('用射线检查行知楼蓝顶的两坡和脊盖，缺口处能直接看�
   scene.updateMatrixWorld(true);
   const pieces=scene.children.filter(m=>m.visible&&m.isInstancedMesh&&m.geometry.attributes.position.count===24);
   const {west,east,north,south,mid,base,ridge,cutX,cutZ,level}=xingzhiRoof();
+  const surface=(x,z)=>campusScene.campusClearance(x,z,ridge+2).top;
+  assert.ok(Math.abs(surface(west+1,cutZ+1)-base-.235)<.001);
+  assert.ok(Math.abs(surface(cutX+1,cutZ+1)-level(cutZ+1))<.1);
+  assert.ok(Math.abs(surface(55,mid)-ridge-.152)<.001);
   const down=new T.Vector3(0,-1,0);
   function top(x,z){
     const hit=new T.Raycaster(new T.Vector3(x,ridge+2,z),down,0,4).intersectObjects(pieces,false)[0];

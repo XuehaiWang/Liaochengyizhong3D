@@ -89,7 +89,7 @@ class BuildingWalk{
   if(Math.abs(h-this.floors[floor])>.28)return -1;
   return this.passable(x,z,floor,kit,margin)
  }
- // 只供第三人称姿势使用。门框、隔墙和可切换陈设与通行检测共用坐标。
+ // 用于第三人称姿势和近距离击墙检测。门框、隔墙和可切换陈设与通行检测共用坐标。
  bodySpace(x,z,h,kit,emit,lift=0){
   if(lift<1.16)for(const [a,b,c,d] of this.rails){
    if(x<a-1||x>c+1||z<b-1||z>d+1)continue;

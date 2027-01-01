@@ -2,12 +2,15 @@
 function gymAnnex(){
  const [x,z,w,d]=dimension("annex"),edge=x-w/2,red=0xa64b40;
  const b=local(edge,z,westFace);
- box(x,3.86,z,w,7.72,d,red);forbid(x,z,w,d,true);
+ box(x,3.86,z,w,7.72,d,red);forbid(x,z,w,d,true,7.96);
+ forbid(x,z,w+.32,d+.32,false,7.88,7.7);
  box(x,7.79,z,w+.32,.18,d+.32,plaster);
  box(x,7.91,z,w,.1,d,roof);
  for(const s of [-1,1]){
   box(x+s*(w/2-.084),8,z,.17,.34,d,white);
-  box(x,8,z+s*(d/2-.084),w-.34,.34,.17,white)
+  box(x,8,z+s*(d/2-.084),w-.34,.34,.17,white);
+  forbid(x+s*(w/2-.084),z,.17,d,false,8.17,7.83);
+  forbid(x,z+s*(d/2-.084),w-.34,.17,false,8.17,7.83)
  }
  for(let i=0;i<7;i++){
   if(i===4||i===5)continue;
@@ -27,6 +30,7 @@ function gymAnnex(){
  const start=door-len/2,end=door+len/2;
  for(const base of [grade,deck]){
   b(door,base+1.33,.076,4.21,2.66,.18,0x46595b);
+  forbid(edge-.13,z+door,.26,4.21,false,base+2.66,base);
   for(let j=0;j<4;j++){
    const u=door+(j-1.5)*1.025;
    b(u,base+1.17,.18,.952,2.22,.05,0x495c5e,false);
@@ -52,7 +56,7 @@ function gymAnnex(){
  // 西侧挑台可从一层走过。上层转身时由栏杆和真实的门扇约束。
  forbid(edge-depth/2,z+door,depth,len,false,deck,deck-.26);
  forbid(edge-depth/2,z+door,depth,len,false,6.85,6.59);
- forbid(edge-.13,z+door,.26,4.21);
+ forbid(edge-depth,z+door,.083,len,false,deck-.02,deck-.34);
  forbid(railX,z+door,.082,len,false,deck+.961,deck);
  forbid(edge-railDepth/2,z+end,railDepth,.082,false,deck+.961,deck);
  let cursor=foot;

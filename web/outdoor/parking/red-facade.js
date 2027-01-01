@@ -11,12 +11,14 @@ function buildRedFacade({steel,metal,light}){
  box(paintX,.69,wallZ-.12,paintWidth,1.3,.09,deep);
  box(center,H+.069,wallZ+4.96,length+.26,.23,10.28,trim);
  box(center,H+.22,wallZ+4.96,length-.36,.12,9.4,roof);
- forbid(center,wallZ+4.96,length,9.92,true);
+ forbid(center,wallZ+4.96,length,9.92,true,H+.28);
+ forbid(center,wallZ+4.96,length+.26,10.28,false,H+.184,H-.046);
  const pierX=corner+1.85,pierZ=(faceZ+wallZ)/2,outX=corner+3.7;
  box(pierX,H*.5,pierZ,3.7,H,wallZ-faceZ,red);
  box(pierX,.64,pierZ,3.74,1.2,wallZ-faceZ+.036,deep);
  box(pierX,H+.072,pierZ,3.96,.236,wallZ-faceZ+.16,trim);
- forbid(pierX,pierZ,3.7,wallZ-faceZ,true);
+ forbid(pierX,pierZ,3.7,wallZ-faceZ,true,H);
+ forbid(pierX,pierZ,3.96,wallZ-faceZ+.16,false,H+.19,H-.046);
  for(let y of [1.24,3.64,5.05,7.42,8.83]){
   box(paintX,y,wallZ-.13,paintWidth,.026,.017,edge,0,false);
   box(outX+.008,y,pierZ,.02,.026,wallZ-faceZ,edge,0,false);

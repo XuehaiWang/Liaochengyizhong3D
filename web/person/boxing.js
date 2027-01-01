@@ -1,4 +1,4 @@
-// 轻点连击，允许缓存一次下一拳。平时手臂放松，不产生伤害或选中场景目标。
+// 轻点连击，允许缓存一次下一拳。每拳伸展到位只报告一次接触时机。
 function personBoxing(){
  const duration=[.36,.43,.49];
  let time=2,index=0,queued=false;
@@ -9,6 +9,7 @@ function personBoxing(){
   return true
  }
  function sample(dt){
+  const contact=time<duration[index]*.44&&time+dt>=duration[index]*.44;
   time+=dt;
   if(queued&&time>=duration[index]){
    const spare=time-duration[index];
@@ -20,7 +21,7 @@ function personBoxing(){
   const wind=Math.sin(pi*clamp(u/.32,0,1));
   const reach=ramp((u-.12)/.33)*(1-ramp((u-.49)/.45));
   const side=index===1?1:-1;
-  return {guard,wind,reach,side,hook:index===2,active:time<duration[index]+.64}
+  return {guard,wind,reach,contact,side,hook:index===2,active:time<duration[index]+.64}
  }
  return {strike,sample,relax(){time=2;queued=false}}
 }

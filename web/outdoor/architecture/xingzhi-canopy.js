@@ -13,6 +13,12 @@ function xingzhiCanopy(){
    batch('box',u,(level(start)+low)/2+offset,(start+b)/2,w,h,length*portion,c,0,cast,tilt)
   };
   strip((l+r)/2,r-l,.124,-.071,0x6799b2,true);
+  // 在各自的板宽内按坡高分段，西南角短坡外的平顶仍能落脚。
+  const slices=Math.ceil((high-low)/.055);
+  for(let k=0;k<slices;k++){
+   const p=mix(a,b,k/slices),q=mix(a,b,(k+1)/slices);
+   forbid((l+r)/2,(p+q)/2,r-l,Math.abs(q-p),false,level(p)+.015,base+.17)
+  }
   const [far,near]=[Math.min(a,b),Math.max(a,b)];
   xingzhiFinish.quad([l,level(near),near],[r,level(near),near],[r,level(far),far],[l,level(far),far],0x739fb7);
   // 立边咬合，板间压筋随坡铺设，板端以暗色密封垫和固定座落在檐沟上。
@@ -40,6 +46,7 @@ function xingzhiCanopy(){
   box((l+r)/2,(bottom+low)/2,b,r-l,low-bottom,.112,flashing);
   box((l+r)/2,low-.04,edge,r-l+.105,.088,.067,pale);
   const gutter=b===cutZ?base+.29:base+.638;
+  forbid((l+r)/2,b+sign*.128,r-l,.243,false,gutter+.138,gutter-.042);
   box((l+r)/2,gutter,b+sign*.128,r-l,.084,.243,0x485f68);
   box((l+r)/2,gutter+.061,b+sign*.222,r-l,.154,.042,slate);
   for(let u=l+.31;u<r-.14;u+=1.62){
@@ -69,7 +76,11 @@ function xingzhiCanopy(){
    batch('box',west+width*i/17,ridge+.112,mid+sign*.179,.059,.027,.375,0xae8371,0,false,tilt)
  }
  box(x,ridge+.126,mid,width+.21,.052,.068,0x9e6b5c,0,false);
+ forbid(x,mid,width+.21,.743,false,ridge+.152,ridge-.062);
  for(const u of [west+width*.253,west+width*.414]){
+  forbid(u,mid,.579,.69,false,ridge+.225,ridge+.017);
+  forbidRound(u,mid,.161,ridge+.81,ridge+.185);
+  forbidRound(u,mid,.285,ridge+.8505,ridge+.7675);
   box(u,ridge+.121,mid,.579,.208,.69,slate);
   cyl(u,ridge+.41,mid,.161,.45,0x55666b);
   cyl(u,ridge+.59,mid,.218,.066,pale);
@@ -79,12 +90,14 @@ function xingzhiCanopy(){
  // 顶层南廊也有一条窄平顶，绿檐向东西两端折回，盖到顶板边缘。
  const front=sitePlan.xWing[3],lipZ=front+2.021,h=base+.384;
  const band=(u,z,w,d)=>{
+  forbid(u,z,w+.088,d+.088,false,h+.2865,h-.219);
   box(u,h,z,w,.438,d,greenTrim);
   box(u,h+.251,z,w+.088,.071,d+.088,white)
  };
  band(x,lipZ,width+.086,.192);
  for(const u of [west+.058,east-.058])band(u,(front+lipZ-.094)/2,.186,lipZ-front-.094);
  box(x,base+.194,front+1.027,width-.32,.046,1.796,0x828486,0,false);
+ forbid(x,front+1.027,width-.32,1.796,false,base+.217,base+.171);
  for(const u of [west+.48+4*(width-.96)/10,west+.48+8*(width-.96)/10]){
   box(u,base+.685,south+.168,.33,.19,.308,0x647371);
   // 贴着女儿墙翻过屋面，与南廊柱前的立管相接。

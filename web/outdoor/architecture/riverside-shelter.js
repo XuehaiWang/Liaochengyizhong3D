@@ -9,6 +9,7 @@ function riversideShelter(){
  const skin=[];
  function quad(a,b,c,d){skin.push(...a,...b,...c,...a,...c,...d)}
  function member(a,b,w,h,c,cast=true){
+  shelterBeamSpace(a,b,w,h);
   const p=v(...a),q=v(...b),mid=p.clone().lerp(q,.5);
   const right=q.sub(p).normalize();
   const tilt=new T.Quaternion().setFromUnitVectors(v(1,0,0),right.x<0?right.negate():right);
@@ -28,6 +29,7 @@ function riversideShelter(){
   quad(A,a,b,B);quad(B,b,c,C);quad(C,c,d,D);
   member(A,B,.132,.119,white);member(D,C,.132,.119,white);
   box(X,h-.068,(south+n)/2,.155,.203,south-n+.1,white);
+  forbid(X,(south+n)/2,.155,south-n+.1,false,h+.0335,h-.1695);
   box(X+side*.067,h-.103,(south+n)/2,.04,.042,south-n+.086,cap,0,false);
   // 侧梁连续落在柱头上，屋面接缝在梁架之间。
   const U=side*inset,P=x+U,seat=edgeY(U)-.223,start=head(U);
@@ -53,11 +55,14 @@ function riversideShelter(){
  faces(skin,0xe6e9e7).name='west-shelter';
  box(x,ridge+.02,(north+south)/2,.19,.095,south-north+.15,0xb5c2c4);
  box(x,ridge-.178,(north+south)/2,.138,.182,south-north,frame);
+ forbid(x,(north+south)/2,.138,south-north,false,ridge-.087,ridge-.269);
+ forbid(x,(north+south)/2,.19,south-north+.15,false,ridge+.0675,ridge-.0275);
  for(let i=0;i<frames;i++){
   const z=post(0,i),y=edgeY(inset)-.245;
   member([x-inset,y,post(-inset,i)],[x,y,z],.112,.11,frame);
   member([x,y,z],[x+inset,y,post(inset,i)],.112,.11,frame);
-  box(x,(y+ridge-.18)/2,z,.083,ridge-.18-y,.086,frame)
+  box(x,(y+ridge-.18)/2,z,.083,ridge-.18-y,.086,frame);
+  forbid(x,z,.083,.086,false,ridge-.18,y)
  }
  // 棚东绿带给沿楼小径和两处横向通行留出空隙。局部取样不改变其他树的位置。
  for(const z of westShelter.crossings)pad((x+hedgeX)/2+.84,z,hedgeX-x+1.74,1.43,0xe3ddce,.074);

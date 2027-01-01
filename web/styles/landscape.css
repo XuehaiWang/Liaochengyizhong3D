@@ -1,0 +1,94 @@
+/* 首屏脚本还没执行时，进度环就按手机的横向阅读方向显示。 */
+@media(pointer:coarse) and (max-width:600px) and (orientation:portrait){
+ body:not(.phone-landscape) #arrival{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+}
+body.phone-landscape{
+ --l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);
+ --left:calc(14px + var(--l));--right:calc(14px + var(--r));
+ --top:calc(9px + var(--t));--bottom:max(10px,var(--b));
+ position:fixed;top:0;left:0;transform-origin:0 0;overscroll-behavior:none;
+}
+body.sideways{
+ --l:env(safe-area-inset-top,0px);--r:env(safe-area-inset-bottom,0px);
+ --t:env(safe-area-inset-right,0px);--b:env(safe-area-inset-left,0px)
+}
+.phone-landscape #gateMeter{width:calc(.42 * var(--visibleHeight))}
+.phone-landscape .arrival-title{margin:8px 0 4px;font-size:20px}
+.phone-landscape #gateBytes{margin:0}
+.phone-landscape #gateValue{font-size:calc(.07 * var(--visibleHeight))}
+.phone-landscape #gateStatus{font-size:14px}
+.phone-landscape #gateRetry{padding:5px 18px}
+
+/* 工具和导航靠四角摆放，屏幕中段留给双指转向和缩放。 */
+.phone-landscape header{top:var(--top);left:var(--left);right:var(--right)}
+.phone-landscape .identity,.phone-landscape #hint,.phone-landscape #edition{display:none}
+.phone-landscape .tools{margin-left:auto;gap:6px}
+.phone-landscape .round,.phone-landscape .tools button{width:39px;height:39px}
+.phone-landscape button svg{width:19px;height:19px}
+.phone-landscape #mood{position:static;width:auto;height:39px;padding:0 13px;font-size:13px;gap:6px}
+.phone-landscape #expand,.phone-landscape #pins,.phone-landscape #walkTools button span{display:flex}
+.phone-landscape #walkTools button{height:34px;padding:0 11px;font-size:13px}
+.phone-landscape #walkTools{padding:3px}
+.phone-landscape #toast{top:calc(var(--top) + 48px);font-size:12px;max-width:65%;pointer-events:none}
+body.phone-landscape #viewtools{right:var(--right);bottom:var(--bottom)!important;scale:1;flex-direction:row;gap:7px}
+.phone-landscape #north,.phone-landscape #north svg{width:41px;height:41px}
+.phone-landscape #viewtools .stack{position:absolute;right:0;bottom:50px}
+.phone-landscape #viewtools .stack button{height:38px;width:36px}
+body.phone-landscape .controls{bottom:var(--bottom);left:calc(50% + (var(--l) - var(--r)) / 2)}
+body.phone-landscape .dock{padding:4px;gap:1px}
+.phone-landscape .dock button{padding:0 13px;gap:6px;height:36px;font-size:13px}
+.phone-landscape .rule{margin:0 2px}
+body.phone-landscape .lower{left:var(--left);bottom:var(--bottom)}
+.phone-landscape #places{height:40px;padding:0 12px;font-size:12px;gap:6px}
+.phone-landscape #placeName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:84px}
+.phone-landscape #tourBar{bottom:calc(var(--bottom) + 54px);gap:5px;font-size:12px}
+.phone-landscape #progress{width:185px}
+.phone-landscape #directory,.phone-landscape #about{
+ top:var(--top);bottom:auto;max-height:calc(var(--visibleHeight) - var(--top) - var(--bottom));
+ width:min(360px,100% - var(--left) - var(--right));border-radius:17px
+}
+.phone-landscape #directory{left:var(--left);right:auto}
+.phone-landscape #about{right:var(--right);left:auto}
+.phone-landscape .head{padding:9px 12px 9px 18px}
+.phone-landscape .x{width:34px;height:34px}
+
+/* 双拇指分区，左手移动，右手跳跃、挥拳和升降。 */
+.phone-landscape #stick{scale:1;left:calc(var(--left) + 14px);bottom:calc(var(--bottom) + 59px);width:100px;height:100px}
+.phone-landscape #vertical{scale:1;right:calc(var(--right) + 14px);bottom:calc(var(--bottom) + 69px);flex-direction:row;padding:4px}
+.phone-landscape #vertical button{width:51px;height:51px}
+.phone-landscape #vertical button+button:before{width:1px;height:20px;top:15px;left:0}
+.phone-landscape #radar{display:block;left:var(--left);top:calc(var(--top) + 48px);bottom:auto}
+.phone-landscape #radar.mini #minimap{width:39px;height:39px}
+.phone-landscape #map{width:min(174px,calc((var(--visibleHeight) - var(--top) - var(--bottom) - 230px) * 1.2))}
+.phone-landscape #minimap{width:28px;height:28px}
+.phone-landscape.indoors #radar,.phone-landscape:has(#entry:not([hidden])) #radar{display:none}
+.phone-landscape #entry,.phone-landscape #inside{left:var(--left);top:calc(var(--top) + 48px)}
+.phone-landscape #inside{gap:5px;padding-block:7px;scale:.9;transform-origin:top left}
+.phone-landscape #roomSource{display:none}
+.phone-landscape #floorPlan[open] summary span{display:block}
+.phone-landscape #floorPlan[open] #wingMap{
+ position:absolute;left:calc(100% + 12px);top:0;width:226px!important;margin:0;max-height:none;
+ box-shadow:0 0 0 5px #0b2327ee,0 2px 16px #0f23234d
+}
+
+/* 小尺寸横屏及浏览器工具栏占用较多高度的情形。 */
+.phone-compact .dock button{padding:0 10px}
+.phone-compact .dock button svg,.phone-compact #mood span{display:none}
+.phone-compact #mood{width:39px;padding:0}
+.phone-compact #placeName{max-width:clamp(0px,calc((var(--visibleWidth) - var(--l) - var(--r)) / 2 - 192px),78px)}
+.phone-compact #places{padding:0 9px}
+.phone-short #stick{width:86px;height:86px;bottom:calc(var(--bottom) + 50px)}
+.phone-short #vertical{bottom:calc(var(--bottom) + 55px)}
+.phone-short #vertical #strike,.phone-short #vertical #leap{width:53px;height:53px}
+.phone-short #inside{left:calc(var(--left) + 112px);padding-block:4px;gap:3px;scale:.82}
+.phone-short #floorPlan[open] #wingMap{
+ width:auto!important;max-width:min(190px,calc((var(--visibleWidth) - var(--left) - var(--right) - 346px) / .82))!important
+}
+.phone-short.phone-compact #floorPlan[open] #wingMap{
+ max-height:calc((var(--visibleHeight) - var(--top) - var(--bottom) - 176px) / .82)
+}
+.phone-short #map{width:134px}
+.phone-landscape #roomName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone-landscape #exitBuilding{flex-shrink:0}
+.phone-short #radar:not(.mini){left:calc(var(--left) + 110px)}

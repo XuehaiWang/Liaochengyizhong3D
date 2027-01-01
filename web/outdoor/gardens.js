@@ -33,7 +33,9 @@ function southGarden(){
   const x=axis+side*1.35;
   row(x,102.45,x,128.95,9,(X,Z)=>{
    woodPost(X,Z,3.12);
-   beam([X,2.61,Z],[X-side*.57,3.197,Z],.059,timber);
+   const from=[X,2.61,Z],to=[X-side*.57,3.197,Z];
+   beam(from,to,.059,timber);
+   shelterBeamSpace(from,to,.118);
    if(side===1){
     box(axis,3.136,Z,2.71,.145,.17,timber);
     forbid(axis,Z,2.71,.17,false,3.209,3.063)
@@ -53,13 +55,15 @@ function southGarden(){
    const t=z+2.9*k;
    box(-14,1.47,t,.49,2.85,.68,white);
    forbid(-14,t,.49,.68,false,2.895);
+   forbid(-14,t,.56,.734,false,.444,.0755);
    box(-14,.244,t,.54,.337,.717,0x9e9d91);
    box(-14,.418,t,.56,.052,.734,0xb5b1a3)
   }
   box(-14,2.53,z,.48,.77,5.88,white);box(-14,.52,z,.48,.85,5.88,white);
   box(-14,2.99,z,.64,.15,6.39,trim);
   forbid(-14,z,.48,5.88,false,.945);
-  forbid(-14,z,.48,5.88,false,3.065,2.145);
+  forbid(-14,z,.48,5.88,false,2.915,2.145);
+  forbid(-14,z,.64,6.39,false,3.065,2.915);
   for(const side of [-1,1]){
    box(-14+side*.241,.221,z,.015,.162,5.2,0xb7b6a7,0,false);
    box(-14+side*.248,.931,z,.064,.037,5.17,0xb2afa2,0,false)

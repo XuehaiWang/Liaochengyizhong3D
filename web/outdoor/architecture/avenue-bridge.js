@@ -7,22 +7,33 @@ function avenueBridge(motto){
  const beamH=panes[1][0]-panes[0][1];
  // 底梁、腰梁与顶板相接，保留两侧玻璃之间的净空。廊内门位和通行楼层待核。
  box(x,(5.19+bottom)/2,z,length,bottom-5.19,depth+.1,0x454f53);
- for(let k=0;k<7;k++)box(x,5.124,z+(k-3)*depth/7,length,.15,.14,0x333d3f);
+ forbid(x,z,length,depth+.1,false,bottom,5.19);
+ for(let k=0;k<7;k++){
+  const at=z+(k-3)*depth/7;
+  box(x,5.124,at,length,.15,.14,0x333d3f);
+  forbid(x,at,length,.14,false,5.199,5.049)
+ }
  box(x,middle,z,length,beamH,depth+.09,plaster);
+ forbid(x,z,length,depth+.09,false,middle+beamH/2,middle-beamH/2);
  box(x,(deck-.156+top)/2,z,length,deck-.156-top,depth+.1,plaster);
  box(x,deck-.078,z,length+.006,.156,depth+.2,roof);
+ forbid(x,z,length+.006,depth+.2,false,deck,top);
  for(const side of [-1,1]){
   const u=x+side*(length/2-.176);
   box(u,(bottom+top)/2,z,.354,top-bottom,depth,white);
+  forbid(u,z,.354,depth,false,top,bottom);
   for(const t of [north+.47,south-.47]){
    box(u-side*.118,4.964,t,.516,.491,.62,white);
-   box(u-side*.104,4.718,t,.54,.089,.668,trimBar)
+   box(u-side*.104,4.718,t,.54,.089,.668,trimBar);
+   forbid(u-side*.104,t,.54,.668,false,5.2095,4.6735)
   }
  }
  // A 00:39 的南面两排各十四开间，窄框按三等分横向收口。
  for(const side of [-1,1]){
   const edge=side<0?north:south;
   campusPane('avenue',x,(bottom+top)/2,edge,side<0?pi:0,length-.18,top-bottom,71);
+  // 窗墙仅占两侧，女儿墙随 roofDetails 生成，楼板之间的中心仍然留空。
+  forbid(x,edge,length,.17,false,top,bottom);
   const layer=(y,h,d,c,offset=.062)=>box(x,y,edge+side*offset,length,h,d,c,0,false);
   for(const [i,[lo,hi]] of panes.entries()){
    const h=hi-lo,y=(hi+lo)/2;
@@ -48,6 +59,9 @@ function avenueBridge(motto){
   // 北面下沿有校训。南面底梁可见深色底面，上檐题字尚难辨认。
   const lower=side<0?1.025:.324;
   layer(bottom-lower/2,lower,.294,fascia);
+  forbid(x,edge+side*.062,length,.294,false,bottom,bottom-lower);
+  forbid(x,edge+side*.062,length,.279,false,middle+beamH/2,middle-beamH/2);
+  forbid(x,edge+side*.062,length,.308,false,top+1.54,top);
   if(side<0)plaque(motto,x,bottom-.514,edge-.23,length*.79,.85,pi,'#aa3036')
  }
 }

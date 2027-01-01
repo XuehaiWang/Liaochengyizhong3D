@@ -1,10 +1,13 @@
 // 解析模型网格和顶点属性。
+const PERSON_REVISION=null; // 发布打包时写入人物内容版本，本机和单文件版无需附加参数。
 async function loadModelData(id,progress,meta){
  const leaf=id.split('/').at(-1);
  const path='assets/'+id+'/',pack=INDOOR_PACK?.[id];
  async function read(file,json=false,size,stage){
-  const options=progress?{priority:'high',signal:globalThis.AbortSignal?.timeout?.(90000)}:undefined;
-  const res=await fetch(path+file,options);
+  const options=progress?{priority:'high',signal:globalThis.AbortSignal?.timeout?.(90000)}:{};
+  const stamped=id==='person'&&PERSON_REVISION&&(json||file.endsWith('.glb'));
+  if(stamped)options.cache='no-cache';
+  const res=await fetch(path+file+(stamped?'?v='+PERSON_REVISION:''),options);
   if(!res.ok)throw Error(file+' '+res.status);
   return json?res.json():readModelBytes(res,size,stage,progress)
  }

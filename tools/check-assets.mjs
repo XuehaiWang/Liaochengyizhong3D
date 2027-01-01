@@ -87,7 +87,7 @@ for (const f of new Set([...selected, ...served])) {
       || /\.blend(?:\d+|@|~|\.tmp)$/i.test(f) || /(^|\/)\.env(?:\.(?!example$).*)?$/.test(f)) {
     errors.push('本地文件进入网页或 Git 范围 ' + f);
   }
-  if (/\.(?:jpe?g|png|heic|avif|webp|tiff?|mp4|mov|webm|gif|pdf|glb|gltf|npz|blend|fbx|obj|ktx2|mp3|wav|woff2?)$/i.test(f)
+  if (/\.(?:jpe?g|png|heic|avif|webp|tiff?|mp4|mov|webm|gif|pdf|glb|gltf|bin|npz|blend|fbx|obj|ktx2|mp3|wav|woff2?)$/i.test(f)
       || f.startsWith('web/vendor/') || f.startsWith('web/assets/')) {
     requireThat(assetPaths.some(p => matches(f, p)), '清单未登记 ' + f);
     if (git && served.includes(f)) requireThat(selected.has(f), '运行素材被 Git 忽略 ' + f);

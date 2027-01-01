@@ -5,6 +5,10 @@ function northThreshold(x,z,angle,width,projection){
  const locate=(u,v)=>at(x,z,angle,u,v);
  const point=(u,y,v)=>{const [X,Z]=locate(u,v);return [X,y,Z]};
  const block=(u,v,w,d,top,bottom)=>forbid(...locate(u,v),turned?d:w,turned?w:d,false,top,bottom);
+ const solid=(u,y,v,w,h,d,c,cast=true)=>{
+  b(u,y,v,w,h,d,c,cast);
+  block(u,v,w,d,y+h/2,y-h/2)
+ };
  const deck=.51,run=projection+.82,span=width+1.17;
  porchSteps.push({x,z,turned,run,width:span});
  b(0,.042,run/2,span,.084,run,0xaca897,false);
@@ -30,7 +34,7 @@ function northThreshold(x,z,angle,width,projection){
  b(0,deck+.006,1.25,3.23,.014,.766,0x55534d,false);
  for(let i=-7;i<=7;i++)b(0,deck+.015,1.25+i*.048,3.16,.005,.016,0x829597,false);
  for(let s of [-1,1])b(s*1.59,deck+.017,1.25,.023,.008,.75,0x657579,false);
- return {b,block,locate,point,deck,width,projection,x,z,angle}
+ return {b,solid,block,locate,point,deck,width,projection,x,z,angle}
 }
 
 // 天窗、门框、门扇和拉手分别有厚度。两侧固定玻璃不装拉手。
@@ -39,9 +43,9 @@ function northDoorBank(p,opening,pairs,sidelight,finishColor){
  const edge=opening/2,h=2.27,mid=deck+h/2,transom=.605;
  const leaf=(opening-2*sidelight)/(pairs*2),start=-edge+sidelight;
  // 玻璃和拉手外挑，墙边退回石材面，留出侧向进出柱廊的间距。
- block(0,.221,width*.929,.442);
- block(0,.541,opening+.348,.24);
- block(0,.67,opening-2*sidelight,.124);
+ block(0,.221,width*.929,.442,3.57);
+ block(0,.541,opening+.348,.24,deck+3.0275);
+ block(0,.67,opening-2*sidelight,.124,deck+1.475,deck+.68);
  b(0,2,.221,width*.929,3.14,.442,0xeee5d6);
  b(0,deck+1.48,.478,opening+.16,3.025,.105,0x29383a);
  for(const s of [-1,1]){

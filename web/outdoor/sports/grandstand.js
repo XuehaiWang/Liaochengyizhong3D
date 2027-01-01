@@ -13,7 +13,16 @@ function buildGrandstand(){
  box(p.x,p.deck/2,p.z+(p.front+p.back)/2,p.wing*2,p.deck,p.back-p.front,cream);
  box(p.x,5.8,backZ,21.38,5.5,p.back-p.curtain,paper);
  box(p.x,5.43,p.z+p.curtain-.08,16.86,4.57,.16,0x629d9e);
- box(p.x,8.95,p.z+(p.back+.73)/2,19.6,.7,p.back-.56,wine);
+ const canopyZ=p.z+(p.back+.73)/2,depth=p.back-.56;
+ box(p.x,8.95,canopyZ,19.6,.7,depth,wine);
+ // 精模 stage.py 的挑板、口沿条屏和三道过梁分层，台口中央仍能从前沿跳下。
+ forbid(p.x,canopyZ,19.22,depth-.29,false,8.887,8.561);
+ forbid(p.x,canopyZ,19.59,depth,false,9.2305,8.8175);
+ forbid(p.x,canopyZ,19.68,depth+.06,false,9.3005,9.2075);
+ forbid(p.x,p.z+1.013,18.75,.417,false,8.7665,7.7075);
+ forbid(p.x,p.z+.805,18.855,.178,false,7.7545,7.6995);
+ for(const v of [p.post+.15,(p.post+p.curtain+.14)/2,p.curtain-.35])
+  forbid(p.x,p.z+v,18.4,.331,false,8.5745,8.3335);
  box(p.x,8.24,p.z+1.01,18.75,1.06,.42,slate);
  for(const s of [-1,1]){
   const x=p.x+s*(p.half+p.wing)/2,w=p.half-p.wing;
@@ -27,12 +36,14 @@ function buildGrandstand(){
    box(p.x+s*(p.foot+(i+.5)*p.tread),h/2,p.z+p.front/2,p.tread,h,p.front,stone)
   }
   box(p.x+s*(top+p.wing)/2,p.deck/2,p.z+p.front/2,p.wing-top,p.deck,p.front,cream);
-  forbid(x,wingZ,w,wingDepth+.18,true);
+  forbid(x,wingZ,w,wingDepth+.18,true,6.65);
+  forbid(x,wingZ,w+.28,wingDepth+.43,false,7.01,6.49);
   // 台侧实墙、壁柱与外侧低墙分别沿模型边缘布置，只有低墙允许跳上。
-  forbid(p.x+s*9.055,sideZ,.85,p.curtain-p.post);
+  forbid(p.x+s*9.055,sideZ,.85,p.curtain-p.post,false,8.79);
   for(const v of [p.post+.15,(p.post+p.curtain+.14)/2,p.curtain-.35]){
    box(p.x+s*9.055,5.9,p.z+v,1.16,5.69,.568,white);
-   forbid(p.x+s*9.055,p.z+v,1.16,.568)
+   forbid(p.x+s*9.055,p.z+v,1.16,.568,false,8.745);
+   forbid(p.x+s*9.055,p.z+v,1.32,.84,false,8.5325,8.2515)
   }
   forbid(p.x+s*10.23,sideZ,1.055,p.curtain-p.post,false,3.661);
   // 外梯斜栏随各级踏面抬高，不在梯脚和平台之间竖整片挡墙。
@@ -52,7 +63,7 @@ function buildGrandstand(){
   forbid(p.x+s*(p.wing-.05),p.z+1.72,.09,3.42,false,p.deck+1.117)
  }
  // 台口没有护栏。向下走出时进入自由落体，向上由实体台基挡住。
- forbid(p.x,backZ,2*p.wing,p.back-p.curtain,true);
+ forbid(p.x,backZ,2*p.wing,p.back-p.curtain,true,8.707);
  const [a,b]=p.bars;
  // 与 stadium/grounds.py 共用三档单杠的间距与高度。横杆下可走，立柱仍挡人。
  for(let i=0;i<4;i++){

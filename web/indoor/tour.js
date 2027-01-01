@@ -70,8 +70,10 @@ const Zhu=(()=>{
  }
  function cameraReach(dx,dz,base,rise){return indoorCameraReach(tour,dx,dz,base,rise)}
  function ceilingY(){
-  if(tour.current)return tour.foot+2.72;
-  return tour.surface?.ceiling??campusClearance(pos.x,pos.z,floorY())?.ceiling??Infinity
+  if(tour.current)return Math.min(tour.foot+2.72,entryBeamY(tour.current,pos.x,pos.z,tour.foot));
+  // 原地起跳时也要响应简模撤下，避免沿用上次走动时已经消失的梁板。
+  if(tour.surface?.revision===collisionRevision)return tour.surface.ceiling;
+  return campusClearance(pos.x,pos.z,floorY())?.ceiling??Infinity
  }
  // 只读采样，不移动玩家，也不触发离台或切换楼层。
  function stepDelta(dx,dz){

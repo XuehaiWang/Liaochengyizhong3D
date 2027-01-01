@@ -25,6 +25,19 @@ async function sample(){
  return {actor,body,point,pose,bone}
 }
 
+test('发布时人物清单及未压缩的 GLB 回退使用同一版号，浏览器重验旧缓存',async()=>{
+ const key=meta.sha256.slice(0,16),calls=[];
+ const source=read('indoor/model.js').toString().replace('const PERSON_REVISION=null;', 'const PERSON_REVISION="'+key+'";');
+ await runInNewContext(source+'\nloadModelData("person")',{
+  ...realm,T,TextDecoder,
+  fetch:async (path,options)=>{
+   calls.push([path,options.cache]);
+   return {ok:true,json:()=>meta,arrayBuffer:()=>model.buffer.slice(model.byteOffset,model.byteOffset+model.length)}
+  }
+ });
+ assert.deepEqual(calls,[['assets/person/manifest.json?v='+key,'no-cache'],['assets/person/person.glb?v='+key,'no-cache']])
+});
+
 test('轻量人物的骨架、颜色和压缩法线可直接用于蒙皮',async()=>{
  const {body}=await sample(),g=body.geometry;
  assert.equal(createHash('sha256').update(model).digest('hex'),meta.sha256);
@@ -127,6 +140,22 @@ test('刺拳、后手直拳与摆拳依次伸出，手指不再拉向裤腿，�
  pose(1);
  assert.equal(body.morphTargetInfluences[0],0);
  assert.ok(bone('handL').y<.91)
+});
+
+test('连击每拳只报一次命中时机，低帧率越过顶点也能触发，取消时清除',()=>{
+ for(const dt of [.01,.033,.1]){
+  const combo=api.personBoxing(),hits=[];
+  combo.strike();
+  for(let i=0;i<2/dt;i++){
+   const p=combo.sample(dt);
+   if(!p.contact)continue;
+   hits.push(p.side);
+   if(hits.length<3)combo.strike()
+  }
+  assert.deepEqual(hits,[-1,1,-1]);
+  combo.strike();combo.sample(.06);combo.relax();
+  assert.equal(combo.sample(.2).contact,false)
+ }
 });
 
 test('连点只暂存下一次出拳，失焦清除未完成的连击',()=>{

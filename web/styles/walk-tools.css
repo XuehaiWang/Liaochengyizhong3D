@@ -2,13 +2,13 @@
 /* 步行与飞行共用视角工具。锁定中用 F 或 Esc 恢复菜单操作。 */
 #walkTools{pointer-events:auto;background:#102932cf;color:#f9fcfc;box-shadow:inset 0 0 0 1px #ffffff40,0 4px 19px #0d29351c;padding:4px;gap:3px}
 #walkTools button{height:36px;padding:0 13px;gap:6px;border-radius:22px;font-size:13px;font-weight:600}
-#walkTools button[aria-pressed=true]{background:#ffdea3;color:#273736}
+#walkTools button[aria-pressed=true],#walkTools [data-view]{background:#ffdea3;color:#273736}
 #walkTools button:hover{box-shadow:inset 0 0 0 2px #f8cf89}
 #walkTools button:focus-visible{outline:2px solid white;outline-offset:1px}
 #walkTools svg{width:19px;height:19px}
 #walkTools kbd{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:2px;box-sizing:border-box;
  font:650 11px/1 ui-monospace,Consolas,monospace;border:1px solid #ffffff73;border-bottom-width:2px;border-radius:5px;background:#ffffff14}
-#walkTools [aria-pressed=true] kbd{border-color:#43361466;background:#fff6}
+#walkTools [aria-pressed=true] kbd,#walkTools [data-view] kbd{border-color:#43361466;background:#fff6}
 @media(pointer:coarse) and (not (any-pointer:fine)){#walkTools kbd{display:none}}
 @media(max-width:520px) and (any-pointer:fine){.walking #walkTools button{padding:0 7px;gap:3px}.walking #walkTools button span{display:none}}
 .walking #toast{top:calc(87px + env(safe-area-inset-top));pointer-events:none}

@@ -10,6 +10,10 @@ const bundle = src('index.html')
  .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+stylesheet()+'\n</style>')
  .replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
    let js=src(file);
+   if(file==='walk-view/hands.js'){
+     const arms=fs.readFileSync(new URL('web/walk-view/forearms.bin',import.meta.url));
+     js=js.replace("'walk-view/forearms.bin'",()=>"'data:application/octet-stream;base64,"+arms.toString('base64')+"'");
+   }
    if(file==='indoor/model.js'){
      const pack={};
      const ids=['zhumeng','zhuimeng','yuanmeng','westgate','cat','person','south','stadium','north'];

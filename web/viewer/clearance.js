@@ -50,6 +50,8 @@ const campusClearance=(()=>{
   let top=-Infinity,ceiling=Infinity;
   const list=cells.get(key(cell(x),cell(z)));
   if(list)for(const p of list){
+   // 同一格内可能有几十段坡梁，已被更近顶面或梁底覆盖的段无需再算距离。
+   if(p.top<=top||p.bottom>=ceiling)continue;
    if(!touches(p,x,z,radius))continue;
    if(p.top<=feet+step+.0001)top=Math.max(top,p.top);
    else if(p.bottom>=feet+height-.0001)ceiling=Math.min(ceiling,p.bottom);

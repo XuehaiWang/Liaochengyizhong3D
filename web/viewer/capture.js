@@ -1,7 +1,17 @@
 // 全屏与截图。
 $('#expand').onclick=async()=>{
- try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
- catch{toast('当前窗口不支持全屏，可使用浏览器的全屏菜单')}
+ try{
+  if(document.fullscreenElement)return await document.exitFullscreen();
+  await document.documentElement.requestFullscreen()
+ }catch{toast('当前窗口不支持全屏，可使用浏览器的全屏菜单');return}
+ // 只在主动全屏后申请。无法锁定方向时继续使用横向画布。
+ if(!phoneLandscape||!document.fullscreenElement||!screen.orientation?.lock)return;
+ try{
+  await screen.orientation.lock('landscape');
+  const unlock=()=>screen.orientation.unlock();
+  if(document.fullscreenElement)document.addEventListener('fullscreenchange',unlock,{once:true});
+  else unlock()
+ }catch{}
 };
 function capture(){
  render();

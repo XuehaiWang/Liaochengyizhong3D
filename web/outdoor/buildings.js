@@ -8,7 +8,7 @@ for(let key of ['yuanN','yuanW','yuanE'])academicBlock(key);
 southCorridorBlock('yuanS');
 showProxy='zhuimeng';southCorridorBlock('chase');showProxy=false;
 academicBlock('courtW');academicBlock('courtE',{eastDrain:true});
-showProxy='zhumeng';academicBlock('build');showProxy=false;
+showProxy='zhumeng';academicBlock('build');eastTeachingPorch(...visitorEntries.buildEast);showProxy=false;
 avenueBridge('修 身   立 德   求 真   创 新');
 cornerEntry(...visitorEntries.yuan,-1,'圆梦楼');
 cornerEntry(...visitorEntries.chase,1,'追梦楼');

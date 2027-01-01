@@ -12,3 +12,12 @@ function addBarrier(x,z,X,Z,r=.55,top=Infinity,bottom=-Infinity,flat=0){
 function flatRail(x,z,X,Z,depth,top,bottom=-Infinity){
  addBarrier(x,z,X,Z,.35+depth/2,top,bottom,depth/2)
 }
+// 雨棚与连廊共用。沿斜撑和坡梁按高度分段，只挡实际梁宽，空跨和低处仍可穿行。
+function shelterBeamSpace([x,y,z],[X,Y,Z],width,height=width){
+ const n=Math.max(1,Math.ceil(Math.abs(Y-y)/.08));
+ for(let i=0;i<n;i++){
+  const a=i/n,b=(i+1)/n,h=mix(y,Y,a),H=mix(y,Y,b);
+  flatRail(mix(x,X,a),mix(z,Z,a),mix(x,X,b),mix(z,Z,b),width,
+   Math.max(h,H)+height/2,Math.min(h,H)-height/2)
+ }
+}

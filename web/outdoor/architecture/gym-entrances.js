@@ -74,6 +74,15 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
    b(0,10.92,1.96,14.32,.53,4,plaster);
    b(0,11.23,2.04,14.36,.13,4.03,slate);
    b(0,11.36,3.99,14.43,.28,.18,white);
+   // 北门主挑板、滴水边及精模 GymCanopy 的七根下挂肋，均只占各自标高。
+   forbid(x,wallZ-1.96,14.32,4,false,11.185,10.655);
+   forbid(x,wallZ-2.04,14.36,4.03,false,11.295,11.165);
+   forbid(x,wallZ-3.99,14.43,.18,false,11.5,11.22);
+   forbid(x,wallZ-3.901,14.18,.114,false,10.664,10.462);
+   for(let j=-3;j<=3;j++)forbid(x+j*2,wallZ-2.2,.166,3.341,false,10.6585,10.4835);
+   forbid(x,wallZ-.28,32.11,.39,false,12.39,11.33);
+   forbid(x,wallZ-.58,41.99,1.24,false,16.08,14.38);
+   forbid(x,wallZ-.63,42.58,1.40,false,16.26,16.06);
    // 平台东端收在附楼前，不穿入红墙。
    const eastEnd=Math.min(23.5,sitePlan.annex[0]-x-.25),westEnd=23.5;
    const mid=(westEnd-eastEnd)/2,span=westEnd+eastEnd;
@@ -101,6 +110,7 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
     forbid(x-s*6.2,wallZ-2.6,.97,.89,false,10.67,floor);
     for(let j=0;j<3;j++)forbid(x-s*(16.05+j*1.75),wallZ-.48,.83,.98,false,14.43,floor);
     b(s*7.05,11.36,1.96,.26,.28,4,white);
+    forbid(x-s*7.05,wallZ-1.96,.26,4,false,11.5,11.22);
     const end=(s>0?westEnd:eastEnd)-.12,start=width/2+.16;
     const count=Math.ceil((end-start)/1.14);
     forbid(x-s*(start+end)/2,wallZ-landing+.11,end-start,.083,false,floor+.982,floor);
@@ -177,8 +187,16 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
     for(let j=0;j<steps;j++)
      forbid(wallX-landing-(steps-j-.5)*run,t,run,.075,false,grade+(floor-grade)*(j+1)/steps+.974)
    }
-   forbid(wallX-1.55,wallZ,3.1,40.42,false,4.43,3.78);
-   forbid(gymWestSteps.x-.2,gymWestSteps.z,.4,27.3)
+   // 西门檐口的横幅低于板底，梁间仍可跳得更高。条灯与模型共用 2.95 米的分隔。
+   forbid(wallX-1.49,wallZ,3.1,40.42,false,4.43,3.89);
+   forbid(wallX-3.09,wallZ,.19,40.5,false,4.699,3.661);
+   forbid(wallX-2.95,wallZ,.121,40.14,false,3.8905,3.8055);
+   for(let j=-6;j<=6;j++){
+    const t=wallZ+j*2.95;
+    forbid(wallX-1.65,t,2.84,.117,false,3.904,3.804);
+    if(Math.abs(j)<=2)forbid(wallX-1.64,t+.3,1.242,.204,false,3.896,3.753)
+   }
+   forbid(gymWestSteps.x-.2,gymWestSteps.z,.4,27.3,false,3.865)
   }
  }
 }

@@ -2,6 +2,22 @@
   "version": 1,
   "entries": [
     {
+      "id": "first-person-arms",
+      "kind": "derived",
+      "title": "第一人称手臂、手指权重与皮肤细节",
+      "paths": ["web/walk-view/forearms.bin"],
+      "sources": [
+        "https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj",
+        "https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/rigs/default_weights.mhw",
+        "https://static.makehumancommunity.org/assets/assetpacks/",
+        "https://static.makehumancommunity.org/mpfb/faq/build_other_chargen.html"
+      ],
+      "license": "MakeHuman 核心素材 CC0 1.0",
+      "attribution": "MakeHuman Community，Data Collection AB、Joel Palmius、Jonas Hauquier 和系统素材贡献者。",
+      "usage": "使用基础网格的右臂区域、相应蒙皮权重和 middleage_asian_male 的手臂明度细节。按本机母版取分段肤色，延伸肘部、调整比例，烘焙指缝遮蔽并压缩。网页不含母版或完整素材包。",
+      "status": "documented"
+    },
+    {
       "id": "campus-code",
       "kind": "authored",
       "title": "校园漫游代码与程序材质",

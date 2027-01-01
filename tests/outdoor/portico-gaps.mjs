@@ -1,8 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {campusScene, roundTrip} from '../support/outdoor-scene.mjs';
+import {outdoorScene} from '../support/create-scene.mjs';
 
 const {setWalk,move,pos,walkJump,allowed,sitePlan,scene,T,northPlan}=campusScene;
+
+test('办公楼、逸夫楼、转角门厅和筑梦楼的挑檐、灯具、横匾与可见网格等高',()=>{
+ scene.updateMatrixWorld(true);
+ const visible=scene.children.filter(m=>m.visible&&m.isInstancedMesh);
+ for(const [x,z,y] of [[.3,-26.067,3.363],[55.474,-.4,3.3935],[12.14,55,3.432],
+                       [-10.34,56.6,3.432],[6.44,107.25,3.445],[45.15,119.2004,4.105],
+                       [82.739,107.25,3.5915],[81.9,109.55,4]]){
+  const hit=new T.Raycaster(new T.Vector3(x,1.5,z),new T.Vector3(0,1,0),0,4).intersectObjects(visible,false)[0];
+  assert.ok(hit&&Math.abs(hit.point.y-y)<.002,[x,z,hit?.point.y]);
+  setWalk(x,z);
+  assert.ok(Math.abs(campusScene.campusClearance(x,z,walkJump.feet).ceiling-y)<.001);
+  assert.ok(allowed(x,z,y-1.78)&&!allowed(x,z,y-1.76));
+  assert.ok(walkJump.takeOff()&&walkJump.takeOff());
+  for(let i=0;i<70;i++){
+   walkJump.tick(1/60);
+   assert.ok(walkJump.feet+1.78<=y+.001)
+  }
+  assert.ok(!walkJump.airborne)
+ }
+ roundTrip([[-3,-26.067],[3,-26.067]]);
+ roundTrip([[55.474,-4],[55.474,3]]);
+});
+
+test('简模换成精模后东门台阶、挑檐与门匾保持原位，两栋窗廊的旧梁板同时撤下',()=>{
+ const s=outdoorScene(),space=s.campusClearance;
+ const x=82.739,z=107.25;
+ s.setWalk(x,z);
+ const foot=s.walkJump.feet;
+ assert.ok(foot>.35&&Math.abs(space(x,z,foot).ceiling-3.5915)<.001);
+ assert.ok(s.walkJump.takeOff()&&s.walkJump.takeOff());
+ for(let i=0;i<65;i++){
+  if(i===8)s.retireProxy('zhumeng');
+  s.walkJump.tick(1/60);
+  assert.ok(s.walkJump.feet+1.78<=3.592)
+ }
+ assert.ok(!s.walkJump.airborne&&Math.abs(s.walkJump.feet-foot)<.001);
+ assert.ok(!s.allowed(80.86,110.48,1.1));
+ s.move(3,0);
+ assert.ok(Math.abs(s.pos.x-x-3)<1e-6);
+ for(const [id,u,v] of [['zhuimeng',53,71],['yuanmeng',-40,91.9]]){
+  assert.equal(space(u,v+.6,0).ceiling,3.65);
+  assert.ok(!s.allowed(u,v+1.5,0)&&!s.allowed(u,v+.6,2));
+  s.retireProxy(id);
+  assert.equal(space(u,v+.6,0).ceiling,Infinity);
+  assert.ok(s.allowed(u,v+1.5,0)&&s.allowed(u,v+.6,2));
+ }
+ assert.equal(space(-40,75,.1).ceiling,Infinity);
+ assert.equal(space(-30,60,16.5).top,15.842);
+ assert.equal(space(35,100,16.5).top,16.1375);
+});
 
 test('两座转角门厅低栏挡住平走，二段跳能从檐下越过且不会钻入门罩',()=>{
  for(const [x,z,side] of [[sitePlan.chase[0],sitePlan.chase[2],1],[sitePlan.yuanN[1],sitePlan.yuanN[2],-1]]){

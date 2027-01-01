@@ -52,6 +52,37 @@ test('主席台梯栏、跑道矮栏和西阶扶手阻挡平走，双跳能越�
  }
 });
 
+test('体育馆西檐、悬灯和两灯之间的板底按实物分别限制双跳',()=>{
+ const {campusClearance, gymWestSteps:{x,z},sitePlan:{gym:[left,right,north]}}=campusScene;
+ for(const [u,t,h] of [[3.09,0,3.661],[1.64,.3,3.753],[1.64,.65,3.89]]){
+  setWalk(x-u,z+t);
+  assert.ok(jump.takeOff());
+  let head=0;
+  for(let i=0;i<130;i++){
+   if(i===10)assert.ok(jump.takeOff());
+   jump.tick(1/60);
+   head=Math.max(head,jump.feet+1.78);
+  }
+  assert.ok(Math.abs(head-h)<.002&&!jump.airborne);
+ }
+ assert.equal(campusClearance(x-3.49,z,0).ceiling,Infinity);
+ const mid=(left+right)/2;
+ assert.equal(campusClearance(mid,north-2.7,4.275).ceiling,10.4835);
+ assert.equal(campusClearance(mid+.5,north-2.7,4.275).ceiling,10.655);
+ assert.equal(campusClearance(mid,north-2.7,0).ceiling,3.34);
+});
+
+test('主席台挑檐、条屏、三道梁和后墙只占真实高度，台口外保持开放',()=>{
+ const {x,z,post,curtain,deck}=stadiumPlan;
+ const clearance=(v,y=deck)=>campusScene.campusClearance(x,z+v,y);
+ assert.equal(clearance(.27).ceiling,Infinity);
+ assert.equal(clearance(1).ceiling,7.6995);
+ for(const v of [post+.15,(post+curtain+.14)/2,curtain-.35])assert.equal(clearance(v).ceiling,8.3335);
+ assert.equal(clearance(7).ceiling,8.561);
+ assert.equal(clearance(7,8),null);
+ assert.equal(clearance(curtain+.2,9.35).ceiling,Infinity);
+});
+
 test('三档单杠下可穿行，杠柱阻挡，杠下跳跃受横杆限制',()=>{
  const [x,z]=stadiumPlan.bars;
  for(let i=0;i<3;i++){

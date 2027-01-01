@@ -1,6 +1,6 @@
 // 发布时只合并同一阶段的普通脚本。首屏先取西门，Three.js 和解压 Worker 保持独立。
 import {createHash} from 'node:crypto';
-import {writeFileSync} from 'node:fs';
+import {readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Script} from 'node:vm';
@@ -17,7 +17,18 @@ export function releaseFiles() {
     return name + '?v=' + createHash('sha256').update(body).digest('hex').slice(0,16);
   }
   function script(name, names) {
-    const code = combine(names);
+    let code = combine(names);
+    // GLB 加载器随西门预取脚本启动，手臂网格归场景脚本。
+    if (names.includes('indoor/model/glb.js')) {
+      const manifest = new URL('../../web/assets/person/manifest.json', import.meta.url);
+      const revision = JSON.parse(readFileSync(manifest, 'utf8')).sha256.slice(0,16);
+      code = code.replace('const PERSON_REVISION=null;', 'const PERSON_REVISION=' + JSON.stringify(revision) + ';');
+    }
+    if (names.includes('walk-view/hands.js')) {
+      const hands = readFileSync(new URL('../../web/walk-view/forearms.bin', import.meta.url));
+      const revision = createHash('sha256').update(hands).digest('hex').slice(0,16);
+      code = code.replace("'walk-view/forearms.bin'", "'walk-view/forearms.bin?v=" + revision + "'");
+    }
     new Script(code, {filename:name});
     return '<script src="' + add(name,code) + '"></script>';
   }

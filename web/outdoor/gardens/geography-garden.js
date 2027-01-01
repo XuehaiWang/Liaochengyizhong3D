@@ -4,6 +4,14 @@ function geographyGarden(){
  const {x:cx,z:cz,start:a0,end:a1,inner:ri,outer:ro,globe:[X,Z],pavilion:[px,pz]}=northPlan.grove;
  const aged=0x99513c,board=0xb6714c;
  const loc=(a,r)=>[cx+r*Math.cos(a),cz+r*Math.sin(a)];
+ // 木撑内外缘不等宽。按精模的梯形断面逐层缩短，让人能从两支撑中间起跳。
+ function knee(point,width,low,high,inner0,inner1,outer0,outer1){
+  for(let i=0;i<6;i++){
+   const t=i/6,T=(i+1)/6;
+   flatRail(...point(mix(inner0,inner1,T)),...point(mix(outer0,outer1,t)),width,
+    mix(low,high,T),mix(low,high,t))
+  }
+ }
  bed(-26,30,34.2,38.1);
  avenue(-39,15,-39,44,6,8.1,2.8);avenue(-36,46,-16,46,5,7,2.2);
  for(let [x,z] of [[-12,14],[-13,21],[-11,37],[-11,44],[-29,13],[-35,19]])tree(x,z,8,2.35);
@@ -30,17 +38,19 @@ function geographyGarden(){
   const a=mix(a0,a1,i/7),inner=loc(a,ri),outer=loc(a,ro);
   for(const p of [inner,outer]){woodPost(...p,2.74,.105,aged,board,0xaca897);ao(...p,1.49,1.49,.23)}
   strip(...inner,...outer,.155,.139,2.773,aged);
-  addBarrier(...inner,...outer,.4275,2.843,2.703);
+  flatRail(...inner,...outer,.155,2.843,2.703);
+  for(const side of [-1,1])knee(u=>loc(a,5.64+side*u),.124,2.24,2.707,.826,.392,.915,.559);
   if(i<7&&i!==2&&i!==5)gardenBench(...outer,...loc(a+(a1-a0)/7,ro),-1,aged,board)
  }
  for(let r of [ri,ro]){
   const pts=Array.from({length:49},(_,i)=>loc(mix(a0,a1,i/48),r));
   chain(pts,.18,.26,2.94,aged);
-  for(let i=0;i<pts.length-1;i+=3)addBarrier(...pts[i],...pts[i+3],.44,3.07,2.81)
+  for(let i=0;i<pts.length-1;i++)flatRail(...pts[i],...pts[i+1],.18,3.07,2.81)
  }
  for(let j=0;j<=49;j++){
   let a=mix(a0-.03,a1+.03,j/49);
-  strip(...loc(a,4.17),...loc(a,7.14),.112,.22,3.14,[board,0x99553e,0xb47556,board][Math.floor(wear()*4)])
+  strip(...loc(a,4.17),...loc(a,7.14),.112,.22,3.14,[board,0x99553e,0xb47556,board][Math.floor(wear()*4)]);
+  flatRail(...loc(a,4.129),...loc(a,7.181),.112,3.25,3.03)
  }
  for(let [dx,dz,h,r] of northPlan.grove.stones){
   proxyMeshes.north.push(crag(cx+dx,cz+dz,h,r,0x535d5a));
@@ -63,9 +73,27 @@ function geographyGarden(){
  forbid(px,pz,3.81,3.81,false,3.33,3.05);
  for(const side of [-1,1]){
   forbid(px+side*1.5,pz,.185,3.56,false,3.06,2.89);
-  forbid(px,pz+side*1.5,3.56,.185,false,3.06,2.89)
+  forbid(px,pz+side*1.5,3.56,.185,false,3.06,2.89);
+  for(const end of [-1,1]){
+   knee(u=>[px+end*u,pz+side*1.5],.12,2.45,2.915,1.38,.91,1.49,1.12);
+   knee(u=>[px+side*1.5,pz+end*u],.12,2.45,2.915,1.38,.91,1.49,1.12)
+  }
+  for(const [r,len,w,low,high] of [[2.371,4.83,.09,3.2535,3.3165],[2.301,4.69,.09,3.1855,3.2485]]){
+   forbid(px,pz+side*r,len,w,false,high,low);
+   forbid(px+side*r,pz,w,len,false,high,low)
+  }
+  for(let i=-7;i<=7;i++){
+   forbid(px+i*.274,pz+side*2.114,.102,.425,false,3.281,3.147);
+   forbid(px+side*2.114,pz+i*.274,.425,.102,false,3.281,3.147)
+  }
  }
  hip(px,pz,3.31,4.82,4.82,1.31,.13,.13,0xce7862,.05);
+ // 四面按 PavilionTiles 的 13 行瓦向上收分，檐外和瓦顶上方均保留净空。
+ for(let j=0;j<13;j++){
+  const t=j/13,w=2*(2.425-2.345*t);
+  forbid(px,pz,w,w,false,3.391+1.31*t,3.241)
+ }
+ forbidRound(px,pz,.223,4.84,4.535);
  for(let x of [-16.6,-22.5]){
   pad(x,41.55,2.14,1.95,slate,.24);pad(x,41.55,1.7,1.51,grass,.25);
   batch('leaf0',x,.65,41.55,.71,.7,.73,0x8da781);
@@ -73,12 +101,14 @@ function geographyGarden(){
  // 景墙有上下两道实墙，柱间只留下照片上的窄窗。
  for(let z of [18.9,22.2,25.5]){
   box(-33,1.15,z,.32,2.2,.42,white);box(-33,2.36,z,.5,.18,.69,stone);
-  forbid(-33,z,.32,.42,false,2.45);
+  forbid(-33,z,.32,.42,false,2.25);
+  forbid(-33,z,.5,.69,false,2.45,2.27);
   if(z<25){
    box(-33,.53,z+1.65,.31,.84,3.3,white);box(-33,2.05,z+1.65,.31,.64,3.3,white);
    forbid(-33,z+1.65,.31,3.3,false,.95);
    forbid(-33,z+1.65,.31,3.3,false,2.37,1.73);
    box(-33,.95,z+1.65,.384,.045,2.88,0xb8b7aa);
+   forbid(-33,z+1.65,.384,2.88,false,.9725,.9275);
    box(-33,.266,z+1.65,.336,.28,2.88,0xb9b5a9,0,false)
   }
  }

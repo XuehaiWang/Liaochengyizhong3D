@@ -8,6 +8,7 @@
 | --- | --- |
 | Three.js r160 | Copyright © 2010-2023 three.js authors。[Three.js](https://threejs.org/) 的本地副本位于 `web/vendor/three.min.js`，按 [MIT 许可全文](web/vendor/THREE-LICENSE.txt) 保留声明。构建离线页时也嵌入该声明。 |
 | Brotli 解码器 | [brotli-dec-wasm 2.3.2](https://www.npmjs.com/package/brotli-dec-wasm/v/2.3.2)，Copyright (c) 2026 Yulong Ming。发布站点使用包内的 JS 和 WebAssembly，附 [MIT 许可全文](web/vendor/brotli/LICENSE-MIT.txt)。 |
+| 第一人称手臂 | 取自 [MakeHuman 核心网格、权重及系统材质](https://static.makehumancommunity.org/mpfb/faq/build_other_chargen.html)，由 MakeHuman Community、Data Collection AB、Joel Palmius、Jonas Hauquier 等按 [CC0](https://creativecommons.org/publicdomain/zero/1.0/) 提供。项目仅使用手臂部分，另行调整比例、骨骼、肤色和烘焙数据。[重建说明](modeling/person/README.md#第一人称手臂) |
 | 校园外缘 | © OpenStreetMap contributors。[way 604218730](https://www.openstreetmap.org/way/604218730) 经简化、坐标变换后用于 `web/outdoor/campus.js` 中的 `campus`。原数据按 [ODbL](https://www.openstreetmap.org/copyright) 提供。网页保留署名，公开前还需复核数据共享范围。 |
 
 ## 本地校对

@@ -9,7 +9,7 @@ function personMotion(group,body,b,inPlace=false){
  let age=0,phase=0,stride=0,run=0,heading=0,land=0,airborne=false,sideStep=0,advance=1;
  function pose(point,floor,yaw,dt,reset,reduced,lift=0,velocity=0,jumps=0,terrain,roll=null,landing=null,space=null){
   body.position.set(0,0,0);body.rotation.y=0;
-  pose.fits=true;
+  pose.fits=true;pose.contact=0;
   if(roll!=null){
    box.relax();flight.reset();
    airborne=false;land=0;stride=run=phase=sideStep=0;advance=1;
@@ -62,6 +62,7 @@ function personMotion(group,body,b,inPlace=false){
   const impact=strength*Math.sin(pi*land/.23);
   age+=dt;
   const punch=box.sample(dt),{guard,wind,reach,hook,side}=punch;
+  if(punch.contact)pose.contact=side;
   const gait=stride*(1-air)*(1-.62*impact),swing=Math.cos(phase),pace=swing*gait;
   const breath=reduced?0:Math.sin(age*1.87)*(1-stride)*(1-air)*(1-guard);
   const turn=side*((hook?.63:.44)*reach-.16*wind);

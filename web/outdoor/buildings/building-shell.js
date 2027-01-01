@@ -27,7 +27,8 @@ function passageLining(x,z,w,gap,soffit){
    box(a,.144,face,.488,.16,.444,0x726d65);
    box(a,.726,face,.493,.044,.453,0xb5b0a3);
    box(a,soffit-.115,face,.487,.23,.421,0xd3d1c6);
-   forbid(a,face,.43,.38);
+   forbid(a,face,.43,.38,false,3.74);
+   forbid(a,face,.487,.421,false,soffit,soffit-.23);
    forbid(a,face,.493,.453,false,.748)
   }
   box(outer,soffit-.029,z,.129,.058,gap-.38,0xaaa798,0,false);
@@ -49,11 +50,12 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
  if(passage){
   const wall=(d-passage)*.5;
   box(x,(H+floor)/2,z,w,H-floor,d,skin);footprints.push([x,z,w,d,false]);
+  forbid(x,z,w,d,false,skyline,floor);
   for(let s of [-1,1]){
    const a=z+s*(passage+wall)*.5;
    box(x,floor*.5,a,w,floor,wall,skin);
    box(x,.41,a,w+.15,.74,wall+.12,trim);
-   forbid(x,a,w,wall)
+   forbid(x,a,w,wall,false,floor)
   }
   const saved=showProxy;
   showProxy=false;
@@ -61,7 +63,7 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
   showProxy=saved;
  }else box(x,base+H/2,z,w,H,d,skin);
  if(!base&&!passage){
-  forbid(x,z,w,d,true);
+  forbid(x,z,w,d,true,skyline);
   box(x,.41,z,w+.18,.74,d+.18,0xd3d9d6);
   ao(x,z,w*1.56+6,d*1.48+6,.065);
   for(let s of [-1,1]){
@@ -69,15 +71,28 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
    row(x+w*.5*s,z-d*.46,x+w*.5*s,z+d*.46,Math.floor(d/4)+1,(a,b)=>ao(a,b,6,11,.051))
   }
  }
+ // 楼板外挑和女儿墙只在各自的高度挡人。教学楼的简模压边随外壳撤掉。
+ function rim(X,Z,W,D,top,bottom){
+  forbid(X,Z,W,D,false,top,bottom);
+  proxyPosts[showProxy]?.add(blocks.at(-1))
+ }
  if(style===2)box(x,base+3*floor-.04,z,w+.055,1.01,d+.055,0xb0b9d4,0,false);
  else for(let t=1;t<n;t++){
+  const y=base+t*floor,rise=style===1?.16:.09;
+  rim(x,z,w+.33,d+.33,y+rise,y-rise);
+  rim(x,z,w+.2,d+.2,y-.157,y-.203);
   box(x,base+t*floor,z,w+.33,style===1?.32:.18,d+.33,style===1?0xd6cabc:plaster,0,false);
   box(x,base+t*floor-.18,z,w+.2,.046,d+.2,0xa59f92,0,false)
  }
  box(x,skyline-.05,z,w+.68,.35,d+.68,lip);
+ rim(x,z,w+.68,d+.68,skyline+.125,skyline-.225);
  const deck=style===2||z>82&&z<86&&x>0?0x828486:z<0&&x<31?0x837e72:style===1||x<0&&z>65?0xd5ccb8:roof;
  box(x,skyline+.16,z,w-.45,.15,d-.45,deck);
+ rim(x,z,w-.45,d-.45,skyline+.235,skyline+.085);
  for(let s of [-1,1]){
+  rim(x+w*.5*s,z,.29,d+.3,skyline+.77,skyline-.05);
+  rim(x,z+d*.5*s,w+.17,.29,skyline+.77,skyline-.05);
+  rim(x,z+d*.5*s,w+.31,.418,skyline+.8115,skyline+.7485);
   box(x+w*.5*s,skyline+.36,z,.29,.82,d+.3,white);
   box(x,skyline+.36,z+d*.5*s,w+.17,.82,.29,white);
   box(x,skyline+.78,z+d*.5*s,w+.31,.063,.418,0xe4dccf);
@@ -174,10 +189,40 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
  if(w>24&&n>2&&z<5&&style!==3){
   for(const s of [-1,1]){
    const a=x+s*(w/2-4.15);
+   rim(a,z,5.34,d*.52,skyline+1.89,skyline+.11);
+   rim(a,z,5.68,d*.52+.46,skyline+2.075,skyline+1.865);
    box(a,skyline+1,z,5.34,1.78,d*.52,plaster);box(a,skyline+1.97,z,5.68,.21,d*.52+.46,white);
    for(let k of [-1.4,0,1.4])box(a+k,skyline+1.02,z+d*.26+.042,.75,.52,.1,slate)
   }
   for(let i=-w/2+8;i<w/2-7;i+=5.5)box(x+i,skyline+.25,z,.053,.04,d-.13,trim,0,false);
  }
  return skyline
+}
+
+// 与 wings/structure.py、zhumeng/structure/envelope.py 的屋面标高一致。
+// 圆梦楼分成四翼，天井保持开放。
+function teachingRoof(id){
+ if(id==='zhumeng'){
+  const [x,z,w,d]=dimension('build');
+  forbid(x,z,w+.38,d+.29,false,16.042,15.848);
+  forbid(x,z,w-.13,d-.17,false,16.1375,16.0325);
+  for(const side of [-1,1])forbid(x+side*(w/2-.076),z,.18,d+.07,false,16.706,15.986);
+  return
+ }
+ const chase=id==='zhuimeng';
+ for(const part of chase?['chase']:['yuanN','yuanE','yuanW','yuanS']){
+  const [x,z,w,d]=dimension(part);
+  forbid(x,z,w+.1,d+.1,false,15.842,15.606);
+  for(const side of [-1,1]){
+   forbid(x+side*w/2,z,.25,d+.08,false,15.81,15.52);
+   forbid(x,z+side*d/2,w+.26,.25,false,15.81,15.52)
+  }
+ }
+ const [a,b,n,s]=sitePlan[chase?'chase':'yuanN'],end=chase?s:sitePlan.yuanS[3];
+ for(const x of [a,b])forbid(x,(n+end)/2,.321,end-n,false,16.206,15.752);
+ if(!chase){
+  const left=sitePlan.yuanW[1],right=sitePlan.yuanE[0],south=sitePlan.yuanS[2];
+  for(const x of [left,right])forbid(x,(s+south)/2,.296,south-s+.01,false,16.2005,15.7495);
+  for(const z of [s,south])forbid((left+right)/2,z,right-left,.288,false,16.2005,15.7495)
+ }
 }

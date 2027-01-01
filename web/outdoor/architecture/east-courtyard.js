@@ -48,6 +48,9 @@ function eastCourtyard(){
   box(mid,4.39,z+s*2.08,width,.51,.18,0xd8d6c9);
   box(mid,4.634,z+s*2.08,width,.052,.25,lip);
   box(mid,4.152,z+s*2.177,width,.057,.044,trim,0,false);
+  forbid(mid,z+s*2.08,width,.18,false,4.645,4.135);
+  forbid(mid,z+s*2.08,width,.25,false,4.66,4.608);
+  forbid(mid,z+s*2.177,width,.044,false,4.1805,4.1235);
   box(mid,4.048,line,width,.233,.395,plaster);
   forbid(mid,line,width,.395,false,4.16,3.931);
   for(const a of posts){
@@ -63,7 +66,12 @@ function eastCourtyard(){
  // 西侧过梁收在门洞顶面。东端在原有墙面前接住檐口。
  box(left+.121,3.997,z,.275,.386,4.37,plaster);
  box(right-.232,4.027,z,.49,.304,4.37,plaster);
- for(const a of posts)box(a,4.076,z,.242,.182,3.76,plaster);
+ forbid(left+.121,z,.275,4.37,false,4.19,3.804);
+ forbid(right-.232,z,.49,4.37,false,4.179,3.875);
+ for(const a of posts){
+  box(a,4.076,z,.242,.182,3.76,plaster);
+  forbid(a,z,.242,3.76,false,4.167,3.985)
+ }
  const p=eastCourt.shelter;
  pad(p.x,91.63,p.paving,11.65,0xbabab0,.138);
  courtPaving(eastCourt);
