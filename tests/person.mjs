@@ -40,6 +40,27 @@ test('轻量人物的骨架、颜色和压缩法线可直接用于蒙皮',async(
  }
 });
 
+test('衬衫区域连续闭合，袖口、翻领、衣襟的相邻三角面没有裂缝或重叠边',async()=>{
+ const {body}=await sample(),g=body.geometry,p=g.attributes.position,edges=new Map();
+ // 在衬衫带内检查实物，包括两袖、前臂和腰封。不把上下边界裁开后再计数。
+ assert.ok(p.count<65535&&g.index.array.BYTES_PER_ELEMENT===2);
+ for(let k=0;k<g.index.count;k+=3){
+  for(let j=0;j<3;j++){
+   const a=g.index.getX(k+j),b=g.index.getX(k+(j+1)%3);
+   if(Math.min(p.getY(a),p.getY(b))<=.95||Math.max(p.getY(a),p.getY(b))>=1.43)continue;
+   const key=Math.min(a,b)*p.count+Math.max(a,b);
+   const e=edges.get(key)||{count:0,balance:0};
+   e.count++;e.balance+=a<b?1:-1;
+   edges.set(key,e)
+  }
+ }
+ assert.ok(edges.size>10000);
+ for(const {count,balance} of edges.values()){
+  assert.equal(count,2,'每条内部边由两个三角面共用');
+  assert.equal(balance,0,'共用边在相邻三角面中的走向应相反')
+ }
+});
+
 test('人物朝行进方向转身，向镜头走、横走和斜走后停步仍可独立环视',async()=>{
  const {actor,point}=await sample();
  const facing=()=>new T.Vector3(0,0,-1).applyQuaternion(actor.group.quaternion);

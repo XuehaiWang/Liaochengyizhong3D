@@ -68,7 +68,7 @@
       "kind": "generated",
       "title": "人物分支的网页模型及骨架",
       "paths": ["modeling/person/*.py","web/assets/person/person.glb","web/assets/person/manifest.json"],
-      "build": "Blender 后台打开本机人物第四版，运行 modeling/person/export.py",
+      "build": "Blender 后台打开本机人物第四版，运行 modeling/person/export.py，衬衫由 modeling/person/garment.py 单独减面",
       "usage": "经项目维护者确认，公开到 person 分支供测试。原始照片、设定图和高精度工程不入库。",
       "status": "review",
       "review": "合入 dev 或 main、对外部署或再分发前，单独确认人物形象和动作的授权范围。"

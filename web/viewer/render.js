@@ -11,7 +11,7 @@ function render(){
   camera.position.z+=Zhu.seat.offset*t
  }
  walkView.apply();
- camera.position.y+=walkJump.lift;
+ liftWalkCamera(camera);
  camera.updateMatrixWorld();
  const table=bird&&!study;
  backdrop.material.color.set(table?0xd9dfda:seasonLight===1?0xb29875:0x87957b);

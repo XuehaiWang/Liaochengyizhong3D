@@ -9,6 +9,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 from rig import split_arm, smooth
 from glb import export
+from garment import shirt, tailor, fabric_normals
 
 
 def read(seq, key, width, dtype='f4'):
@@ -39,6 +40,10 @@ def cluster(m):
     cell = np.array([.014,.00215,.0046,.0058,.008,.009,.011],'f4')[region]
     ix,iy,iz = np.floor(v/cell[:,None]).astype('i4').T
     key = (region.astype('i8')<<30)+(iy<<19)+(ix<<9)+iz
+    cloth = shirt(v)
+    # 仅焊合母版 UV 接缝处的重合点。用微米单位给三轴各留 20 位。
+    u,h,w = np.rint(v[cloth]*1e6).astype('i8').T
+    key[cloth] = (h << 40) + (u << 20) + w
     _,inv = np.unique(key,return_inverse=True)
     inv=inv.ravel()
     den = np.bincount(inv)
@@ -51,6 +56,7 @@ def cluster(m):
     faces=faces[(a!=b)&(b!=d)&(a!=d)]
     _,order=np.unique(np.sort(faces,axis=1),axis=0,return_index=True)
     faces=faces[np.sort(order)]
+    p,normal,color,faces=tailor(p,normal,color,faces,read)
     # 袖下和裤缝在重建时可能焊接，去掉跨臂接触区的膜。
     tags=(split_arm(p)>0)&(p[:,1]>.66)
     cross=(np.ptp(tags[faces].astype('i1'),axis=1)>0)&(p[faces,1].max(1)<1.065)
@@ -62,6 +68,7 @@ def cluster(m):
     faces=perm.argsort()[rev].reshape(-1,3)
     p,normal,color=p[used],normal[used],color[used]
     p[:,1]-=p[:,1].min()
+    normal=unit(fabric_normals(p,unit(normal),faces))
     return p,normal,color,faces
 
 

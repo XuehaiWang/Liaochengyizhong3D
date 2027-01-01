@@ -7,7 +7,7 @@
   const [a,b,c,d]=footprint;
   const x=(a+b)/2,z=(c+d)/2;
   box(x,1.36,z,b-a,2.75,d-c,footprint===wall?0x778ba3:0x8996a1);
-  forbid(x,z,b-a,d-c,true)
+  forbid(x,z,b-a,d-c,true,2.75)
  }
  // 两侧外墙接原校界。南段有一小段折返，北段埋入值班室背墙。
  for(const [x,lo,hi] of returns){
@@ -17,9 +17,7 @@
  }
  box(-45.45,.98,wall[3],1.08,2.04,.38,plaster);
  addBarrier(wall[1],wall[3],returns[1][0],wall[3],.55,2.04);
- hip(-44.71,-9.1,2.85,6.43,10.19,.89,4.96,7.58,0x456866,.14);
- pavilion(-44.71,-9.25,3.42,3.17);
- hip(-46.26,9.39,2.85,3.17,11.63,1.03,.26,9.65,0x365d58,.13);
+ westGateRoofs();
  for(const z of [-6.38,-8.07,-11.03])box(-47.19,1.69,z,.08,1.53,1.02,0x425859);
  // 西墙题字与精模取自同一组手描轮廓，加载期间与远景只绘制字面。
  const positions=[],indices=[];

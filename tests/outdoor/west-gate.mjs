@@ -28,3 +28,51 @@ test('西门的两处墙头、南窗入口与开放车道互相衔接',()=>{
   assert.ok(pos.x< -47,'不穿过校名墙和花台');
   roundTrip([[-52,0],[-43,0],[-33,0],[-10,0]])
 });
+
+test('西门岗亭和校名墙檐下可以通行，原地二段跳受檐底限制',()=>{
+ const {campusClearance:room,walkJump:j}=campusScene;
+ roundTrip([[-44.7,0],[-44.7,-4.7],[-45.8,-4.7]]);
+ roundTrip([[-45.05,0],[-45.05,10]]);
+ for(const [x,z,limit] of [[-47.6,-7.2,2.644],[-44.7,-4.7,2.644],[-45.05,10,2.651],[-46,3.95,2.651]]){
+  setWalk(x,z);
+  assert.ok(Math.abs(room(x,z,0).ceiling-limit)<.001);
+  assert.equal(room(x,z,1.1),null);
+  let peak=0;
+  const view=new T.PerspectiveCamera(67,16/9,.17,200);
+  assert.ok(j.takeOff());
+  for(let i=0;i<90;i++){
+   if(i===10)assert.ok(j.takeOff());
+   j.tick(1/60);
+   peak=Math.max(peak,j.feet+1.78);
+   view.position.copy(pos);view.near=.17;
+   campusScene.liftWalkCamera(view);
+   assert.ok(view.position.y+view.near/Math.cos(view.fov*Math.PI/360)<limit,'抬头不能透过檐板')
+  }
+  assert.ok(Math.abs(peak-limit)<.001,`檐底 ${limit}，头顶 ${peak}`);
+  assert.ok(!j.airborne)
+ }
+});
+
+test('西门空中横移不能穿过出檐，落地可继续走，八角亭和屋脊上方无无限高空气墙',()=>{
+ const {campusClearance:room,walkJump:j}=campusScene;
+ setWalk(-48.5,-7.2);
+ assert.ok(j.takeOff()&&j.takeOff());
+ for(let i=0;i<23;i++)j.tick(1/60);
+ assert.ok(j.feet>1.5);
+ move(1,0);
+ assert.ok(pos.x< -48.12&&pos.x> -48.26);
+ for(let i=0;i<60;i++)j.tick(1/60);
+ move(-47.6-pos.x,0);
+ assert.ok(Math.abs(pos.x+47.6)<1e-6);
+ // 以相机大小探查檐板、八面围网和亭顶，不依赖角色能跳到这个高度。
+ const probe=(x,z,y)=>room(x,z,y,0,.12,.17);
+ assert.equal(probe(-47.8,-7.2,2.72),null);
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4;
+  assert.equal(probe(-44.71+2.06*Math.cos(a),-9.254+2.06*Math.sin(a),4.4),null)
+ }
+ assert.equal(probe(-44.71,-9.254,6.5),null);
+ assert.ok(room(-44.71,-9.254,8.8));
+ assert.ok(room(-46.26,9.4,4.1));
+ assert.ok(room(-44.7,0,1.83))
+});

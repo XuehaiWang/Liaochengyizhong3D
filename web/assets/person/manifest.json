@@ -2,9 +2,9 @@
   "id": "person",
   "name": "校园漫游人物",
   "schema": 1,
-  "bytes": 2693184,
-  "vertices": 61810,
-  "triangles": 118515,
+  "bytes": 2656896,
+  "vertices": 61051,
+  "triangles": 116516,
   "hairGuides": 548,
-  "sha256": "9a58df7ab4711ecec1c62d9eacc9b668437ee4c570ebb4e17d8756b101a0b41f"
+  "sha256": "9f5c083e7964aa12798b2c1b945a95d24fc15583c4df3cca722472e568832c0f"
 }

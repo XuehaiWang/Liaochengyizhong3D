@@ -18,6 +18,19 @@ function setFov(){
  if(lens&&selected!==deskLens)camera.near=mix(camera.near,.53,lens);
  camera.updateProjectionMatrix()
 }
+// 脚下可能低于道路基准。第一人称和贴墙收近的镜头还要给近裁面留出空间，
+// 否则头已停下，向上看时仍能透过檐板。远处的跟随镜头按自身路径检测。
+function liftWalkCamera(view){
+ view.position.y+=walkJump.lift;
+ if(!walkJump.airborne||Math.hypot(view.position.x-pos.x,view.position.z-pos.z)>.5)return;
+ const ceiling=Zhu.ceilingY();
+ if(view.position.y<ceiling-.4)return;
+ view.position.y=Math.min(view.position.y,ceiling-.10);
+ if(view.near>.045){
+  view.near=.045;
+  view.updateProjectionMatrix()
+ }
+}
 function direction(y=camYaw,p=camPitch){return v(Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p))}
 function home(){
  Zhu.reset();
