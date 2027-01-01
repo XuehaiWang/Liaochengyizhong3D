@@ -18,10 +18,12 @@ function buildTrackFinish({pitch},outer){
    const z=start+.57*k,y=.52+k*.48;
    // 透空钢架、绿漆板和被踩亮的前缘，底部各支腿连成三角支撑。
    box(x,y,z,2.68,.125,.57,0x447869);
+   forbid(x,z,2.68,.57,false,y+.069,y-.128);
    box(x,y+.043,z-.282,2.69,.052,.026,0x879286);
    box(x,y-.092,z,2.53,.072,.072,0x3e6159);
    for(let s of [-1,1]){
     box(x+s*1.21,y/2,z,.07,y,.08,0x457267);
+    forbid(x+s*1.25,z,.14,.57,false,y+.945);
     box(x+s*1.21,.102,z,.17,.062,.18,0x555956);
     if(k%2===0||k===5)box(x+s*1.28,y+.438,z,.049,.958,.049,slate)
    }
@@ -35,6 +37,6 @@ function buildTrackFinish({pitch},outer){
    box(x+s*1.21,.218,(end+start)/2,.071,.079,end-start+.08,0x457267)
   }
   for(const h of [3.354,3.838])box(x,h,end,2.6,.045,.05,slate);
-  forbid(x,start+2.5*.57,2.68,5*.57+.6)
+  forbid(x,end,2.6,.052,false,3.861)
  }
 }

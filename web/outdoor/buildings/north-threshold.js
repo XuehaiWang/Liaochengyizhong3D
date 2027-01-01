@@ -4,10 +4,9 @@ function northThreshold(x,z,angle,width,projection){
  const b=local(x,z,angle),turned=Math.abs(Math.sin(angle))>.5;
  const locate=(u,v)=>at(x,z,angle,u,v);
  const point=(u,y,v)=>{const [X,Z]=locate(u,v);return [X,y,Z]};
- const block=(u,v,w,d)=>forbid(...locate(u,v),turned?d:w,turned?w:d);
+ const block=(u,v,w,d,top,bottom)=>forbid(...locate(u,v),turned?d:w,turned?w:d,false,top,bottom);
  const deck=.51,run=projection+.82,span=width+1.17;
  porchSteps.push({x,z,turned,run,width:span});
- block(0,.385,width*.929,.77);
  b(0,.042,run/2,span,.084,run,0xaca897,false);
  // 外沿压条下的阴缝、防滑刻槽和错开半块的板缝，磨损集中在中间的通行带。
  for(let i=0;i<3;i++){
@@ -36,9 +35,13 @@ function northThreshold(x,z,angle,width,projection){
 
 // 天窗、门框、门扇和拉手分别有厚度。两侧固定玻璃不装拉手。
 function northDoorBank(p,opening,pairs,sidelight,finishColor){
- const {b,point,deck,width}=p;
+ const {b,block,point,deck,width}=p;
  const edge=opening/2,h=2.27,mid=deck+h/2,transom=.605;
  const leaf=(opening-2*sidelight)/(pairs*2),start=-edge+sidelight;
+ // 玻璃和拉手外挑，墙边退回石材面，留出侧向进出柱廊的间距。
+ block(0,.221,width*.929,.442);
+ block(0,.541,opening+.348,.24);
+ block(0,.67,opening-2*sidelight,.124);
  b(0,2,.221,width*.929,3.14,.442,0xeee5d6);
  b(0,deck+1.48,.478,opening+.16,3.025,.105,0x29383a);
  for(const s of [-1,1]){

@@ -88,6 +88,7 @@ function buildCanal(){
  function post(u,t,s){
   const [x,z]=point(u,t),h=deck(u);
   const piece=(base,high,w,c)=>box(x,h+base+high/2,z,w,high,w,c,yaw);
+  forbid(x,z,.37,.37,false,h+(s?1.522:1.225));
   piece(0,.225,.43,edge);piece(.225,.075,.38,cap);piece(.30,.72,.284,railStone);
   piece(1.02,.059,.33,edge);piece(1.079,.091,.37,railStone);piece(1.17,.055,.295,cap);
   if(s){
@@ -115,11 +116,11 @@ function buildCanal(){
  for(let side=0;side<2;side++){
   const s=sides[side],t=s*rail,lo=ends[0][side].u,hi=end-.24;
   const n=14;
-  addBarrier(...point(lo,t),...point(hi,t),.53);
   for(let i=0;i<=n;i++){
    const a=mix(lo,hi,i/n),b=mix(lo,hi,(i+1)/n);
    post(a,t,i===0||i===n);
    if(i===n)break;
+   addBarrier(...point(a,t),...point(b,t),.53,deck((a+b)/2)+1.02);
    beamAt(a,b,t,.092,.45,.18,edge);
    beamAt(a,b,t,.223,.28,.082,railStone);
    beamAt(a,b,t,.402,.143,.265,cap);
@@ -146,7 +147,7 @@ function buildCanal(){
    for(let i=1;i<pts.length;i++){
     const p=pts[i-1],q=pts[i],dx=q[0]-p[0],dz=q[1]-p[1];
     const bays=Math.ceil(Math.hypot(dx,dz)/3.1),ang=Math.atan2(-dz,dx);
-    addBarrier(...p,...q,.59);
+    addBarrier(...p,...q,.59,1.081);
     row(...p,...q,1+bays*8,(x,z,j)=>{
      if(j===0&&i>1)return;
      if(j%8)box(x,.59,z,.032,.566,.035,0x424843,ang,false);

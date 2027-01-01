@@ -7,11 +7,11 @@ function eastCourtyard(){
  pad(46.45,77.56,44.67,8.74,0x9fb095,.093);
  pad(46.45,91.03,44.67,8.68,0x9fb095,.093);
  for(const x of [27,37,53.14,64]){
-  forbid(x,74.84,.94,.81);
+  forbid(x,74.84,.94,.81,false,.12);
   batch('leaf1',x,.56,74.84,.96,.61,.8,0x708d68,x);
  }
  for(const x of [27,37,56,64]){
-  forbid(x,88.56,1.35,1.16);
+  forbid(x,88.56,1.35,1.16,false,.12);
   batch('leaf1',x,.64,88.56,1.28,.81,1.13,0x708d68,x);
   tree(x,92.2,4.6,1.44)
  }
@@ -24,12 +24,12 @@ function eastCourtyard(){
  const front=foot-count*tread,top=.103+count*rise;
  box(x,(top-.02)/2,(front+back)/2,half*2,top-.06,front-back,0xbeb7a9);
  pad(x,(front+back)/2,half*2+.036,front-back+.024,stone,top);
- addBarrier(x-half,back,x+half,back,.29);
+ addBarrier(x-half,back,x+half,back,.29,top);
  for(const s of [-1,1]){
   const edge=x+s*half,side=x+s*runHalf;
-  addBarrier(edge,back,edge,front,.29);
-  addBarrier(edge,front,side,front,.29);
-  addBarrier(side,front,side,foot,.27);
+  addBarrier(edge,back,edge,front,.29,top);
+  addBarrier(edge,front,side,front,.29,top);
+  for(let j=0;j<count;j++)addBarrier(side,foot-j*tread,side,foot-(j+1)*tread,.27,.103+(j+1)*rise);
   box((edge+side)/2,top-.1,front,(half-runHalf),.086,.041,trim)
  }
  for(let i=0;i<count;i++){
@@ -41,6 +41,7 @@ function eastCourtyard(){
  // 横廊中心与西翼穿堂中心对齐，柱脚避开三处转入口。
  pad(mid,z,width,4.74,0xbabab0,.103);
  box(mid,4.32,z,width,.32,4.12,0xd6d6cd);
+ forbid(mid,z,width,4.12,false,4.506,4.16);
  box(mid,4.491,z,width,.03,3.99,0xd7dcd9);
  for(const s of [-1,1]){
   const line=z+s*1.88;
@@ -48,6 +49,7 @@ function eastCourtyard(){
   box(mid,4.634,z+s*2.08,width,.052,.25,lip);
   box(mid,4.152,z+s*2.177,width,.057,.044,trim,0,false);
   box(mid,4.048,line,width,.233,.395,plaster);
+  forbid(mid,line,width,.395,false,4.16,3.931);
   for(const a of posts){
    box(a,2.02,line,.34,3.84,.34,0xd8d6c9);
    box(a,.304,line,.432,.414,.432,0xaca897);

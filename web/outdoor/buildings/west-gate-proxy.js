@@ -13,10 +13,10 @@
  for(const [x,lo,hi] of returns){
   box(x,.99,(lo+hi)/2,.39,2,hi-lo,plaster);
   box(x,2,(lo+hi)/2,.49,.11,hi-lo,stone);
-  addBarrier(x,lo,x,hi,.61)
+  addBarrier(x,lo,x,hi,.61,2.055)
  }
  box(-45.45,.98,wall[3],1.08,2.04,.38,plaster);
- addBarrier(wall[1],wall[3],returns[1][0],wall[3]);
+ addBarrier(wall[1],wall[3],returns[1][0],wall[3],.55,2.04);
  hip(-44.71,-9.1,2.85,6.43,10.19,.89,4.96,7.58,0x456866,.14);
  pavilion(-44.71,-9.25,3.42,3.17);
  hip(-46.26,9.39,2.85,3.17,11.63,1.03,.26,9.65,0x365d58,.13);
@@ -57,7 +57,7 @@
  for(const [lo,hi] of [[-5.81,-3.005],[3.02,4.46]]){
   const n=Math.ceil((hi-lo)/.16);
   for(let i=0;i<=n;i++)box(-46.8,.69,lo+i*(hi-lo)/n,.29,1.27,.049,slate);
-  forbid(-46.8,(lo+hi)/2,.412,hi-lo)
+  forbid(-46.8,(lo+hi)/2,.412,hi-lo,false,1.325)
  }
  // hip、pavilion 和牌面有独立网格，其余实例由 finishGeometry 登记。
  proxyMeshes.westgate.push(...scene.children.slice(first));
@@ -70,13 +70,13 @@
   for(let i=0;i<4;i++){
    const X=-41.15+.62*i;
    cyl(X,.48,s*4.24,.099,.882,slate);
-   cyl(X,.78,s*4.24,.101,.055,trim)
+   cyl(X,.78,s*4.24,.101,.055,trim);
+   forbid(X,s*4.24,.202,.202,false,.921)
   }
-  forbid(-40.22,4.24*s,2.06,.217)
  }
  // 低花台的深浅两行红叶、黄杨。圆剪灌木尽量不遮字。
  box(-48.27,.08,9.95,2.32,.226,8.68,0x878784);
- forbid(-48.27,9.95,2.32,8.68);
+ forbid(-48.27,9.95,2.32,8.68,false,.232);
  box(-48.27,.202,9.95,2.1,.059,8.46,0x615743);
  for(let j=0;j<15;j++){
   const z=6.02+j*.56;
@@ -91,7 +91,7 @@
  const bedX=-48.18;
  pad(bedX,-11.23,1.685,4.46,stone,.139);
  pad(bedX,-11.23,1.49,4.28,0x655b47,.163);
- forbid(bedX,-11.23,1.6,4.4);
+ forbid(bedX,-11.23,1.6,4.4,false,.163);
  row(bedX,-13.03,bedX,-9.43,7,(x,z,i)=>{
   const h=rnd(.196,.268),a=rnd(0,pi);
   batch('leaf'+i%4,x+.275,.377,z,.43,h,.411,0x54743d,a);

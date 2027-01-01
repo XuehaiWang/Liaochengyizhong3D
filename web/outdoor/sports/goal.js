@@ -3,9 +3,9 @@ function footballGoal(x,z,angle,large){
  const bar=local(x,z,angle),half=large?3.64:2.5,h=large?2.51:2.04,t=large?.14:.10;
  const depth=large?1.8:1.28,top=depth*.34,foot=.147;
  function pos(u,y,d){const [X,Z]=at(x,z,angle,u,d);return [X,y,Z]}
- function stop(u,d,w,l){
+ function stop(u,d,w,l,bottom){
   const [X,Z]=at(x,z,angle,u,d);
-  forbid(X,Z,large?l:w,large?w:l)
+  forbid(X,Z,large?l:w,large?w:l,false,h+t/2,bottom)
  }
  const n=large?17:1,len=(half*2+t)/n;
  for(let i=0;i<n;i++)bar((i-(n-1)/2)*len,h,0,len,t,t,i%2?ink:white);
@@ -20,6 +20,7 @@ function footballGoal(x,z,angle,large){
  bar(0,foot,depth,half*2+.09,.09,.09,white);
  bar(0,h,top,half*2,.028,.028,white);
  stop(0,(top+depth)/2,2*half,depth-top);
+ stop(0,top/2,2*half,top+t,h-t/2);
  // 顶面、背面和两侧网绳在同一列交汇。
  const cols=large?30:20,rows=large?10:8;
  for(let j=1;j<cols;j++){

@@ -1,3 +1,47 @@
+// 圆梦楼东翼、东庭西翼的首层穿堂。墙线沿用总图，灯槽、石脚和滴水线为示意。
+// 入口与吊顶在简模切换后仍然保留。碰撞只贴柱脚、楼板和灯具，不封住跨中。
+function passageLining(x,z,w,gap,soffit){
+ const edge=gap/2,warm=x<0;
+ const skirting=warm?0x9a8c7d:0x848f8b,stoneEdge=warm?0x776e66:0x596763;
+ box(x,soffit+.11,z,w+.48,.22,gap+.48,plaster);
+ forbid(x,z,w+.48,gap+.48,false,soffit+.22,soffit);
+ pad(x,z,w+2,gap,stone,.064);
+ for(const side of [-1,1]){
+  const face=z+side*edge,outer=x+side*w/2;
+  // 灰色石材墙脚在入口向下加深，墙根与收口条间保留细缝。
+  box(x,.34,face,w,.55,.163,skirting);
+  box(x,.124,face,w,.121,.18,stoneEdge);
+  box(x,.634,face,w,.031,.191,0xafa99b,0,false);
+  for(let k=-5;k<=5;k++)box(x+k*w/12,.389,face,.013,.447,.167,0x726d65,0,false);
+  // 沿墙收边和旧色踢脚，门槛石与外部铺装齐平。
+  box(x,.081,face-side*.168,w,.026,.174,stoneEdge,0,false);
+  box(x,.092,face-side*.269,w,.012,.033,skirting,0,false);
+  box(x,soffit-.085,face,w,.17,.23,0xc2bdb0,0,false);
+  box(x,soffit-.18,face,w,.022,.18,0x8f8c83,0,false);
+  box(outer,.077,z,.47,.024,gap-.45,skirting,0,false);
+  for(const inset of [-.208,.208])box(outer+inset,.09,z,.018,.006,gap-.46,stoneEdge,0,false);
+  for(const end of [-1,1]){
+   const a=x+end*w/2;
+   box(a,1.87,face,.43,3.74,.38,white);
+   box(a,.382,face,.476,.642,.432,0x908d81);
+   box(a,.144,face,.488,.16,.444,0x726d65);
+   box(a,.726,face,.493,.044,.453,0xb5b0a3);
+   box(a,soffit-.115,face,.487,.23,.421,0xd3d1c6);
+   forbid(a,face,.43,.38);
+   forbid(a,face,.493,.453,false,.748)
+  }
+  box(outer,soffit-.029,z,.129,.058,gap-.38,0xaaa798,0,false);
+  box(outer+side*.035,soffit-.063,z,.013,.01,gap-.42,0x655e55,0,false);
+  forbid(outer,z,.129,gap-.38,false,soffit,soffit-.068)
+ }
+ for(let j=-1;j<=1;j++){
+  const u=x+j*w/3;
+  box(u,soffit-.025,z,1.216,.052,.266,0x697674,0,false);
+  box(u,soffit-.066,z,1.137,.031,.184,0xe6e3ce,0,false);
+  forbid(u,z,1.216,.266,false,soffit,soffit-.082)
+ }
+}
+
 // 教学楼外壳和窗格。
 function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
  const skin=style===2?faceTile:style===1?cladding:white;
@@ -11,11 +55,10 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
    box(x,.41,a,w+.15,.74,wall+.12,trim);
    forbid(x,a,w,wall)
   }
-  approx(()=>{
-   box(x,floor-.1,z,w+.48,.22,passage+.48,plaster);
-   pad(x,z,w+2,passage,stone,.064);
-   for(let k of [-1,1])for(let s of [-1,1])box(x+s*w/2,1.87,z+k*passage/2,.43,3.74,.38,white)
-  })
+  const saved=showProxy;
+  showProxy=false;
+  approx(()=>passageLining(x,z,w,passage,floor-.21));
+  showProxy=saved;
  }else box(x,base+H/2,z,w,H,d,skin);
  if(!base&&!passage){
   forbid(x,z,w,d,true);

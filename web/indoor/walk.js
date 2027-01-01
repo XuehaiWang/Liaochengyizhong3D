@@ -3,6 +3,17 @@ function entranceEase(t){
  return t<=0?0:t>=1?1:t*t*(3-2*t)
 }
 
+// 以七级踏面的前缘和侧缘共同求高，走侧边时不会瞬间从地面升到平台。
+// 西、南门尺寸与 portal 对应，东门尺寸来自精模 east_porch。
+function porchHeight(run,offset,width,base=1.1){
+ const front=(5.5+.18-run)/.36,side=(width/2+.105+7*.16+.08-offset)/.16;
+ return base*Math.max(0,Math.min(1,front/7,side/7))
+}
+function eastPorchHeight(run,offset,base=1.1){
+ const front=(2.85+.047/2-run)/.256,side=(6.83/2-offset)/.085;
+ return Math.min(base,Math.max(0,base-1.046+(Math.min(front,side)+.5)*1.046/7))
+}
+
 class BuildingWalk{
  constructor(data){
   this.data=data;
@@ -31,30 +42,21 @@ class BuildingWalk{
   return this.data.rooms.find(([i,a,b,side])=>i===this.floor(h)&&x>=a&&x<b&&side===(z<n?'N':'S'))?.[4]||'unknown'
  }
  // 返回 null 表示走室外逻辑，-1 表示撞墙。楼梯间用相邻踏步的连续包络，避免视点上下抖动。
- height(x,z,h,kit){
+ height(x,z,h,kit,feet=h){
   const {base,level,size:[w,d],hall:[north,south],stair}=this.data;
   const margin=.18,mid=(north+south)/2;
   const side=Math.abs(z-mid)<.82,front=Math.abs(x-w/2)<1.42;
   if(x<0||x>w||z<0||z>d){
-   let approach=null;
-   if(side&&x<0&&x>=-5.72)approach=[-x,5.65,2.32];
-   // 东门以 shell.py 中 east_porch 的七级踏面中点连接成缓坡。
-   // 每级退 0.256 米，两侧各收窄 0.085 米。平台两边可上楼，进门只走门洞。
+   let t=null;
+   if(side&&x<0&&x>=-5.72)t=porchHeight(-x,0,8.2,base);
+   if(front&&z>d&&z<=d+5.72)t=porchHeight(z-d,0,12.49,base);
    if(x>w&&x<=w+3.10){
-    const offset=Math.abs(z-mid),run=x-w,n=(2.85+.047/2-run)/.256;
-    const half=6.83/2-.085*Math.min(6,Math.max(0,n));
-    if(offset<=half-margin){
-     if(run<.168+margin&&offset>.85-margin)return -1;
-     const t=Math.min(base,Math.max(0,base-1.046+(n+.5)*1.046/7));
-     return Math.abs(t-h)>.28?-1:t
-    }
-    if(n>=0&&offset<half+margin)return -1
+    const offset=Math.abs(z-mid),run=x-w;
+    if(run<.168+margin&&offset>.85-margin&&offset<3.4)return -1;
+    // 外沿和壁柱由室外碰撞接管，门框以内只开放真实的门洞。
+    if(offset<=2.65)t=eastPorchHeight(run,offset,base)
    }
-   if(front&&z>d&&z<=d+5.72)approach=[z-d,5.65,2.32];
-   if(approach){
-    const [run,dist,span]=approach,t=base*Math.min(1,Math.max(0,(dist-run)/span));
-    return Math.abs(t-h)>.28?-1:t
-   }
+   if(t!==null)return h>base+.28||t>feet+.28?-1:t;
    if(x>-.24&&x<w+.24&&z>-.24&&z<d+.24)return -1;
    return null
   }

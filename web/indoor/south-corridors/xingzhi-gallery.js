@@ -61,6 +61,11 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
   const start=y>soffit&&y<deck?edge:west;
   const mid=(start+eastEnd)/2,length=eastEnd-start;
   box(mid,y,south+1.025,length+.028,.352,2.146,plaster);
+  if(i===1){
+   // 首层柱间直通小路。楼板和外沿过梁只在抬头跳起时限高。
+   forbid(mid,south+1.025,length+.028,2.146,false,y+.176,y-.176);
+   forbid(mid,z+.096,length+.083,.456,false,y+.101,y-.385)
+  }
   box(mid,y-.142,z+.096,length+.083,.486,.456,white);
   box(mid,y+.103,z+.327,length+.105,.083,.089,trim,0,false);
   if(i===levels)continue;

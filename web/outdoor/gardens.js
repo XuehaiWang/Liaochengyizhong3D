@@ -25,7 +25,7 @@ function southGarden(){
   const z=(a+b)/2;
   box(treeX,.087,z,1.21,.169,b-a,plaster);
   pad(treeX,z,.995,b-a-.214,grass,.181);
-  forbid(treeX,z,1.21,b-a)
+  forbid(treeX,z,1.21,b-a,false,.181)
  }
  box(axis,.095,center,3.96,.19,27.98,0xb2a389);
  pad(axis,center,4,28,0xd2cec3,.21);
@@ -34,19 +34,41 @@ function southGarden(){
   row(x,102.45,x,128.95,9,(X,Z)=>{
    woodPost(X,Z,3.12);
    beam([X,2.61,Z],[X-side*.57,3.197,Z],.059,timber);
-   if(side===1)box(axis,3.136,Z,2.71,.145,.17,timber)
+   if(side===1){
+    box(axis,3.136,Z,2.71,.145,.17,timber);
+    forbid(axis,Z,2.71,.17,false,3.209,3.063)
+   }
   });
-  box(x,3.24,center,.21,.31,27.64,timber)
+  box(x,3.24,center,.21,.31,27.64,timber);
+  forbid(x,center,.21,27.64,false,3.395,3.085)
  }
+ // 檩条间距小于头宽，跳起时按下缘连续限高。
+ forbid(axis,center,half*2,run*2,false,3.59,3.39);
  row(axis,center-run+.06,axis,center+run-.06,57,(x,z)=>box(x,3.49,z,half*2,.2,.117,woodTop));
 
  pad(-13,116.6,16.6,4.69,stone,.205);
  for(let s of [-1,1]){
   let z=116.6+s*5.85;
-  for(let k of [-1,1])box(-14,1.47,z+2.9*k,.49,2.85,.68,white);
+  for(let k of [-1,1]){
+   const t=z+2.9*k;
+   box(-14,1.47,t,.49,2.85,.68,white);
+   forbid(-14,t,.49,.68,false,2.895);
+   box(-14,.244,t,.54,.337,.717,0x9e9d91);
+   box(-14,.418,t,.56,.052,.734,0xb5b1a3)
+  }
   box(-14,2.53,z,.48,.77,5.88,white);box(-14,.52,z,.48,.85,5.88,white);
-  box(-14,2.99,z,.64,.15,6.39,trim);forbid(-14,z,.45,6.32)
+  box(-14,2.99,z,.64,.15,6.39,trim);
+  forbid(-14,z,.48,5.88,false,.945);
+  forbid(-14,z,.48,5.88,false,3.065,2.145);
+  for(const side of [-1,1]){
+   box(-14+side*.241,.221,z,.015,.162,5.2,0xb7b6a7,0,false);
+   box(-14+side*.248,.931,z,.064,.037,5.17,0xb2afa2,0,false)
+  }
  }
- for(let x of [-14.76,-13.24])box(x,2.99,116.6,.2,.21,6.97,timber);
+ for(let x of [-14.76,-13.24]){
+  box(x,2.99,116.6,.2,.21,6.97,timber);
+  forbid(x,116.6,.2,6.97,false,3.095,2.885)
+ }
+ forbid(-14,116.6,2.58,6.13,false,3.24,3.10);
  row(-14,113.6,-14,119.6,16,(x,z)=>box(x,3.17,z,2.58,.14,.13,woodTop))
 }

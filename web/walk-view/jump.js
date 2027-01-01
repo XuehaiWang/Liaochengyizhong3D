@@ -28,8 +28,9 @@ const walkJump=(()=>{
   const ground=Zhu.floorY();
   y+=velocity*dt-.5*gravity*dt*dt;
   velocity-=gravity*dt;
-  if(Zhu.inView()&&y>ground+.94){
-   y=ground+.94;velocity=Math.min(0,velocity)
+  const limit=Math.max(ground,Zhu.ceilingY()-walkBody.height);
+  if(y>limit){
+   y=limit;velocity=Math.min(0,velocity)
   }
   if(y<=ground&&velocity<=0)reset();
   changed=true

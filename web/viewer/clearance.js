@@ -1,0 +1,48 @@
+// 室外碰撞以竖直圆柱近似身体，单位为米。平地、可踩的顶面及头顶的底面分别判定。
+const walkBody={radius:.20,height:1.78,step:.24,drop:.26};
+const campusClearance=(()=>{
+ // 按八米网格筛选，避免每个移动分步和镜头探针都扫描全校。
+ const cells=new Map(),key=(a,b)=>a*1024+b,cell=x=>Math.floor(x/8);
+ let boxes=-1,lines=-1,trees=-1;
+ function index(a,b,c,d,item){
+  for(let i=cell(a);i<=cell(c);i++)for(let j=cell(b);j<=cell(d);j++){
+   const k=key(i,j);
+   if(!cells.has(k))cells.set(k,[]);
+   cells.get(k).push(item)
+  }
+ }
+ function rebuild(){
+  cells.clear();
+  for(const [a,b,c,d,top,bottom] of blocks)
+   index(a-.35,b-.35,c+.35,d+.35,{a,b,c,d,top,bottom});
+  for(const f of fenceSegments)index(f.left,f.north,f.right,f.south,f);
+  for(const [x,z,r] of trunks)index(x-r,z-r,x+r,z+r,{x,z,r,top:Infinity,bottom:-Infinity});
+  boxes=blocks.length;lines=fenceSegments.length;trees=trunks.length
+ }
+ function touches(p,x,z,radius){
+  if(p.a!==undefined){
+   const dx=x-clamp(x,p.a,p.c),dz=z-clamp(z,p.b,p.d);
+   return dx*dx+dz*dz<radius*radius
+  }
+  const dx=x-p.x,dz=z-p.z;
+  if(!p.inv)return dx*dx+dz*dz<p.r*p.r;
+  const t=clamp((dx*p.dx+dz*p.dz)*p.inv,0,1);
+  // 旧线段半径已含落点余量，窄边也要留出玩家半径。
+  const r=Math.max(radius,p.r-.35+radius);
+  return (dx-t*p.dx)**2+(dz-t*p.dz)**2<r*r
+ }
+ return function(x,z,feet,step=0,radius=walkBody.radius,height=walkBody.height){
+  if(!inside(x,z,platform)&&!inside(x,z,pathOnBridge)&&!inside(x,z,westLanding))return null;
+  if(boxes!==blocks.length||lines!==fenceSegments.length||trees!==trunks.length)rebuild();
+  let top=-Infinity,ceiling=Infinity;
+  const list=cells.get(key(cell(x),cell(z)));
+  if(list)for(const p of list){
+   if(!touches(p,x,z,radius))continue;
+   if(p.top<=feet+step+.0001)top=Math.max(top,p.top);
+   else if(p.bottom>=feet+height-.0001)ceiling=Math.min(ceiling,p.bottom);
+   else return null
+  }
+  if(top+height>ceiling+.0001)return null;
+  return {top,ceiling}
+ }
+})();

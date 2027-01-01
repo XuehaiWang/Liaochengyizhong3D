@@ -43,6 +43,18 @@ function gymAnnex(){
  const count=21,run=.356,rise=(deck-grade)/count,rest=1.08;
  const foot=start-(count-1)*run-rest,stairWidth=2.86,railDepth=stairWidth-.075;
  const railX=edge-railDepth;
+ // 两段踏步共用中间休息平台，长踏面的中段不再继续抬高脚底。
+ const mid=edge-stairWidth/2,low=z+foot-run/2,pause=low+11*run,resume=pause+rest-run;
+ gymFlights.push(
+  {x:mid,width:stairWidth,start:low,end:resume,low:grade,high:grade+11*rise,flat:rest-run},
+  {x:mid,width:stairWidth,start:resume,end:z+start,low:grade+11*rise,high:deck,flat:run/2}
+ );
+ // 西侧挑台可从一层走过。上层转身时由栏杆和真实的门扇约束。
+ forbid(edge-depth/2,z+door,depth,len,false,deck,deck-.26);
+ forbid(edge-depth/2,z+door,depth,len,false,6.85,6.59);
+ forbid(edge-.13,z+door,.26,4.21);
+ forbid(railX,z+door,.082,len,false,deck+.961,deck);
+ forbid(edge-railDepth/2,z+end,railDepth,.082,false,deck+.961,deck);
  let cursor=foot;
  for(let j=0;j<count;j++){
   const l=j===10?rest:run,u=cursor+l/2,h=(j+1)*rise;
@@ -55,6 +67,7 @@ function gymAnnex(){
    const next=j===10?post:post+rise;
    beam([railX,post+offset,z+cursor],[railX,next+offset,z+cursor+l],.041,rail)
   }
+  forbid(railX,z+u,.082,l,false,post+.041);
   cursor+=l
  }
  for(const h of [.53,.92]){
@@ -63,5 +76,4 @@ function gymAnnex(){
  }
  for(let j=0;j<=9;j++)b(start+j*len/9,deck+.46,railDepth,.058,.92,.063,rail);
  for(let j=1;j<=4;j++)b(end,deck+.46,railDepth*(1-j/4),.058,.92,.063,rail);
- forbid(edge-stairWidth/2,z+(foot+start)/2,stairWidth+.078,start-foot)
 }

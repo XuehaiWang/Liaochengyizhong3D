@@ -3,7 +3,7 @@ function facadeStrokes(){
  // 校名墙的灰砖由材质按米制勾缝
  for(let s of [-1,1]){
   for(let j=0;j<=10;j++)box(-38+.176*j,.58,4.53*s,.074,1.08,.31,0xc4cdca);
-  box(-37.1,1.13,4.53*s,2.06,.081,.41,slate);forbid(-37.1,4.53*s,2.06,.41)
+  box(-37.1,1.13,4.53*s,2.06,.081,.41,slate);forbid(-37.1,4.53*s,2.06,.41,false,1.171)
  }
  // 街道树下的绿篱与路缘
  for(let s of [-1,1])for(let [a,b] of [[10,19],[24,33],[35,39],[48,52],[86,93],[117,126]]){
@@ -24,7 +24,7 @@ function facadeStrokes(){
    // 园路北口的矮柱落在曲径边线上，沿原铺地向南挪到路侧。
    const z=station===14&&s<0?15.08:station;
    if(z===89&&s<0)continue;
-   let x=s*7.84;forbid(x,z,.66,.73);
+   let x=s*7.84;forbid(x,z,.66,.73,false,1.15);
    box(x,.49,z,.58,.95,.64,0xb3c2bc);box(x,.89,z,.63,.22,.68,slate);box(x,1.07,z,.66,.16,.73,white)
   }
  }
@@ -59,12 +59,14 @@ function facadeStrokes(){
  const x=110.2,a=149,b=230.61;
  for(let i=0;i<12;i++){
   const z=mix(a,b,i/11);
-  cyl(x,1.81,z,.057,3.6,slate);
+  cyl(x,1.81,z,.057,3.6,slate);forbid(x,z,.114,.114,false,3.632);
   cyl(x,.078,z,.137,.135,slate);
   cyl(x,3.61,z,.067,.044,trim);
   for(const y of [1.4,3.48])cyl(x,y,z,.074,.132,slate)
  }
- forbid(x,(a+b)/2,.114,b-a);
- for(const y of [1.4,3.48])strip(x,a,x,b,.065,.083,y,trim);
+ for(const y of [1.4,3.48]){
+  strip(x,a,x,b,.065,.083,y,trim);
+  forbid(x,(a+b)/2,.065,b-a,false,y+.0415,y-.0415)
+ }
 }
 facadeStrokes();

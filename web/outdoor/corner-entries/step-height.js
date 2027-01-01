@@ -1,7 +1,17 @@
 /* 栋梁大道北望南。两座入口分别绕东北、西北角展开，校方近照见 docs/evidence/avenue.md。
    本地 u 从靠街墙向楼身内侧递增，l 从北墙向南递增。外挑和门扇尺寸按图估算。 */
-const entrySteps=[],porchSteps=[];
+const entrySteps=[],porchSteps=[],gymFlights=[];
+// 体育馆北梯及附楼外梯都朝南上行。沿踏面中心插值，挑台上、下两层交给楼板碰撞。
+function gymOuterStepHeight(x,z){
+ for(const f of gymFlights){
+  if(Math.abs(x-f.x)<=f.width/2&&z>=f.start&&z<f.end)
+   return mix(f.low,f.high,clamp((z-f.start)/(f.end-f.start-f.flat),0,1))
+ }
+ return null
+}
 function cornerStepHeight(x,z){
+ const gym=gymOuterStepHeight(x,z);
+ if(gym!==null)return gym;
  if(z>149){
   const height=stadiumHeightAt(x,z);
   if(height!==null)return height
@@ -25,10 +35,19 @@ function cornerStepHeight(x,z){
   const inset=Math.min(u-e.left+.86,l-e.top+.86,e.right+.16-u,e.back+.16-l);
   if(inset>0)return Math.min(.473,inset*.535)
  }
+ if(eastPorchReady){
+  const [a,b]=visitorEntries.buildEast;
+  if(x>=a&&x<=a+3.10&&Math.abs(z-b)<=3.5)return eastPorchHeight(x-a,Math.abs(z-b))
+ }
  // 办公楼、逸夫楼和行知楼三面退台。侧向登阶也按边缘逐渐抬高视角。
  for(const p of porchSteps){
   const u=p.turned?z-p.z:x-p.x,v=p.turned?p.x-x:z-p.z;
   if(v<0||v>p.run+.17)continue;
+  if(p.cap){
+   const h=porchHeight(v,Math.abs(u),p.width);
+   if(h>0)return h;
+   continue
+  }
   const along=(p.run+.17-v)/1.08,side=(p.width*.5+.105-Math.abs(u))/.48;
   if(side>0)return .47*Math.min(1,along,side)
  }

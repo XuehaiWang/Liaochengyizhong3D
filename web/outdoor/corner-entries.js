@@ -14,12 +14,14 @@ function cornerEntry(x,z,side,name){
  // 门罩只包住门外两条边，保留厅内吊顶和二层地面。
  for(const [u,l,span,run] of [[(left+right)/2,top/2,w,-top],[left/2,back/2,-left,back]]){
   b(u,3.94,l,span,.91,run,board);
-  b(u,3.482,l,span-.012,.058,run-.012,0xdedacf)
+  b(u,3.482,l,span-.012,.058,run-.012,0xdedacf);
+  forbid(x+side*u,z+l,span,run,false,4.395,3.453)
  }
  // 朝北一侧的金属栏，以及圆梦楼门边的红柜。柜内物品看不清。
  for(const y of [1.003,1.49])b(right-.097,y,top/2,.052,.052,-top,0x3d4440);
  for(let i=0;i<=14;i++)b(right-.097,1.16,top*i/14,.028,.657,.028,0x3d4440);
- forbid(x+side*(right-.097),z+top/2,.1,-top);
+ // 栏顶低于雨篷，可从北侧越过。立柱与红柜各有独立边界。
+ forbid(x+side*(right-.097),z+top/2,.052,-top,false,1.516);
  if(side<0){
   const u=7.266;
   b(u,1.125,-.778,.9,1.2,.488,0x82292a);
@@ -31,7 +33,7 @@ function cornerEntry(x,z,side,name){
    b(a,1.113,-1.063,.24,.046,.017,0x813732);
    b(u+k*.049,1.17,-1.087,.024,.188,.045,aluminium)
   }
-  forbid(x+side*u,z-.778,.9,.511)
+  forbid(x+side*u,z-.778,.942,.513,false,1.768)
  }
  for(let k=0;k<8;k++){
   const u=left+.75+1.33*k,l=top+.65+1.32*k;
@@ -91,5 +93,8 @@ function cornerEntry(x,z,side,name){
  // 追梦楼街侧题字末尾有遮挡，待有清晰照片再刻字。
  ao(x+side*2,z+1.5,14,14,.534);
  // 默认室外碰撞保留，楼内模型加载后由 WingWalk 在两个门洞内接管。
- forbid(x+side*3.48,z,8.22,1.34);forbid(x,z+3.45,1.34,8.22)
+ forbid(x+side*3.69,z-.255,8.45,.51);
+ forbid(x-.255*side,z+3.69,.51,8.45);
+ forbid(x+side*3.67,z-.589,5.83,.21);
+ forbid(x-.589*side,z+3.67,.21,5.83)
 }

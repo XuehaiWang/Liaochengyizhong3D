@@ -22,6 +22,10 @@ function basketballHoop(x,z,s){
  }
  chain(ring,.035,.04,3.05,orange,true,false);
  showProxy=saved;
- forbid(x,post,.62,.7);
+ // 低座、护套和悬空篮板分开，篮下净空供步行。
+ forbid(x,post,.62,.7,false,.382);
+ forbid(x,post,.31,.356,false,3.05);
+ forbid(x,board,1.84,.10,false,4.04,2.91);
+ forbid(x,rim,.48,.48,false,hoopHardware.height+.014,hoopHardware.height-.435);
  return rim
 }

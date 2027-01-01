@@ -16,3 +16,6 @@ import './outdoor/water.mjs';
 import './outdoor/chase-lane.mjs';
 import './outdoor/build-lane.mjs';
 import './outdoor/courts.mjs';
+import './outdoor/sports-gaps.mjs';
+import './outdoor/garden-gaps.mjs';
+import './outdoor/portico-gaps.mjs';

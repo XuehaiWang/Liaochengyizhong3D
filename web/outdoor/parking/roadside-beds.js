@@ -6,11 +6,14 @@ function roadsideBeds({east,treeX,half,beds},R){
   // 石材包边，池内留出树根周围的土圈。树冠位置与小地图上的种植范围相同。
   box(treeX,.094,mid,w-.054,.188,len-.054,0xaaa99f,0,false);
   pad(treeX,mid,w-.32,len-.32,0x9fb095,.194);
-  forbid(treeX,mid,w,len);
+  // 沿石、草面分开落脚，树干继续由行道树各自阻挡。
+  forbid(treeX,mid,w,len,false,.194);
   const n=Math.round(len/1.22);
   for(const s of [-1,1]){
    for(let j=0;j<n;j++)box(treeX+s*(half-.083),.184,l+(j+.5)*len/n,.166,.109,len/n-.014,j%3?edge:0xbebcb0,0,false);
-   box(treeX,.184,mid+s*(len-.165)/2,w-.354,.109,.165,edge,0,false)
+   box(treeX,.184,mid+s*(len-.165)/2,w-.354,.109,.165,edge,0,false);
+   forbid(treeX+s*(half-.083),mid,.166,len,false,.2385);
+   forbid(treeX,mid+s*(len-.165)/2,w-.354,.165,false,.2385)
   }
   const stems=trunks.filter(([x,z])=>x>west&&x<right&&z>l&&z<r);
   for(const [x,z] of stems){

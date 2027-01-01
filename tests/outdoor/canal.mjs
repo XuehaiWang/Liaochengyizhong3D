@@ -14,7 +14,7 @@ test('沿运河道路到桥西头再回校，桥栏及斜墙从两侧都不可�
   }
   for (const x of [-53,-42]) {
     setWalk(x,27);move(x===-53?11:-11,0);
-    assert.ok(Math.abs(pos.x+47.4)>.53&&(pos.x+47.4)*(x+47.4)>0);
+    assert.ok(Math.abs(pos.x+47.4)/Math.hypot(1,.4)>=.2+.2-1e-6&&(pos.x+47.4)*(x+47.4)>0);
   }
   const spot=safeSpot(-47.4,27);
   assert.ok(spot && allowed(...spot) && Math.hypot(spot[0]+47.4,spot[1]-27)>.54);

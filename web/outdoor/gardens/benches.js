@@ -7,7 +7,9 @@ function gardenBench(x,z,X,Z,out,rail=timber,seat=woodTop){
   b(span*t,.556,0,.098,.099,.42,rail);
   b(span*t,.869,out*.197,.075,.585,.061,rail)
  }
- // 直廊用整框。弧廊的斜座分段设阻挡，避免方形包围盒侵入弧形步道。
- if(x===X)forbid(x,(z+Z)/2,.44,span);
- else row(x,z,X,Z,Math.ceil(span/.42)+1,(u,v)=>forbid(u,v,.22,.22))
+ // 按柱间方向分开坐面与椅背。弧廊不用多个小方框，避免挤占过道。
+ const straight=x===X,back=out*(straight?.183:.147);
+ const u=back*(z-Z)/span,v=back*(X-x)/span;
+ addBarrier(x,z,X,Z,straight?.598:.57,straight?.7:.682);
+ addBarrier(x+u,z+v,X+u,Z+v,.39,straight?1.15:1.162)
 }

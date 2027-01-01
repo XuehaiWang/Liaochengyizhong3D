@@ -16,6 +16,11 @@ function riversideShelter(){
  }
  for(const side of [-1,1]){
   const u=side*half,X=x+u,h=edgeY(u),n=head(u);
+  // 西北角有斜切，按坡形收短每一带的北端，屋檐下留出净空。
+  for(let j=0;j<4;j++){
+   const width=half/4,offset=side*width*(j+.5),begin=head(offset);
+   forbid(x+offset,(begin+south)/2,width,south-begin,false,edgeY(offset),edgeY(offset)-.087)
+  }
   const A=[x,ridge,north],B=[X,h,n],C=[X,h,south],D=[x,ridge,south];
   const [a,b,c,d]=[A,B,C,D].map(([U,H,Z])=>[U,H-.087,Z]);
   if(side<0){quad(A,B,C,D);quad(a,d,c,b)}else{quad(A,D,C,B);quad(a,b,c,d)}
@@ -31,7 +36,8 @@ function riversideShelter(){
    cyl(P,(.054+top)/2,z,.074,top-.054,plaster);
    cyl(P,.208,z,.143,.312,0xbab7af);cyl(P,.372,z,.136,.056,cap);
    cyl(P,top-.04,z,.126,.129,white);
-   forbid(P,z,.29,.29);
+   forbid(P,z,.286,.286,false,.4);
+   forbid(P,z,.148,.148,false,top);
    const point=(v,offset)=>[x+side*v,edgeY(v)+offset,z+(head(side*v)-head(U))*(i===0?1:0)];
    member(point(0,-.138),point(half,-.138),.116,.142,frame);
    member([P,seat-.61,z],point(inset-.66,-.175),.076,.076,plaster);
@@ -57,7 +63,7 @@ function riversideShelter(){
   const len=b-a,z=(a+b)/2;
   box(hedgeX,.096,z,1.39,.19,len,trim);
   pad(hedgeX,z,1.17,len-.24,grass,.206);
-  forbid(hedgeX,z,1.39,len);
+  forbid(hedgeX,z,1.39,len,false,.206);
   row(hedgeX,a+.61,hedgeX,b-.61,Math.ceil(len/.83),(p,q,j)=>{
    batch('leaf'+j%4,p,.49,q,.414,.26+.13*random(),.54,j%2?0x7c945a:0x91a578,random()*.18)
   })

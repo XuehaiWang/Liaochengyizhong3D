@@ -5,7 +5,11 @@ function highlight(on){
   m.emissive?.set(on?0xae5c10:m.userData.baseEmissive)
  }
 }
-function forbid(x,z,w,d,map=false){blocks.push([x-w/2,z-d/2,x+w/2,z+d/2]);if(map)footprints.push([x,z,w,d,provisional])}
+// 立面占地与地图轮廓分开。top / bottom 是米制世界高度，可叠放台基、横梁和屋面。
+function forbid(x,z,w,d,map=false,top=Infinity,bottom=-Infinity){
+ blocks.push([x-w/2,z-d/2,x+w/2,z+d/2,top,bottom]);
+ if(map)footprints.push([x,z,w,d,provisional])
+}
 function approx(fn){provisional=true;fn();provisional=false}
 function areaRoad(x,z,w,d){pad(x,z,w,d,road,.042);mapRoads.push([x,z,w,d])}
 function row(x,z,X,Z,n,cb){for(let j=0;j<n;j++)cb(mix(x,X,n===1?.5:j/(n-1)),mix(z,Z,n===1?.5:j/(n-1)),j)}

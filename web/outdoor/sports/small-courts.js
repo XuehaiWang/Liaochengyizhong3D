@@ -19,10 +19,11 @@ function buildSmallCourts({pitch,outline}){
    const pt=(u,y,v=0)=>across?[x-v,y,z+u]:[x+u,y,z+v];
    const bar=(u,y,v,w,h,d,c,cast=true)=>box(...pt(u,y,v),w,h,d,c,across?-pi/2:0,cast);
    const postColor=0x346160,iron=0x444d4a,tape=0xeee8db;
-   const span=(post+.115)*2;
-   forbid(x,z,across?.23:span,across?span:.23);
+   const span=post*2;
+   forbid(x,z,across?.045:span,across?span:.045,false,top+.035,top-drop-.1);
    for(const s of [-1,1]){
     const u=s*post;
+    forbid(x+(across?0:u),z+(across?u:0),.23,.23,false,2.45);
     const cylinder=(y,r,h,c)=>cyl(...pt(u,y),r,h,c);
     cylinder(.085,.115,.044,iron);
     cylinder(.159,.087,.116,slate);

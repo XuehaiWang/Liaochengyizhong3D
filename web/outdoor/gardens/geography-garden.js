@@ -30,11 +30,13 @@ function geographyGarden(){
   const a=mix(a0,a1,i/7),inner=loc(a,ri),outer=loc(a,ro);
   for(const p of [inner,outer]){woodPost(...p,2.74,.105,aged,board,0xaca897);ao(...p,1.49,1.49,.23)}
   strip(...inner,...outer,.155,.139,2.773,aged);
+  addBarrier(...inner,...outer,.4275,2.843,2.703);
   if(i<7&&i!==2&&i!==5)gardenBench(...outer,...loc(a+(a1-a0)/7,ro),-1,aged,board)
  }
  for(let r of [ri,ro]){
   const pts=Array.from({length:49},(_,i)=>loc(mix(a0,a1,i/48),r));
-  chain(pts,.18,.26,2.94,aged)
+  chain(pts,.18,.26,2.94,aged);
+  for(let i=0;i<pts.length-1;i+=3)addBarrier(...pts[i],...pts[i+3],.44,3.07,2.81)
  }
  for(let j=0;j<=49;j++){
   let a=mix(a0-.03,a1+.03,j/49);
@@ -42,7 +44,7 @@ function geographyGarden(){
  }
  for(let [dx,dz,h,r] of northPlan.grove.stones){
   proxyMeshes.north.push(crag(cx+dx,cz+dz,h,r,0x535d5a));
-  forbid(cx+dx,cz+dz,1.53*r,1.53*r)
+  forbid(cx+dx,cz+dz,1.53*r,1.53*r,false,.15+h)
  }
  for(let j=0;j<19;j++){
   let a=j*2.4,[x,z]=loc(a,rnd(1.6,3.49));
@@ -58,15 +60,27 @@ function geographyGarden(){
   ao(px+dx,pz+dz,1.74,1.74,.361)
  }
  box(px,.25,pz,4.03,.21,4.03,stone);box(px,3.19,pz,3.81,.28,3.81,aged);
+ forbid(px,pz,3.81,3.81,false,3.33,3.05);
+ for(const side of [-1,1]){
+  forbid(px+side*1.5,pz,.185,3.56,false,3.06,2.89);
+  forbid(px,pz+side*1.5,3.56,.185,false,3.06,2.89)
+ }
  hip(px,pz,3.31,4.82,4.82,1.31,.13,.13,0xce7862,.05);
  for(let x of [-16.6,-22.5]){
   pad(x,41.55,2.14,1.95,slate,.24);pad(x,41.55,1.7,1.51,grass,.25);
   batch('leaf0',x,.65,41.55,.71,.7,.73,0x8da781);
  }
- forbid(-33,22.2,.32,7.02);
+ // 景墙有上下两道实墙，柱间只留下照片上的窄窗。
  for(let z of [18.9,22.2,25.5]){
   box(-33,1.15,z,.32,2.2,.42,white);box(-33,2.36,z,.5,.18,.69,stone);
-  if(z<25){box(-33,.53,z+1.65,.31,.84,3.3,white);box(-33,2.05,z+1.65,.31,.64,3.3,white)}
+  forbid(-33,z,.32,.42,false,2.45);
+  if(z<25){
+   box(-33,.53,z+1.65,.31,.84,3.3,white);box(-33,2.05,z+1.65,.31,.64,3.3,white);
+   forbid(-33,z+1.65,.31,3.3,false,.95);
+   forbid(-33,z+1.65,.31,3.3,false,2.37,1.73);
+   box(-33,.95,z+1.65,.384,.045,2.88,0xb8b7aa);
+   box(-33,.266,z+1.65,.336,.28,2.88,0xb9b5a9,0,false)
+  }
  }
  // 地球仪圆台、子午圈与球轴。轴倾角和底座分层按示意处理。
  ao(X,Z,5.3,5.3,.192);
@@ -118,6 +132,6 @@ function geographyGarden(){
  ring.position.copy(globe.position);ring.quaternion.copy(globe.quaternion);
  const pole=y=>v(0,y,0).applyQuaternion(globe.quaternion).add(globe.position).toArray();
  for(let side of [-1,1])beam(pole(.818*side),pole(.974*side),.054,slate);
- forbid(X,Z,1.62,1.62);
+ forbid(X,Z,1.62,1.62,false,2.71);
  for(let z of [18,35,44.2])bench(-9.43,z,east)
 }

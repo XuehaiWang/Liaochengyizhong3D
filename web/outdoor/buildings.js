@@ -17,6 +17,7 @@ portal(...visitorEntries.buildSouth,0,'筑梦楼',12.49,1);
 teachingCourts();
 for(let x of [19.62,70.4]){
  box(x,2.67,121.63,15.35,.31,4.62,0xb9cbc9);
+ forbid(x,121.63,15.35,4.62,false,2.876,2.515);
  for(let j=-7;j<=7;j+=3.5)for(let k of [-1,1]){
   const z=121.6+k*1.85;
   cyl(x+j,1.34,z,.068,2.69,white);forbid(x+j,z,.136,.136)

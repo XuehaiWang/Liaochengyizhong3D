@@ -2,6 +2,9 @@
 function courtShelter({x,z,w,d,columns,rows}){
  const top=3.46,front=z-d/2,back=z+d/2,steel=0x48595e,rail=0x65757a,zinc=0xb0b7b7;
  const halves=[-1,1];
+ forbid(x,z,w,d,false,top+.043,top-.023);
+ for(const a of columns)forbid(a,z,.208,d,false,top,3.115);
+ for(const b of rows)forbid(x,b,w,.162,false,top,3.116);
  const post=(a,b,s,t)=>{
   const at=(h,r,l,c)=>cyl(a,h,b,r,l,c);
   at(1.82,.099,2.91,0xd8d6c9);

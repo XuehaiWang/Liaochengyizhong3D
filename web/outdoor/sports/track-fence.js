@@ -11,7 +11,7 @@ function buildTrackFence(outer){
   let start=hoops.z-hoops.depth/2+1.18;
   function segment(a,b){
    const n=Math.ceil((b-a)/2.94),span=(b-a)/n;
-   forbid(x,(a+b)/2,.22,b-a+.22);
+   forbid(x,(a+b)/2,.22,b-a+.22,false,high+.063);
    for(const y of [low,high])box(x,y,(a+b)/2,.052,.055,b-a,rail);
    for(let i=0;i<=n;i++){
     const t=a+i*span;

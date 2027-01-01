@@ -2,7 +2,7 @@
 const Zhu=(()=>{
  const {names,routes,classrooms,roomName}=indoorTourRoutes();
  const buildings={},failed=new Set();
- const tour={current:null,foot:0,kit:false,lecture:false,seat:null};
+ const tour={current:null,foot:0,surface:null,kit:false,lecture:false,seat:null};
  let pending,entry;
  const inView=()=>mode==='walk'&&!!tour.current&&tour.foot>.04;
  const planControls=indoorFloorPlan(tour,inView,land);
@@ -10,7 +10,7 @@ const Zhu=(()=>{
  function reset(){
   walkJump.reset();
   indoorNotice();
-  tour.current=null;tour.foot=0;tour.kit=false;tour.lecture=false;tour.seat=null;pending=null
+  tour.current=null;tour.foot=0;tour.surface=null;tour.kit=false;tour.lecture=false;tour.seat=null;pending=null
  }
  function setKit(value){
   if(!tour.current)return;
@@ -33,7 +33,7 @@ const Zhu=(()=>{
   walkJump.reset();
   pending=null;switchList(false);stopInput();closeMenus();animated=null;
   tour.seat=seated;lens=seated?1:0;leavingShot=false;selected=seated?deskLens:-1;study=null;atHome=false;mode='walk';
-  tour.current=b;tour.foot=h;tour.kit=fit;
+  tour.current=b;tour.foot=h;tour.surface=null;tour.kit=fit;
   pos.set(b.ox+x,h+1.64,b.oz+z);
   camPitch=pitch;camYaw=yaw;ui();paintPlan()
  }
@@ -67,7 +67,11 @@ const Zhu=(()=>{
   if(!moveIndoors(tour,buildings,x,z))return;
   if(before!==inView()){indoorNotice();ui()}
  }
- function cameraReach(dx,dz){return indoorCameraReach(tour,dx,dz)}
+ function cameraReach(dx,dz,base,rise){return indoorCameraReach(tour,dx,dz,base,rise)}
+ function ceilingY(){
+  if(tour.current)return tour.foot+2.72;
+  return tour.surface?.ceiling??campusClearance(pos.x,pos.z,floorY())?.ceiling??Infinity
+ }
  // 只读采样，不移动玩家，也不触发离台或切换楼层。
  function stepDelta(dx,dz){
   const {current:b,foot,kit}=tour,x=pos.x+dx,z=pos.z+dz;
@@ -115,7 +119,7 @@ const Zhu=(()=>{
    }
   }))
  }
- return {init,reset,inView,go,step,update,cameraReach,floorY,stepDelta,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit},get seat(){return tour.seat}}
+ return {init,reset,inView,go,step,update,cameraReach,floorY,ceilingY,stepDelta,get ready(){return Object.keys(buildings).length===3},get height(){return tour.foot},get kit(){return tour.kit},get seat(){return tour.seat}}
 })();
 
 campusRegions.register('teaching',{init:Zhu.init,update:Zhu.update});

@@ -9,7 +9,7 @@ function move(dx,dz,dy=0){
  }else if(mode==='fly'){
   pos.x=clamp(pos.x+dx,-420,510);pos.z=clamp(pos.z+dz,-330,518);pos.y=clamp(pos.y+dy,1.77,370)
  }else{
-  let n=Math.ceil(Math.hypot(dx,dz)/.26);
+  let n=Math.ceil(Math.hypot(dx,dz)/.12);
   for(let i=0;i<n;i++){
    let X=pos.x+dx/n,Z=pos.z+dz/n;
    if(dx)Zhu.step(X,pos.z);

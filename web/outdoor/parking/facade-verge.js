@@ -11,7 +11,8 @@ function plantFacadeVerge({curb,light},{stop,outX}){
  // 土面低于路缘。绿带前排退至石边内，避免枝叶穿进铺装。
  const turfStart=curb+.16,turfEnd=55.46;
  box(grassX,.132,(turfStart+turfEnd)/2,grassW,.102,turfEnd-turfStart,0x596b39);
- forbid(grassX,(turfStart+turfEnd)/2,grassW,turfEnd-turfStart);
+ forbid(grassX,curb+.079,grassW,.166,false,.224);
+ forbid(grassX,(turfStart+turfEnd)/2,grassW,turfEnd-turfStart,false,.183);
  for(let k=0;k<170;k++){
   const band=k%3,last=band===2?55:56;
   const X=outX+1.1+(grassW-2.2)*(Math.floor(k/3)+rnd(-.12,.12))/last;
@@ -23,6 +24,8 @@ function plantFacadeVerge({curb,light},{stop,outX}){
   let X=103.1+4.65*i,t=54.58+rnd(-.32,.32),h=rnd(.83,1.13);
   const bark=0x655d52;
   beam([X,.17,t],[X,h,t],.071,bark,true);
+  // 草带可以走到窗下，只在修剪树的主干处绕行。
+  forbid(X,t,.142,.142,false,h);
   for(let j=0;j<7;j++){
    let a=j*tau/7,l=rnd(.15,.39),top=[X+Math.sin(a)*l,h+rnd(.25,.51),t+Math.cos(a)*l];
    beam([X,h-.124,t],top,.027,bark,true);

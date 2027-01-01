@@ -31,14 +31,15 @@ test('筑梦楼东阶从两翼及中间登阶，脚步贴合七级踏面，平�
   }
 });
 
-test('东阶上层向内退，不能穿进固定窗、从侧面跳上平台或绕开门框',async()=>{
+test('东阶侧缘交给室外踏步，脚高够才可跳上平台，固定窗和门框仍然挡人',async()=>{
   const {nav,data}=await load('zhumeng');
   const [w]=data.size,h=data.base,mid=(data.hall[0]+data.hall[1])/2;
   for(const s of [-1,1]){
     const at=(x,dz,y=h)=>nav.height(w+x,mid+s*dz,y,false);
     assert.equal(at(.55,2.55,0),-1);
     assert.equal(at(.55,2.55),h);
-    assert.equal(at(.55,2.85),-1);
+    assert.equal(at(.55,2.85),null);
+    assert.equal(nav.height(w+.55,mid+s*2.55,0,false,1.52),h);
     assert.equal(at(.29,1.6),-1);
     assert.equal(at(.17,.93),-1);
     assert.equal(at(.17,.55),h);

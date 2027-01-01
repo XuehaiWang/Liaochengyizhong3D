@@ -25,7 +25,7 @@ test('体育馆西侧圆台三级踏面可连续上下，圆心雕塑不能穿�
   }
 });
 
-test('东翼场馆西侧低阶平稳上下，平台两侧、北面高阶和红楼外梯不可横穿', () => {
+test('东翼场馆西侧低阶平稳上下，平台有侧栏，北面高阶和红楼外梯开放', () => {
   const {x,z,count,tread,width,height,landing,grade}=gymWestSteps;
   const foot=x-landing-count*tread;
   for (const dz of [0,-width/2+1,width/2-1]) {
@@ -46,7 +46,7 @@ test('东翼场馆西侧低阶平稳上下，平台两侧、北面高阶和红�
   }
   assert.ok(!allowed(x-.48,z),'场馆玻璃门');
   for (const s of [-1,1]) assert.ok(!allowed(x-1,z+s*width/2),'平台侧沿');
-  assert.ok(!allowed(154.4,120.3) && !allowed(173.2,115.5),'北面高阶和外梯');
+  assert.ok(allowed(154.4,120.3) && allowed(173.2,115.5),'北面高阶和外梯按踏步开放');
 });
 
 test('东翼场馆南侧和校墙间能绕蓝顶配楼一圈，两端均不能穿进窗台',()=>{

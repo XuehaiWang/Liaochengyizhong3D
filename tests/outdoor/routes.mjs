@@ -90,7 +90,7 @@ test('三处室外门厅均可登阶、到门前再下阶，玻璃门保持关�
     walk(stairs);
     assert.ok(Math.abs(pos.y-2.21)<1e-6);
     move(-dx*1.8,-dz*1.8);
-    assert.ok(Math.hypot(pos.x-x,pos.z-z)>1.06 && !allowed(...point(.67)));
+    assert.ok(Math.hypot(pos.x-x,pos.z-z)>=.73+.20-1e-6 && !allowed(...point(.67)));
     walk([...stairs].reverse());
     assert.ok(Math.abs(pos.y-1.74)<1e-6);
   }

@@ -32,13 +32,13 @@ function followCamera(following,onFailure,cat,notify){
   // 立即收近，缓慢拉远。极窄处退回原视点，防止镜头穿过角色和墙。
   const pitch=clamp(camPitch-(cat?.31:.24),-1.37,.81),dir=direction(camYaw,pitch);
   const length=cat?(Zhu.inView()?1.38:1.72):(Zhu.inView()?2.27:2.94);
-  const limit=Zhu.cameraReach(-dir.x*length,-dir.z*length);
+  const target=cat?.66:1.11;
+  const limit=Zhu.cameraReach(-dir.x*length,-dir.z*length,target,-dir.y*length);
   reach=active?Math.min(limit,reach+dt*2.7):limit;
   extending=reach<limit;active=true;elapsed=0;
   const d=length*reach;
   if(d<=.58)return;
   const k=clamp((d-.58)/.46,0,1);
-  const target=cat?.66:1.11;
   let height=ground+Math.max(target-dir.y*d,.27);
   if(!cat&&Zhu.inView())height=Math.min(height,ground+3.02-lift);
   camera.position.set(pos.x-dir.x*d*k,mix(pos.y,height,k),pos.z-dir.z*d*k);

@@ -17,7 +17,8 @@ function buildEastShelterSupports({x,z,len,span,start,front,rear,steel,metal,lig
    box(xx,h*.5,t,.092,h,.092,steel);
    box(xx,.114,t,.19,.069,.19,metal);
    box(xx,h-.28,t,.174,.33,.174,metal);
-   forbid(xx,t,.175,.175);ao(xx,t,1.48,1.5,.096);
+   forbid(xx,t,.19,.19,false,.149);
+   forbid(xx,t,.106,.106,false,h);ao(xx,t,1.48,1.5,.096);
    for(let s of [-1,1]){
     if(i===0&&s<0||i===bays&&s>0)continue;
     beam([xx,2.024,t],[xx+s*.78,height(t)-.532,t],.037,metal)
@@ -43,4 +44,5 @@ function buildEastShelterSupports({x,z,len,span,start,front,rear,steel,metal,lig
  // 支撑边上的窄边带，不预设停放的车型、数量及双排车道。
  for(let j=1;j<6;j++)pad(x,rear+span*j/6,len,.022,0x969f9d,.088);
  box(x,.18,rear+.34,len,.2,.42,0x899894);
+ forbid(x,rear+.34,len,.42,false,.28);
 }

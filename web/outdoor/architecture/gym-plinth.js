@@ -13,7 +13,11 @@ function gymPlinth(){
    box(x+mid*Math.cos(q),h+.001,z+mid*Math.sin(q),len-.024,.002,.012,0x827a6e,-q,false)
   }
  }
- forbid(x,z,3.72,3.72);
+ // 石鼓边界按圆截面划分窄条，收走方形四角的虚挡，斜柱各有独立落脚点。
+ for(let i=-10;i<10;i++){
+  const dz=(i+.5)*.199;
+  forbid(x,z+dz,2*Math.sqrt(1.99**2-dz**2),.199,false,1.897)
+ }
  ao(x,z,12.3,12.3,.047);
  disc(x,1.07,z,1.92,1.19,0xb2a798);
  disc(x,.69,z,1.985,.145,0x897663);
@@ -23,6 +27,13 @@ function gymPlinth(){
  for(let j=0;j<3;j++){
   const a=j*tau/3,u=x+1.01*Math.cos(a),t=z+1.01*Math.sin(a);
   cyl(u,1.935,t,.378,.11,slate);
+  // 短斜段随梁心向内收拢，保留圆台外缘的落脚面。
+  const dx=x+.18*Math.cos(a+2.1)-u,dz=z+.18*Math.sin(a+2.1)-t;
+  const length=6.34+j*.74-1.96;
+  for(let k=0;k<5;k++){
+   const q=(k+.5)/5;
+   forbid(u+dx*q,t+dz*q,.72,.72,false,1.96+length*(k+1)/5,1.89+length*k/5)
+  }
   beam([u,1.96,t],[x+.18*Math.cos(a+2.1),6.34+j*.74,z+.18*Math.sin(a+2.1)],.36,j===0?slate:plaster,true)
  }
 }

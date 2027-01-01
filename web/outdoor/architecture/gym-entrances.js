@@ -79,21 +79,38 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
    const mid=(westEnd-eastEnd)/2,span=westEnd+eastEnd;
    b(mid,3.7,landing/2,span,.72,landing,accent);
    b(mid,floor-.115,landing/2,span,.23,landing,white);
+   // 只封挑台板和门窗本身。两端悬挑部分底下净高 3.34 米，允许从下层穿过。
+   forbid(x-mid,wallZ-landing/2,span,landing,false,floor,3.34);
+   forbid(x,wallZ-.235,39.6,.47);
+   // 两层均能近看平台前沿。板缝、滴水槽和局部旧色参考西侧踏面。
+   b(mid,3.411,landing+.017,span,.035,.036,0x817269,false);
+   b(mid,floor-.212,landing+.014,span,.026,.038,0x94877b,false);
+   const slabs=Math.round(span/1.4);
+   for(let j=1;j<slabs;j++){
+    const u=mid+span*(j/slabs-.5);
+    b(u,floor+.002,landing/2,.013,.004,landing-.02,0x998e84,false);
+    b(u,floor-.11,landing+.003,.012,.20,.01,0xb3a79a,false)
+   }
    for(const s of [-1,1]){
     glazing(b,s*10.5,8.07,10.5,6.5,5,2);
     for(let j=0;j<3;j++)b((16.05+j*1.75)*s,9.35,.48,.83,10.15,.98,white);
     b(s*6.2,7.47,2.6,.87,6.39,.78,white);
     b(s*6.2,floor+.34,2.6,.97,.68,.89,stone);
+    forbid(x-s*6.2,wallZ-2.6,.97,.89,false,10.67,floor);
+    for(let j=0;j<3;j++)forbid(x-s*(16.05+j*1.75),wallZ-.48,.83,.98,false,14.43,floor);
     b(s*7.05,11.36,1.96,.26,.28,4,white);
     const end=(s>0?westEnd:eastEnd)-.12,start=width/2+.16;
     const count=Math.ceil((end-start)/1.14);
+    forbid(x-s*(start+end)/2,wallZ-landing+.11,end-start,.083,false,floor+.982,floor);
+    forbid(x-s*end,wallZ-landing/2,.078,landing,false,floor+.98,floor);
     for(const h of [.49,.94])b(s*(start+end)/2,floor+h,landing-.11,end-start,.083,.083,slate);
     for(let i=0;i<=count;i++)b(s*mix(start,end,i/count),floor+.47,landing-.11,.062,.94,.062,slate);
     b(s*end,floor+.94,landing/2,.078,.078,landing,slate);
     for(const r of [.28,1.59])b(s*end,floor+.47,r,.062,.94,.062,slate);
     for(const u of [10,14,18])glazing(b,s*u,2.09,3.31,1.64,2,1)
    }
-   // 踏步落地，栏板的上缘沿梯段斜率直达平台。这里不开放上楼。
+   // 地面、23 级踏步、上平台连续衔接，分流扶手及边栏按每级实际高度分段。
+   gymFlights.push({x,width,start:wallZ-foot-run/2,end:wallZ-landing,low:grade,high:floor,flat:run/2});
    for(let j=0;j<steps;j++)stoneStep(b,foot-(j+.5)*run,width,run,(j+1)*rise);
    for(const side of [-1,1]){
     const X=x+side*(width/2+.16),Z=wallZ-foot,top=wallZ-landing;
@@ -101,9 +118,32 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
      new T.Vector2(top,floor+.86),new T.Vector2(Z,grade+.86)]);
     const cheek=new T.ExtrudeGeometry(edge,{depth:.32,bevelEnabled:false});
     draw(cheek.rotateY(-pi/2).translate(X+.16,0,0),white);
-    beam([X,grade+.89,Z],[X,floor+.89,top+.11],.066,slate)
+    // 外侧拆成斜压顶、伸缩缝与深色墙脚。接缝跟随梯段，低处不悬空。
+    const outer=X+side*.161;
+    box(outer,grade+.106,(Z+top)/2,.024,.212,top-Z,0x847a72,0,false);
+    beam([outer,grade+.75,Z],[outer,floor+.75,top],.033,0x9c948b);
+    for(let j=1;j<6;j++){
+     const t=j/6,h=mix(grade,floor,t)+.733;
+     box(outer,(grade+h)/2,mix(Z,top,t),.018,h-grade,.017,0xb5aca3,0,false)
+    }
+    beam([X,grade+.89,Z],[X,floor+.89,top+.11],.066,slate);
+    // 近景模型下载期间先显示两根分流扶手，避免只有碰撞而看不到栏杆。
+    const divider=x+side*2.29,saved=showProxy;
+    showProxy='stadium';
+    for(let j=0;j<steps;j+=3)
+     cyl(divider,grade+rise*(j+1)+.48,Z+(j+.5)*run,.032,.96,steel);
+    for(const lift of [.44,.962]){
+     beam([divider,grade+rise+lift,Z+.5*run],[divider,floor+lift,top-.5*run],.038,steel);
+     box(divider,floor+lift,top+.21-run*.25,.076,.076,.42+run*.5,steel)
+    }
+    showProxy=saved;
+    for(let j=0;j<steps;j++){
+     const y=grade+(j+1)*rise,t=Z+(j+.5)*run;
+     forbid(X,t,.32,run,false,y+.923);
+     forbid(divider,t,.105,run,false,y+1)
+    }
+    forbid(divider,top+.21,.105,.42,false,floor+1,floor)
    }
-   forbid(x,wallZ-foot/2,width+.64,foot)
   }else{
    const {height:floor,landing,count:steps,tread:run,width}=gymWestSteps;
    glazing(b,0,9.82,27.04,10.07,9,4);
@@ -116,9 +156,23 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
    b(0,(floor-.135)/2,landing/2,width,floor-.135,landing,0xaca398);
    b(0,floor-.0675,landing/2,width,.135,landing,stone);
    for(let j=0;j<steps;j++)stoneStep(b,landing+(steps-j-.5)*run,width,run,(floor-grade)*(j+1)/steps);
-   // 只从西面低阶上下平台。侧沿的高差不允许直接横穿。
-   const depth=landing+steps*run;
-   for(const sign of [-1,1])forbid(gymWestSteps.x-depth/2,gymWestSteps.z+sign*width/2,depth,.04);
+   // 扶手按 gym.py 的实际标高和内缩位置分段，腾出两侧可跳越的净空。
+   for(const sign of [-1,1]){
+    const t=wallZ+sign*(width/2-.093),saved=showProxy;
+    showProxy='stadium';
+    const low=wallX-landing-steps*run+.11,high=wallX-landing+.05;
+    for(const [u,y] of [[low,grade+.143],[high,floor],[wallX-.56,floor]])
+     cyl(u,y+.465,t,.031,.93,concrete);
+    for(const lift of [.48,.94]){
+     beam([low,grade+.143+lift,t],[high,floor+lift,t],.034,concrete);
+     box((wallX+high-.56)/2,floor+lift,t,wallX-high-.56,.068,.068,concrete)
+    }
+    showProxy=saved;
+    forbid(wallX-(landing+.56)/2,t,landing-.56,.075,false,floor+.974);
+    for(let j=0;j<steps;j++)
+     forbid(wallX-landing-(steps-j-.5)*run,t,run,.075,false,grade+(floor-grade)*(j+1)/steps+.974)
+   }
+   forbid(wallX-1.55,wallZ,3.1,40.42,false,4.43,3.78);
    forbid(gymWestSteps.x-.2,gymWestSteps.z,.4,27.3)
   }
  }

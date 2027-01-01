@@ -5,11 +5,14 @@ function portal(x,z,dir,label,w=10,type=0){
  const floor=.07+stairs*.147,granite=cap?0xd2bb9c:0xbaa48d,metal=0xa3a19a,stonePost=cap?0x694f44:0xd8d0c2;
  const entryW=w*.79;
  // 三处仅供看外观的门厅设玻璃门阻挡，筑梦楼入口仍由室内模型处理。
- if(!cap){
+ if(cap)porchSteps.push({x,z,turned:west,run:5.5,width:w,cap});
+ else{
   const run=dep-.26+stairs*.36;
-  const [X,Z]=at(x,z,dir,0,.365);
   const turned=Math.abs(Math.sin(dir))>.5;
-  forbid(X,Z,turned?.73:w*.929,turned?w*.929:.73);
+  const frame=(offset,width,depth)=>forbid(...at(x,z,dir,0,offset),turned?depth:width,turned?width:depth);
+  frame(.224,w*.929,.494);
+  frame(.589,entryW+.698,.276);
+  frame(.712,entryW*.75,.092);
   porchSteps.push({x,z,turned,run,width:w+.21+stairs*.32});
   b(0,.029,run/2,w+.21+stairs*.32,.075,run,granite)
  }
@@ -49,6 +52,8 @@ function portal(x,z,dir,label,w=10,type=0){
   let [xx,zz]=at(x,z,dir,u,reach);forbid(xx,zz,.56,.56)
  }
  b(0,head+.09,dep/2,w+.36,.23,dep+.12,0xe5d9c6);
+ const across=Math.abs(Math.sin(dir))>.5;
+ forbid(...at(x,z,dir,0,dep/2),across?dep+.12:w+.36,across?w+.36:dep+.12,false,height+.48,head-.025);
  for(let j=-2;j<=2;j++)b(w*.17*j,head-.05,dep*.71,.21,.05,.21,0xfff2c5,false);
  if(cap){
   const turned=Math.abs(Math.sin(dir))>.5;
