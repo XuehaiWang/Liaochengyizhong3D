@@ -3,7 +3,8 @@
 class WingWalk extends BuildingWalk{
  constructor(data){
   super(data);
-  this.entry={center:3.69,half:.75,reach:1.55,sideExit:1.06};
+  // 固定玻璃外挑 .428，外平台按室外 .20 的半径衔接。两端石脚另有实体。
+  this.entry={center:3.69,half:.75,reach:1.55,sideExit:.428+.20};
   this.zones=this.floors.map((_,i)=>data.zones.filter(r=>r.floors.includes(i)));
   this.open=new Set(['room','lobby','hall','link'])
  }

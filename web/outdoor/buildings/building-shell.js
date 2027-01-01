@@ -87,6 +87,14 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
   if(!sides.includes(side))continue;
   const count=Math.max(1,Math.floor((len-.8)/bay)),span=(len-1.18)/count;
   const b=local(x,z,angle),r=offset+.04;
+  // 仅给原来用整条碰撞带的窄巷登记首层细部，随实体窗宽和朝向逐段收口。
+  const close=facade.gutter||side==='e'&&(facade.eastSills||facade.eastDrain);
+  function ledge(u,len,depth,bottom,top){
+   const turned=side==='w'||side==='e';
+   forbid(...at(x,z,angle,u,offset+depth/2),turned?depth:len,turned?len:depth,false,top,bottom);
+   if(proxyPosts[showProxy])proxyPosts[showProxy].add(blocks.at(-1))
+  }
+  if(close)ledge(0,len,.09,0,.78);
   // 北墙与南墙的局部横轴相反，先按世界坐标裁去与邻楼共墙的窗洞。
   const sign=side==='n'||side==='e'?-1:1;
   const limit=(side==='s'?facade.southWindowEnd:side==='n'?facade.northWindowEnd:null)??Infinity;
@@ -98,6 +106,10 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
    const u=-len/2+.38+span*j;
    if((passage&&Math.abs(u)<passage*.5+.19)||axis(u)+.07>limit||atDoor(u,.12))continue;
    b(u,base+H/2,r+.174,.093,H,.105,0xb5ad9e);
+   if(close){
+    ledge(u,.093,.267,0,H);
+    ledge(u,.121,.359,.8425,.9175)
+   }
    if(facade.eastDrain&&side==='e')approx(()=>eastOutlet(x+w/2,axis(u),.106));
    if(facade.gutter&&(side==='n'||side==='s')){
     b(u,skyline+.367,r+.265,.112,.705,.119,trim);
@@ -119,6 +131,7 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
    if(stair&&!passage){b(u,base+H*.5,r+.01,W+.72,H-.68,.12,trim);b(u,base+H*.5,r+.12,W-.33,H-.83,.18,glass,false)}
    if(style===1&&j%3===0&&!passage){
     const start=atDoor(center-span/2,.32)?4.615:0;
+    if(close)ledge(center-span/2,.32,.315,start,H);
     b(center-span/2,base+(H+start)*.5,r+.075,.32,H-start,.4,white)
    }
    for(let i=0;i<n;i++){
@@ -126,6 +139,13 @@ function building(x,z,w,d,n,style=0,sides='snwe',base=0,passage=0,facade={}){
     let windowColor=[0x718b8e,0x8fa1a4,0x768e92,0x81999b,0x72868a][Math.floor(rnd(0,5))];
     if(!i&&overDoor)continue;
     if(passage&&!i&&Math.abs(u)<passage*.5+W*.48)continue;
+    if(!i&&close){
+     if(stair&&!passage)ledge(u,W,.305,.35,3.99);
+     else{
+      ledge(u,W+.28,.278,y-wh/2-.146,y-wh/2-.04);
+      ledge(u,W+.16,.148,y-wh/2-.04,y+wh/2+.095)
+     }
+    }
     if(stair&&!passage){b(u,y,r+.228,.1,3.7,.07,white,false);b(u,y-1.19,r+.22,W,1,.09,white,false);continue}
     b(u,y,r,W+.16,wh+.19,.115,frame,false);
     b(u,y,r+.052,W,wh,.112,windowColor,false);

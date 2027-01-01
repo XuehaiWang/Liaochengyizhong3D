@@ -13,7 +13,8 @@ function allowed(x,z,feet){
  return !!campusClearance(x,z,feet??0,0,feet==null?.35:walkBody.radius)
 }
 function safeSpot(x,z,max=25){
- if(allowed(x,z))return [x,z];
+ // 指定落点本身能容下角色时保留原位，只有搜索替代点才增加安全余量。
+ if(allowed(x,z,0))return [x,z];
  for(let r=.8;r<max;r+=.68){
   let count=Math.ceil(tau*r/.82);
   for(let i=0;i<count;i++){let px=x+r*Math.cos(tau*i/count),pz=z+r*Math.sin(tau*i/count);if(allowed(px,pz))return [px,pz]}

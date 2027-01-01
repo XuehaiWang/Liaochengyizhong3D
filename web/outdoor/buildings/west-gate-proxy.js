@@ -52,7 +52,7 @@
  scene.add(badge);
  for(const x of booth.slice(0,2)){
   cyl(x,1.38,-4.364,.148,2.73,0xa2332f);
-  forbid(x,-4.364,.32,.32)
+  forbidRound(x,-4.364,.148,2.745)
  }
  for(const [lo,hi] of [[-5.81,-3.005],[3.02,4.46]]){
   const n=Math.ceil((hi-lo)/.16);
@@ -71,7 +71,7 @@
    const X=-41.15+.62*i;
    cyl(X,.48,s*4.24,.099,.882,slate);
    cyl(X,.78,s*4.24,.101,.055,trim);
-   forbid(X,s*4.24,.202,.202,false,.921)
+   forbidRound(X,s*4.24,.101,.921)
   }
  }
  // 低花台的深浅两行红叶、黄杨。圆剪灌木尽量不遮字。

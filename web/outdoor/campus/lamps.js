@@ -1,6 +1,6 @@
 // 校园路灯。
 function lamp(x,z,axis=1){
- forbid(x,z,.27,.27);
+ forbidRound(x,z,.145,.92);forbidRound(x,z,.072,4.81);
  cyl(x,2.42,z,.072,4.78,slate);cyl(x,.47,z,.145,.9,stone);
  for(let s of [-1,1]){
   beam([x,4.5,z],[x+axis*s*.66,5.15,z+(1-axis)*s*.66],.052,slate);
@@ -9,7 +9,7 @@ function lamp(x,z,axis=1){
 }
 // A 00:39，蓝色灯杆与两侧下垂的弯臂灯
 function avenueLamp(x,z){
- forbid(x,z,.27,.27);
+ forbidRound(x,z,.14,.76);forbidRound(x,z,.082,5.02);
  cyl(x,.39,z,.14,.74,0x485e66);cyl(x,2.21,z,.082,4.41,0x316581);
  cyl(x,4.65,z,.061,.68,slate);
  for(let s of [-1,1]){

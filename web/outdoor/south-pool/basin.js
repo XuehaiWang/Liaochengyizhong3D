@@ -29,8 +29,9 @@ function buildJiulongBasin(mid,poolZ){
   for(let i=0;i<8;i++)rnd();
   // 长方花坛、圆池边沿、松干分别处理。
   forbid(mid,zz,2.58,4.68,false,.323);
-  forbid(mid,zz+s*1.91,2.4,2.46,false,.324);
-  forbid(mid,zz,.28,.246,false,2.9);
+  forbidRound(mid,zz+s*1.86,1.29,.324);
+  forbidRound(mid,zz+s*1.86,1.01,.39);
+  forbidRound(mid,zz,.1,2.9);
   cyl(mid,1.5,zz,.089,2.8,0x504233);
   for(let i=0;i<4;i++)batch('leaf'+i,mid+.25*Math.cos(2.4*i),1.04+i*.597,zz+.25*Math.sin(2.4*i),
    1.09-.14*i,.48,.95-.1*i,0x466634,i)

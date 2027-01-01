@@ -58,7 +58,9 @@ function buildGrandstand(){
  for(let i=0;i<4;i++){
   const h=1.86+Math.min(i,2)*.29;
   cyl(a+i*1.64,(h+.158)/2,b,.056,h+.158,0x287266);
-  forbid(a+i*1.64,b,.184,.184,false,h+.158);
+  forbidRound(a+i*1.64,b,.092,.18);
+  forbidRound(a+i*1.64,b,.056,h+.158);
+  forbidRound(a+i*1.64,b,.069,h+.051,h-.051);
   if(i<3){
    box(a+(i+.5)*1.64,h,b,1.64,.038,.038,slate);
    forbid(a+(i+.5)*1.64,b,1.64,.038,false,h+.019,h-.019)

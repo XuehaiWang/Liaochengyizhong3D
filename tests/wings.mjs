@@ -146,6 +146,9 @@ for (const [id, name] of [['zhuimeng','追梦楼'], ['yuanmeng','圆梦楼']]) {
       near(walk(nav, path, 0, true), data.base, '进入门厅');
       near(walk(nav, path.reverse(), data.base, true), 0, '返回室外');
     }
+    // 门外平台能横向退出门洞，不能穿入固定玻璃。
+    assert.equal(nav.height(edge+s*1.32,-.72,data.base,true), null);
+    assert.equal(nav.height(edge-s*.72,1.32,data.base,true), null);
     assert.equal(nav.height(edge+s*1.32,-.367,data.base,true), -1);
     assert.equal(nav.height(edge-s*.367,1.32,data.base,true), -1);
     for (let i=1; i<data.levels; i++) {

@@ -12,7 +12,8 @@ function eastShelterUtilities({steel,metal,light,dark,height},{wallZ,corner,face
  box(lineX,.231,postT,.423,.027,.578,steel);
  for(const s of [-1,1])for(const t of [-1,1])
   cyl(lineX+s*.158,.265,postT+t*.231,.022,.053,metal);
- forbid(lineX,postT,.51,.64);
+ forbid(lineX,postT,.51,.64,false,.2445);
+ forbid(lineX,postT,.059,.444,false,4.365);
  const poles=[89.42,104.39,122.45,138.94],poleZ=44.18;
  for(let X of poles){
   const t=poleZ;
@@ -22,7 +23,7 @@ function eastShelterUtilities({steel,metal,light,dark,height},{wallZ,corner,face
    cyl(X,y,t,.184,.069,steel);box(X,y+.05,t,.09,.088,1.08,metal)
   }
   beam([X,5.8,t],[X,6.12,t+1.44],.064,steel);
-  box(X,6.12,t+1.46,.31,.13,.667,light);forbid(X,t,.35,.35)
+  box(X,6.12,t+1.46,.31,.13,.667,light);forbidRound(X,t,.147,8.65)
  }
  const pipeX=93.2,pipeZ=postT+.19;
  beam([lineX,4.53,pipeZ],[pipeX,4.53,pipeZ],.122,dark);

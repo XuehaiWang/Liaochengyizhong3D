@@ -7,7 +7,9 @@ function officePortico(x,z,w){
  for(const s of [-1,1]){
   // 宽石墩两侧退进，柱心分缝，落地处加深水斑和脚线。
   const u=s*(w/2-.59),v=d-.59;
-  block(u,v,.98,.79);
+  block(u,v,.98,.79,deck+.289);
+  block(u,v,.84,.64,deck+3.02);
+  block(u,v,1.04,.85,3.505,3.353);
   b(u,deck+1.51,v,.84,3.02,.64,0x6e6055);
   b(u,deck+.118,v,.98,.236,.79,0x918980);
   b(u,deck+.26,v,.921,.057,.733,0xaca897);
@@ -49,7 +51,9 @@ function yifuPortico(x,z,w){
  northDoorBank(p,5.31,2,.81,0xc7c6ba);
  for(const s of [-1,1]){
   const u=s*(w/2-.64),v=d-.38;
-  block(u,v,.744,.681);
+  block(u,v,.744,.681,deck+.292);
+  block(u,v,.621,.548,deck+3.05);
+  block(u,v,.72,.636,3.533,3.359);
   b(u,deck+1.52,v,.621,3.06,.548,faceTile);
   b(u,deck+.117,v,.744,.234,.681,0xaca897);
   b(u,deck+.263,v,.67,.057,.616,0xbdb9ad);

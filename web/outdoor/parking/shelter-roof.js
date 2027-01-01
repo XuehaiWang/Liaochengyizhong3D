@@ -4,8 +4,9 @@ function buildEastShelterRoof({x,z,len,span,start,end,front,rear,steel,metal,dar
  // 一面缓坡板，前后两条边梁，外挑短檐。整个临街面敞开。
  inclined(x,z,len+.14,.077,span,.035,0x829597);
  // 沿进深分段取坡顶净高，外侧开间保持敞开，跳起才会碰到檩条。
- for(let j=0;j<6;j++){
-  const d=span/6,t=rear+(j+.5)*d;
+ const bands=Math.ceil(span/.32);
+ for(let j=0;j<bands;j++){
+  const d=span/bands,t=rear+(j+.5)*d;
   forbid(x,t,len+.14,d,false,height(t)+.004,height(t)-.074)
  }
  for(let j=0;j<=bays*4;j++)inclined(start+j*bay/4,z,.042,.044,span+.09,-.018,0xb3bfbd);

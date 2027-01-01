@@ -132,6 +132,6 @@ function geographyGarden(){
  ring.position.copy(globe.position);ring.quaternion.copy(globe.quaternion);
  const pole=y=>v(0,y,0).applyQuaternion(globe.quaternion).add(globe.position).toArray();
  for(let side of [-1,1])beam(pole(.818*side),pole(.974*side),.054,slate);
- forbid(X,Z,1.62,1.62,false,2.71);
+ forbidRound(X,Z,.83,2.71);
  for(let z of [18,35,44.2])bench(-9.43,z,east)
 }

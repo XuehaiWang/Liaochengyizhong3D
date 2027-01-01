@@ -10,6 +10,10 @@ function forbid(x,z,w,d,map=false,top=Infinity,bottom=-Infinity){
  blocks.push([x-w/2,z-d/2,x+w/2,z+d/2,top,bottom]);
  if(map)footprints.push([x,z,w,d,provisional])
 }
+// 柱、鼓座等圆形截面保留真实半径，不能用外接方框封住对角的缝隙。
+function forbidRound(x,z,r,top,bottom=-Infinity){
+ blocks.push([x-r,z-r,x+r,z+r,top,bottom,r])
+}
 function approx(fn){provisional=true;fn();provisional=false}
 function areaRoad(x,z,w,d){pad(x,z,w,d,road,.042);mapRoads.push([x,z,w,d])}
 function row(x,z,X,Z,n,cb){for(let j=0;j<n;j++)cb(mix(x,X,n===1?.5:j/(n-1)),mix(z,Z,n===1?.5:j/(n-1)),j)}

@@ -59,7 +59,11 @@ test('东翼场馆南侧和校墙间能绕蓝顶配楼一圈，两端均不能�
     assert.ok(!allowed(x,n-.5)&&!allowed(x,s+.5));
     assert.ok(allowed(x,s+.93));
   }
-  for(const x of [l-.5,r+.5])assert.ok(!allowed(x,(n+s)/2));
+  // 山墙中点是两扇窗之间的空档。窗台正面仍须挡人，窗间可贴近墙脚。
+  for(const x of [l-.5,r+.5]){
+    assert.ok(!allowed(x,n+3.07)&&!allowed(x,s-3.07));
+    assert.ok(allowed(x,(n+s)/2));
+  }
   setWalk(r+1.12,s+.92);
   move(0,2);
   assert.ok(pos.z<s+1.3&&pos.z>s+.91);

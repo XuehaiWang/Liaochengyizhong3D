@@ -57,7 +57,8 @@ class BuildingWalk{
     if(offset<=2.65)t=eastPorchHeight(run,offset,base)
    }
    if(t!==null)return h>base+.28||t>feet+.28?-1:t;
-   if(x>-.24&&x<w+.24&&z>-.24&&z<d+.24)return -1;
+   // 首层外墙由室外实体判定，保留高层边界，避免矩形余量堵住北面棚柱后的夹道。
+   if(h>base+.28||Math.hypot(Math.max(0,-x,x-w),Math.max(0,-z,z-d))<.20)return -1;
    return null
   }
   const floor=this.floor(h);
@@ -81,7 +82,10 @@ class BuildingWalk{
  passable(x,z,floor,kit,margin=.18){
   for(const [a,b,c,d,extra] of this.blocks[floor]){
    if(extra&&!kit)continue;
-   if(x>a-margin&&x<c+margin&&z>b-margin&&z<d+margin)return -1
+   if(x<=a-margin||x>=c+margin||z<=b-margin||z>=d+margin)continue;
+   // 在门框和柱角按圆形身体到实体的最短距离判断，给斜向穿行留出实际净宽。
+   const dx=Math.max(a-x,0,x-c),dz=Math.max(b-z,0,z-d);
+   if(dx*dx+dz*dz<margin*margin)return -1
   }
   return this.floors[floor]
  }

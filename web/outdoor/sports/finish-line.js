@@ -23,14 +23,29 @@ function buildTrackFinish({pitch},outer){
    box(x,y-.092,z,2.53,.072,.072,0x3e6159);
    for(let s of [-1,1]){
     box(x+s*1.21,y/2,z,.07,y,.08,0x457267);
-    forbid(x+s*1.25,z,.14,.57,false,y+.945);
+    forbid(x+s*1.21,z,.07,.08,false,y);
+    forbid(x+s*1.21,z,.17,.18,false,.133);
     box(x+s*1.21,.102,z,.17,.062,.18,0x555956);
-    if(k%2===0||k===5)box(x+s*1.28,y+.438,z,.049,.958,.049,slate)
+    if(k%2===0||k===5){
+     box(x+s*1.28,y+.438,z,.049,.958,.049,slate);
+     forbid(x+s*1.28,z,.049,.049,false,y+.917,y-.041)
+    }
    }
   }
   const end=start+5*.57;
   for(const s of [-1,1]){
    const side=x+s*1.28;
+   // 横杆和斜撑按局部高度阻挡，支腿间不再填入贯通上下的矩形墙。
+   forbid(x+s*1.21,(end+start)/2,.071,end-start+.08,false,.258,.178);
+   const steps=5,perStep=6,n=steps*perStep,d=(end-start)/n;
+   for(let j=0;j<n;j++){
+    const z=start+(j+.5)*d,low=.52+2.4*j/n;
+    for(const h of [.434,.918])forbid(side,z,.052,d,false,low+h+2.4/n+.026,low+h-.026);
+    if(j>=2*perStep){
+     const rise=1.16/(3*perStep),y=.14+rise*(n-j);
+     forbid(x+s*1.21,z,.058,d,false,y+.029,y-rise-.029)
+    }
+   }
    for(const h of [.434,.918])beam([side,.52+h,start],[side,2.92+h,end],.026,slate);
    beam([x+s*1.21,.14,end],[x-s*1.21,2.81,end],.026,0x495a55);
    beam([x+s*1.21,.14,end],[x+s*1.21,1.3,start+1.14],.029,0x495a55);

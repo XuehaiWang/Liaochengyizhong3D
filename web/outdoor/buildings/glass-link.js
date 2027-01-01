@@ -59,7 +59,9 @@ function glassLink(){
    box(x,4.317,z,.889,.301,.889,0xeae7dc);
    box(x,4.116,z,.673,.113,.673,0xacb7a9,0,false);
    ao(x,z,1.66,1.74,.064);
-   forbid(x,z,.678,.678)
+   forbid(x,z,.678,.678,false,.768);
+   forbid(x,z,.55,.55,false,5);
+   forbid(x,z,.889,.889,false,4.468,4.059)
   }
  }
 }

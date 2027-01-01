@@ -7,7 +7,8 @@ function chaseLane(){
  // 教学楼墙脚退让窗台与管箍。避开筑梦楼东门台阶，保留原有室内通行。
  paving(wall,walkEdge,start,south,0xe9dfce);
  pad(wall+.184,(north+south)/2,.368,south-north,0xb7ada1,.092);
- forbid(wall+.18,(north+south)/2,.36,south-north);
+ // 路缘只高 9.2 厘米。绕楼时按各个窗台和管脚计算，不将铺砖算作墙体。
+ forbid(wall+.184,(north+south)/2,.368,south-north,false,.092);
  const base=walkEdge-.083;
  pad(base,(start+south)/2,.166,south-start,edge,.097);
  for(let z=start+1.2;z<south-.02;z+=1.2)pad(base,z,.166,.022,0x888c86,.101);

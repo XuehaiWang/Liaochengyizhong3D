@@ -12,6 +12,8 @@ function move(dx,dz,dy=0){
   let n=Math.ceil(Math.hypot(dx,dz)/.12);
   for(let i=0;i<n;i++){
    let X=pos.x+dx/n,Z=pos.z+dz/n;
+   // 先沿输入方向走，避免拆轴时绕出斜向窄缝撞到两侧。受阻时再贴边滑动。
+   if(dx&&dz&&Zhu.step(X,Z))continue;
    if(dx)Zhu.step(X,pos.z);
    if(dz)Zhu.step(pos.x,Z)
   }

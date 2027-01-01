@@ -20,7 +20,7 @@ for(let x of [19.62,70.4]){
  forbid(x,121.63,15.35,4.62,false,2.876,2.515);
  for(let j=-7;j<=7;j+=3.5)for(let k of [-1,1]){
   const z=121.6+k*1.85;
-  cyl(x+j,1.34,z,.068,2.69,white);forbid(x+j,z,.136,.136)
+  cyl(x+j,1.34,z,.068,2.69,white);forbidRound(x+j,z,.068,2.685)
  }
  for(let j=-7;j<=7;j+=1.75)box(x+j,2.846,121.63,.05,.06,4.6,white);
  bed(x,125,14,1.4,true)

@@ -42,8 +42,8 @@ function buildJiulongCorridors(mid,laneOffset){
     row(u,v,U,V,9,(xx,zz,k)=>{
      if(k>0&&k<8)cyl(xx,.859,zz,.025,.352,timber)
     });
-    addBarrier(u,v,U,V,.529,.851);
-    addBarrier(u,v,U,V,.403,1.083)
+    flatRail(u,v,U,V,.358,.851);
+    flatRail(u,v,U,V,.106,1.083)
    }
   }
   box(x,3.41,end,4.41,.25,4.41,timber);

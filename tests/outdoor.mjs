@@ -19,3 +19,4 @@ import './outdoor/courts.mjs';
 import './outdoor/sports-gaps.mjs';
 import './outdoor/garden-gaps.mjs';
 import './outdoor/portico-gaps.mjs';
+import './outdoor/map-gaps.mjs';

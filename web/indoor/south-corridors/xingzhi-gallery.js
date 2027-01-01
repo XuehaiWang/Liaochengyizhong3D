@@ -24,12 +24,14 @@ function xingzhiGallery({bay,south,frame},left,west,eastEnd,levels,floor,rooms,h
   box(x,3.321,z,w+.235,.221,.592,0xeae7dc);
   box(x,3.193,z,w+.087,.041,.512,0xacb7a9,0,false);
   ao(x,z,1.92,1.41,.143);
-  forbid(x,z,w+.063,.535);
+  forbid(x,z,w+.076,.555,false,.923);
+  forbid(x,z,w,.479);
+  forbid(x,z,w+.235,.592,false,3.432,3.21);
   if(j>0&&j%4===0){
    // 落水管避开外挑的楼板线脚，背后卡箍固定到廊柱。
    const face=z+.44;
    cyl(x,(height+.25)/2,face,.066,height-.25,0xb0b7b7);
-   forbid(x,face,.189,.177);
+   forbidRound(x,face,.082,height);
    for(let i=0;i<levels;i++){
     const lo=i*floor;
     for(const h of [lo+.813,lo+2.958]){

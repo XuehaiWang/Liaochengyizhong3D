@@ -5,7 +5,7 @@ function gymSouthWing(){
  academicBlock('gymLow',{gutter:true});
  metalGable('gymLow',.82,0x39688b,.29);
  // 旧位置东南角的窗台和雨水管会碰到斜向校墙。保留墙线，沿两侧补齐铺地。
- forbid(x,z,w+.48,d+.48);
+ // 窗台、线脚分别按立面登记，不把楼角延伸到整条夹道里。
  const north=sitePlan.gym[3],lane=n-north;
  pad(x,(north+n)/2,w+3.6,lane,stone,.039);
  pad(x,s-.645,w+3.6,4.31,stone,.039);

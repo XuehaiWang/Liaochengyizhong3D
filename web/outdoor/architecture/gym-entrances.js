@@ -81,7 +81,9 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
    b(mid,floor-.115,landing/2,span,.23,landing,white);
    // 只封挑台板和门窗本身。两端悬挑部分底下净高 3.34 米，允许从下层穿过。
    forbid(x-mid,wallZ-landing/2,span,landing,false,floor,3.34);
-   forbid(x,wallZ-.235,39.6,.47);
+   // 首层为内退墙脚，玻璃窗仅占左右各三跨。上层门扇不能封到挑台下。
+   forbid(x,wallZ-.1075,39.6,.215,false,4.075);
+   forbid(x,wallZ-.235,10.5,.47,false,floor+3.36,floor);
    // 两层均能近看平台前沿。板缝、滴水槽和局部旧色参考西侧踏面。
    b(mid,3.411,landing+.017,span,.035,.036,0x817269,false);
    b(mid,floor-.212,landing+.014,span,.026,.038,0x94877b,false);
@@ -107,7 +109,10 @@ function gymEntrances(x,z,w,d,{steel,accent,concrete}){
     for(let i=0;i<=count;i++)b(s*mix(start,end,i/count),floor+.47,landing-.11,.062,.94,.062,slate);
     b(s*end,floor+.94,landing/2,.078,.078,landing,slate);
     for(const r of [.28,1.59])b(s*end,floor+.47,r,.062,.94,.062,slate);
-    for(const u of [10,14,18])glazing(b,s*u,2.09,3.31,1.64,2,1)
+    for(const u of [10,14,18]){
+     glazing(b,s*u,2.09,3.31,1.64,2,1);
+     forbid(x-s*u,wallZ-.235,3.59,.47,false,3.04,1.14)
+    }
    }
    // 地面、23 级踏步、上平台连续衔接，分流扶手及边栏按每级实际高度分段。
    gymFlights.push({x,width,start:wallZ-foot-run/2,end:wallZ-landing,low:grade,high:floor,flat:run/2});

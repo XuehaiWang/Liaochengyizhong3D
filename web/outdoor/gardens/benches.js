@@ -10,6 +10,7 @@ function gardenBench(x,z,X,Z,out,rail=timber,seat=woodTop){
  // 按柱间方向分开坐面与椅背。弧廊不用多个小方框，避免挤占过道。
  const straight=x===X,back=out*(straight?.183:.147);
  const u=back*(z-Z)/span,v=back*(X-x)/span;
- addBarrier(x,z,X,Z,straight?.598:.57,straight?.7:.682);
- addBarrier(x+u,z+v,X+u,Z+v,.39,straight?1.15:1.162)
+ const insetX=.07*(X-x)/span,insetZ=.07*(Z-z)/span;
+ flatRail(x+insetX,z+insetZ,X-insetX,Z-insetZ,straight?.496:.438,straight?.7:.682);
+ flatRail(x+u+insetX,z+v+insetZ,X+u-insetX,Z+v-insetZ,.08,straight?1.15:1.162)
 }

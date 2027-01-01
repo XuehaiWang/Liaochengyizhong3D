@@ -92,9 +92,12 @@ function cornerEntry(x,z,side,name){
  if(side<0)plaque('美好未来在这里起航',x+side*(left-.023),3.94,z+1.89,5.95,.59,outward,'#a42728');
  // 追梦楼街侧题字末尾有遮挡，待有清晰照片再刻字。
  ao(x+side*2,z+1.5,14,14,.534);
- // 默认室外碰撞保留，楼内模型加载后由 WingWalk 在两个门洞内接管。
+ // 简模的面板比精模外挑，加载后撤下多出的两层，避免门前横走被旧玻璃挡住。
+ const panels=proxyPosts[side===1?'zhuimeng':'yuanmeng'];
+ const mark=blocks.length;
  forbid(x+side*3.69,z-.255,8.45,.51);
  forbid(x-.255*side,z+3.69,.51,8.45);
  forbid(x+side*3.67,z-.589,5.83,.21);
- forbid(x-.589*side,z+3.67,.21,5.83)
+ forbid(x-.589*side,z+3.67,.21,5.83);
+ for(const p of blocks.slice(mark))panels.add(p)
 }

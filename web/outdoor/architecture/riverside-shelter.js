@@ -17,8 +17,9 @@ function riversideShelter(){
  for(const side of [-1,1]){
   const u=side*half,X=x+u,h=edgeY(u),n=head(u);
   // 西北角有斜切，按坡形收短每一带的北端，屋檐下留出净空。
-  for(let j=0;j<4;j++){
-   const width=half/4,offset=side*width*(j+.5),begin=head(offset);
+  const bands=Math.ceil(half/.18);
+  for(let j=0;j<bands;j++){
+   const width=half/bands,offset=side*width*(j+.5),begin=head(offset);
    forbid(x+offset,(begin+south)/2,width,south-begin,false,edgeY(offset),edgeY(offset)-.087)
   }
   const A=[x,ridge,north],B=[X,h,n],C=[X,h,south],D=[x,ridge,south];
@@ -31,13 +32,15 @@ function riversideShelter(){
   // 侧梁连续落在柱头上，屋面接缝在梁架之间。
   const U=side*inset,P=x+U,seat=edgeY(U)-.223,start=head(U);
   box(P,seat,(south+start)/2,.17,.177,south-start,frame);
+  forbid(P,(south+start)/2,.17,south-start,false,seat+.0885,seat-.0885);
   for(let i=0;i<frames;i++){
    const z=post(U,i),Z=post(0,i),top=seat-.072;
    cyl(P,(.054+top)/2,z,.074,top-.054,plaster);
    cyl(P,.208,z,.143,.312,0xbab7af);cyl(P,.372,z,.136,.056,cap);
    cyl(P,top-.04,z,.126,.129,white);
-   forbid(P,z,.286,.286,false,.4);
-   forbid(P,z,.148,.148,false,top);
+   forbidRound(P,z,.143,.4);
+   forbidRound(P,z,.074,top);
+   forbidRound(P,z,.126,top+.025,top-.105);
    const point=(v,offset)=>[x+side*v,edgeY(v)+offset,z+(head(side*v)-head(U))*(i===0?1:0)];
    member(point(0,-.138),point(half,-.138),.116,.142,frame);
    member([P,seat-.61,z],point(inset-.66,-.175),.076,.076,plaster);

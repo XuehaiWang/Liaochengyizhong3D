@@ -3,9 +3,9 @@ function footballGoal(x,z,angle,large){
  const bar=local(x,z,angle),half=large?3.64:2.5,h=large?2.51:2.04,t=large?.14:.10;
  const depth=large?1.8:1.28,top=depth*.34,foot=.147;
  function pos(u,y,d){const [X,Z]=at(x,z,angle,u,d);return [X,y,Z]}
- function stop(u,d,w,l,bottom){
+ function stop(u,d,w,l,bottom,high=h+t/2){
   const [X,Z]=at(x,z,angle,u,d);
-  forbid(X,Z,large?l:w,large?w:l,false,h+t/2,bottom)
+  forbid(X,Z,large?l:w,large?w:l,false,high,bottom)
  }
  const n=large?17:1,len=(half*2+t)/n;
  for(let i=0;i<n;i++)bar((i-(n-1)/2)*len,h,0,len,t,t,i%2?ink:white);
@@ -15,11 +15,18 @@ function footballGoal(x,z,angle,large){
   bar(u,foot,depth/2,.09,.09,depth,white);
   bar(u,h,top/2,.077,.077,top,white);
   beam(pos(u,h,top),pos(u,foot,depth),.04,white);
-  stop(u,depth/2,t,depth)
+  stop(u,top/2,t,top)
  }
  bar(0,foot,depth,half*2+.09,.09,.09,white);
  bar(0,h,top,half*2,.028,.028,white);
- stop(0,(top+depth)/2,2*half,depth-top);
+ // 后网沿斜撑向外退。头顶可进入门内，背面不能穿网，也不能沿小台阶爬上去。
+ const bands=large?8:6,run=(depth-top)/bands;
+ for(let i=0;i<bands;i++){
+  const y=mix(h,foot,i/bands),low=mix(h,foot,(i+1)/bands),d=top+run*(i+.5);
+  stop(0,d,2*half,run,low-.006,y+.006);
+  for(const u of [-half,half])stop(u,d,t,run,0,y+.04)
+ }
+ stop(0,depth,2*half+.09,.09,0,foot+.045);
  stop(0,top/2,2*half,top+t,h-t/2);
  // 顶面、背面和两侧网绳在同一列交汇。
  const cols=large?30:20,rows=large?10:8;

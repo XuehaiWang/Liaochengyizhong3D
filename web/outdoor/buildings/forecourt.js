@@ -9,16 +9,17 @@ function forecourt(){
  cyl(x,bottom/2,z,.419,bottom,0x636b6c);
  disc(x,.14,z,.82,.2,0x918980);
  disc(x,.27,z,.59,.06,0x657044);
- // 屏柱、下缘和盆沿各自占位。柱座用三条窄带近似圆盘，内圈保留通道。
- forbid(x,z,.9,.9,true);
- forbid(x,z,1.18,1.18,false,.315);
- for(let i=-1;i<=1;i++)forbid(x,z+i*.538,i===0?1.64:1.204,.538,false,.24);
+ // 屏柱、下缘和盆沿各自占位，柱座与内圈均沿实物圆周收口。
+ footprints.push([x,z,.9,.9,provisional]);
+ forbidRound(x,z,.419,bottom);
+ forbidRound(x,z,.59,.315);
+ forbidRound(x,z,.82,.24);
  forbid(x,z,.564,width+.202,false,bottom+height+.16,bottom-.126);
  for(let i=0;i<pots;i++){
   const a=i*tau/pots,u=x+radius*Math.cos(a),v=z+radius*Math.sin(a);
   cyl(u,.17,v,.147,.259,0x864d38);
   disc(u,.295,v,.129,.029,0x665f44);
-  forbid(u,v,.302,.302,false,.313)
+  forbidRound(u,v,.147,.313)
  }
  showProxy=prior;
  ao(x,z,6.4,6.4,.061);

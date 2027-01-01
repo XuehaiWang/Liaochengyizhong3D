@@ -10,7 +10,7 @@ function eastWalk(){
  const end=eastBay.x-eastBay.len/2-.8,front=eastBay.roadZ-eastBay.roadWidth/2;
  const stripColor=0x8b9189;
  // 从楼南侧绕到北院。窗台外挑 0.278 米，东南落水管的卡箍更宽。
- forbid(wall+.14,(north+south)/2,.28,south-north);
+ // 窗台由 building 随窗格分段，留出窗间的退进处。
  const pipe=south-.38;
  forbid(wall+.18,pipe,.36,.124);
  slab([[left,entry],[line(entry),entry],[corner,turn],[wall,turn],[wall,north],[left,north]],.058,.064,0xe3ddce).name='xingzhi-east-path';

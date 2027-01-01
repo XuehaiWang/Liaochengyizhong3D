@@ -32,7 +32,8 @@ function eastShelterNotices({steel,metal,light}){
    const label=new T.Mesh(new T.PlaneGeometry(w,h),notices.get(index));
    label.rotation.y=s*pi/2;label.position.set(xx+s*.033,y,t);scene.add(label)
   }
-  forbid(xx,t,.088,w+.08,false,1.984)
+  forbid(xx,t,.047,w+.036,false,1.984,.792);
+  for(const s of [-1,1])forbidRound(xx,t+s*w/2,.022,2.38)
  }
  return notice
 }

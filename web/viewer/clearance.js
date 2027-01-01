@@ -3,7 +3,7 @@ const walkBody={radius:.20,height:1.78,step:.24,drop:.26};
 const campusClearance=(()=>{
  // 按八米网格筛选，避免每个移动分步和镜头探针都扫描全校。
  const cells=new Map(),key=(a,b)=>a*1024+b,cell=x=>Math.floor(x/8);
- let boxes=-1,lines=-1,trees=-1;
+ let boxes=-1,lines=-1,trees=-1,revision=-1;
  function index(a,b,c,d,item){
   for(let i=cell(a);i<=cell(c);i++)for(let j=cell(b);j<=cell(d);j++){
    const k=key(i,j);
@@ -13,10 +13,15 @@ const campusClearance=(()=>{
  }
  function rebuild(){
   cells.clear();
-  for(const [a,b,c,d,top,bottom] of blocks)
-   index(a-.35,b-.35,c+.35,d+.35,{a,b,c,d,top,bottom});
+  for(const [a,b,c,d,top,bottom,r] of blocks){
+   const shape=r?{x:(a+c)/2,z:(b+d)/2,r,top,bottom}:{a,b,c,d,top,bottom};
+   index(a-.35,b-.35,c+.35,d+.35,shape)
+  }
   for(const f of fenceSegments)index(f.left,f.north,f.right,f.south,f);
-  for(const [x,z,r] of trunks)index(x-r,z-r,x+r,z+r,{x,z,r,top:Infinity,bottom:-Infinity});
+  // 树木记录已经包含步行余量，镜头探针用自己的半径。
+  for(const [x,z,r] of trunks)index(x-r-.15,z-r-.15,x+r+.15,z+r+.15,
+   {x,z,r:r-walkBody.radius,tree:true,top:Infinity,bottom:-Infinity});
+  revision=collisionRevision;
   boxes=blocks.length;lines=fenceSegments.length;trees=trunks.length
  }
  function touches(p,x,z,radius){
@@ -25,7 +30,12 @@ const campusClearance=(()=>{
    return dx*dx+dz*dz<radius*radius
   }
   const dx=x-p.x,dz=z-p.z;
-  if(!p.inv)return dx*dx+dz*dz<p.r*p.r;
+  if(!p.inv)return dx*dx+dz*dz<(p.r+(p.tree?Math.min(radius,walkBody.radius):radius))**2;
+  if(p.flat){
+   const along=Math.max(0,Math.abs((dx*p.dx+dz*p.dz)*p.scale-p.half)-p.half);
+   const across=Math.max(0,Math.abs((dx*p.dz-dz*p.dx)*p.scale)-p.flat);
+   return along*along+across*across<radius*radius
+  }
   const t=clamp((dx*p.dx+dz*p.dz)*p.inv,0,1);
   // 旧线段半径已含落点余量，窄边也要留出玩家半径。
   const r=Math.max(radius,p.r-.35+radius);
@@ -33,7 +43,7 @@ const campusClearance=(()=>{
  }
  return function(x,z,feet,step=0,radius=walkBody.radius,height=walkBody.height){
   if(!inside(x,z,platform)&&!inside(x,z,pathOnBridge)&&!inside(x,z,westLanding))return null;
-  if(boxes!==blocks.length||lines!==fenceSegments.length||trees!==trunks.length)rebuild();
+  if(revision!==collisionRevision||boxes!==blocks.length||lines!==fenceSegments.length||trees!==trunks.length)rebuild();
   let top=-Infinity,ceiling=Infinity;
   const list=cells.get(key(cell(x),cell(z)));
   if(list)for(const p of list){

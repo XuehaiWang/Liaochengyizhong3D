@@ -9,7 +9,7 @@ function southCorridorBlock(id){
  // 通用窗格按南、北、东、西的顺序选色。替换第一面时保持其余建筑和植被的随机序列。
  const oldBays=Math.max(1,Math.floor((width-.8)/(style===1?3.4:3.68)));
  for(let i=0;i<oldBays*levels;i++)rnd();
- const height=building(...dimension(id),levels,style,sides.replace('s',''));
+ const height=building(...dimension(id),levels,style,sides.replace('s',''),0,0,{eastSills:xingzhi||id==='chase'});
  // 追梦楼、圆梦楼南廊的梁板、柱子和栏板仍由 teachingCourts 中的 openGallery 生成。
  const center=xingzhi?cx:yuan?-40.68:45.5,span=xingzhi?width-.96:yuan?43.5:45.32;
  const rooms=yuan?4:5,bay=span/rooms,left=center-span*.5;

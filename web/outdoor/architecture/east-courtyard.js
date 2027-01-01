@@ -55,7 +55,9 @@ function eastCourtyard(){
    box(a,.304,line,.432,.414,.432,0xaca897);
    box(a,.537,line,.468,.064,.468,lip);
    box(a,3.872,line,.505,.13,.448,plaster);
-   forbid(a,line,.46,.46)
+   forbid(a,line,.34,.34,false,3.806);
+   forbid(a,line,.468,.468,false,.569);
+   forbid(a,line,.505,.448,false,3.937,3.807)
   }
  }
  // 西侧过梁收在门洞顶面。东端在原有墙面前接住檐口。

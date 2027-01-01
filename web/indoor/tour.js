@@ -66,6 +66,7 @@ const Zhu=(()=>{
   const before=inView();
   if(!moveIndoors(tour,buildings,x,z))return;
   if(before!==inView()){indoorNotice();ui()}
+  return true
  }
  function cameraReach(dx,dz,base,rise){return indoorCameraReach(tour,dx,dz,base,rise)}
  function ceilingY(){

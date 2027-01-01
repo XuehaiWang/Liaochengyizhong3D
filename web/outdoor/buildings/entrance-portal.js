@@ -3,17 +3,16 @@ function portal(x,z,dir,label,w=10,type=0){
  const b=local(x,z,dir),cap=type===1,west=label==='创培学院',tight=label==='圆梦楼'||label==='追梦楼';
  const dep=tight?1.84:cap?3.24:2.82,height=cap?4.63:4.1,stairs=cap?7:3;
  const floor=.07+stairs*.147,granite=cap?0xd2bb9c:0xbaa48d,metal=0xa3a19a,stonePost=cap?0x694f44:0xd8d0c2;
- const entryW=w*.79;
+ const entryW=w*.79,across=Math.abs(Math.sin(dir))>.5;
  // 三处仅供看外观的门厅设玻璃门阻挡，筑梦楼入口仍由室内模型处理。
  if(cap)porchSteps.push({x,z,turned:west,run:5.5,width:w,cap});
  else{
   const run=dep-.26+stairs*.36;
-  const turned=Math.abs(Math.sin(dir))>.5;
-  const frame=(offset,width,depth)=>forbid(...at(x,z,dir,0,offset),turned?depth:width,turned?width:depth);
+  const frame=(offset,width,depth)=>forbid(...at(x,z,dir,0,offset),across?depth:width,across?width:depth);
   frame(.224,w*.929,.494);
   frame(.589,entryW+.698,.276);
   frame(.712,entryW*.75,.092);
-  porchSteps.push({x,z,turned,run,width:w+.21+stairs*.32});
+  porchSteps.push({x,z,turned:across,run,width:w+.21+stairs*.32});
   b(0,.029,run/2,w+.21+stairs*.32,.075,run,granite)
  }
  for(let j=0;j<stairs;j++){
@@ -49,16 +48,16 @@ function portal(x,z,dir,label,w=10,type=0){
   b(u,height*.49,reach,.54,height,.51,cap?stonePost:cladding);
   b(u,floor+.36,reach,.61,.76,.57,cap?stonePost:0xa49683);
   if(!cap)b(u,2.28,reach+.271,.234,2.12,.055,0xa3392d);
-  let [xx,zz]=at(x,z,dir,u,reach);forbid(xx,zz,.56,.56)
+  const [xx,zz]=at(x,z,dir,u,reach);
+  forbid(xx,zz,across?.57:.61,across?.61:.57,false,floor+.74);
+  forbid(xx,zz,across?.51:.54,across?.54:.51,false,height)
  }
  b(0,head+.09,dep/2,w+.36,.23,dep+.12,0xe5d9c6);
- const across=Math.abs(Math.sin(dir))>.5;
  forbid(...at(x,z,dir,0,dep/2),across?dep+.12:w+.36,across?w+.36:dep+.12,false,height+.48,head-.025);
  for(let j=-2;j<=2;j++)b(w*.17*j,head-.05,dep*.71,.21,.05,.21,0xfff2c5,false);
  if(cap){
-  const turned=Math.abs(Math.sin(dir))>.5;
   b(0,height-.11,dep/2,w+.55,.64,dep+.4,faceTile);
-  hip(...at(x,z,dir,0,dep/2),height+.19,turned?dep+1:w+1.2,turned?w+1.2:dep+1,.97,turned?.54:w-2.97,turned?w-2.97:.54,tile,.3);
+  hip(...at(x,z,dir,0,dep/2),height+.19,across?dep+1:w+1.2,across?w+1.2:dep+1,.97,across?.54:w-2.97,across?w-2.97:.54,tile,.3);
   if(west){
    b(0,3.93,dep-.03,5.12,.97,.18,0x523632);
    const [u,l]=at(x,z,dir,0,dep+.07);

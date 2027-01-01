@@ -19,7 +19,10 @@ function courtShelter({x,z,w,d,columns,rows}){
    box(a+s*.06,2.55,b+i*.072,.173,.143,.017,steel);
    beam([a+s*.094,2.55,b+i*.078],[a+s*.094,2.55,b+i*.097],.017,zinc)
   }
-  forbid(a,b,.398,.398)
+  forbidRound(a,b,.198,.456);
+  forbidRound(a,b,.114,.523);
+  forbidRound(a,b,.099,3.28);
+  forbid(a,b,.37,.31,false,3.117,3.073)
  };
  for(const [i,a] of columns.entries()){
   for(const [j,b] of rows.entries())post(a,b,1-2*i,1-2*j);

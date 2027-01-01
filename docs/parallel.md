@@ -55,9 +55,13 @@ node tools/modules.mjs weather
 
 [跳跃](../web/walk-view/jump.js)独立维护离地高度、速度和剩余次数。地面行走负责楼层和台阶，镜头和第三人称角色共用同一条抛物线。无栏杆的台前允许向下落地，台基从下方阻挡，落地前不能靠切换视角刷新跳跃。验收覆盖按住空格、空中切换人称、二段跳、落地、传送和飞行切换。
 
-室外构件在绘制处登记高度，`forbid(x,z,w,d,map,top,bottom)` 对应矩形，`addBarrier(x,z,X,Z,r,top,bottom)` 对应线段。上下界用世界标高（米），仅实墙和高柱等不可越过的构件可省略高度。楼板要填底面，扶手按踏步分段，开放通道只给两侧墙柱和顶梁登记碰撞。楼外门阶使用 [踏步高度](../web/outdoor/corner-entries/step-height.js)，进入门框再交给室内导航。穿堂石脚、灯槽和门槛分缝为推定细节。
+室外构件在绘制处登记高度，`forbid(x,z,w,d,map,top,bottom)` 对应矩形，`forbidRound(x,z,r,top,bottom)` 对应圆柱。围栏用 `addBarrier(x,z,X,Z,r,top,bottom)`，斜放的椅面和椅背用 `flatRail(x,z,X,Z,depth,top,bottom)`，后者填实际厚度，两端不再外扩。上下界用世界标高（米），仅实墙和高柱等不可越过的构件可省略高度。楼板要填底面，扶手按踏步分段，开放通道只给两侧墙柱和顶梁登记碰撞。楼外门阶使用 [踏步高度](../web/outdoor/corner-entries/step-height.js)，进入门框再交给室内导航。穿堂石脚、灯槽和门槛分缝为推定细节。
 
 [净空判断](../web/viewer/clearance.js)按 8 米网格筛选邻近构件，角色按半径 0.20 米、高 1.78 米的圆柱估算，平走最多自动抬脚 0.24 米，起跳后不自动登阶。落脚面与头顶净高分开取值，校界折线只作地图参考。地图外缘、未开放的水面和封闭楼体仍限制通行。调整几何后检查地面、跳跃、梁下和平台上下层，简模与精模切换时同步移除旧碰撞。
+
+圆柱的柱脚、柱身和上部托座分别登记。追梦楼、圆梦楼需要替换的窗台和玻璃放进 `proxyPosts`，随 [精模替换](../web/scene/proxies.js) 撤下并更新网格索引。改动门窗时同步核对 [Blender 端窗](../modeling/wings/components/windows.py) 和 [门厅](../modeling/wings/components/entrance.py)。室内过门和室外穿柱间都按圆形截面计算转角。指定步行落点优先保留能容下角色的原位置，附近搜索才额外留量。
+
+执行 `node --test tests/outdoor/map-gaps.mjs tests/wings.mjs` 检查楼间窄道、内院两排柱、东西棚各开间、九龙池梁下起跳、精模门窗替换及楼内通行。测试同时检查实墙和固定玻璃是否还挡人。
 
 ### 改已有部件
 
