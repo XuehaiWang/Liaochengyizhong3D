@@ -36,7 +36,7 @@ const walkJump=(()=>{
   // 仅在第二次蹬伸当帧允许针对球门调整高度，之后完全按重力与原有碰撞运动。
   const target=vault.track(pos,y,dt,secondImpulse);
   secondImpulse=false;
-  if(target>y)velocity=Math.max(velocity,Math.sqrt(2*gravity*(target-y)));
+  if(target!==null&&target>y)velocity=Math.max(velocity,Math.sqrt(2*gravity*(target-y)));
   y+=velocity*dt-.5*gravity*dt*dt;
   velocity-=gravity*dt;
   const limit=Math.max(ground,Zhu.ceilingY()-walkBody.height);

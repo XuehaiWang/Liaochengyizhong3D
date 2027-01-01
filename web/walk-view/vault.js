@@ -8,8 +8,9 @@ function goalVault(frames){
  }
  function track(point,feet,dt,secondImpulse){
   const dx=point.x-x,dz=point.z-z,distance=Math.hypot(dx,dz);
-  if(!distance)return 0;
-  let target=0;
+  // 0 是合法的世界高度。西桥前的路面低于零点，无越门目标时不能给它补高度。
+  if(!distance)return null;
+  let target=null;
   for(const g of frames){
    const before=depth(g,x,z),after=depth(g,point.x,point.z),delta=after-before;
    if(Math.abs(delta)<1e-7)continue;

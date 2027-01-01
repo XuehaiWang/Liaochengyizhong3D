@@ -32,6 +32,37 @@ test('平地冲刺、普通助跑的单跳和二段跳都不翻滚，不增加�
  }
 });
 
+test('西桥前路面和两侧低地的单跳、二段跳能落地，停步或继续走都不会卡在腾空姿势',()=>{
+ for(const [x,z,moving] of [[-78,0,true],[-74,0,false],[-74,9,false],[-77,-9,false]]){
+  for(const fps of [120,30,60,144,240])for(const second of [false,true]){
+   setWalk(x,z);
+   const ground=j.feet,dt=1/fps;
+   assert.ok(ground<0);
+   assert.ok(j.takeOff());
+   let landed=0;
+   for(let i=0;i<fps*1.5;i++){
+    if(second&&i===Math.round(fps*.17))assert.ok(j.takeOff());
+    if(moving&&i<fps)move(3.65*dt,0);
+    j.tick(dt);
+    if(j.landing)landed++
+   }
+   assert.equal(landed,1,'落地次数 '+[x,z,fps,second]);
+   assert.equal(j.airborne,false);
+   assert.equal(j.feet,ground);
+   assert.equal(j.lift,0);
+   assert.equal(j.velocity,0);
+   assert.equal(j.jumps,0);
+   if(moving){
+    const start=pos.x;
+    move(-.15,0);j.tick(dt);
+    assert.ok(pos.x<start&&!j.airborne)
+   }
+   assert.ok(j.takeOff()&&j.jumps===1)
+  }
+ }
+ setWalk(cx,cz)
+});
+
 test('六座球门从两侧都能跨过，脚底高于横梁且落地越过整张球网才翻滚',()=>{
  for(const s of [-1,1])for(const [x,z,dx,dz,depth,height] of [
   [cx+s*47.17,cz,s,0,1.8,2.58],
