@@ -103,7 +103,7 @@
         "modeling/westgate/guardhouse/*.py", "modeling/westgate/lettering/*.py"
       ],
       "build": "node tools/model.mjs westgate",
-      "usage": "西门亭墙来自 LCYZ 参数建模与程序纹理。墙上“山東省聊城第一中學”九字按带校徽的照片手描并挤出浮雕，近景和远景共用排版。“城”按同一照片校正连笔和字腔，金属起伏按反光估计。牌匾与校徽另见 westgate-insignia。",
+      "usage": "西门亭墙来自 LCYZ 参数建模与程序纹理。墙上“山東省聊城第一中學”九字按带校徽的照片手描并挤出浮雕，近景和远景共用排版。“城”和“第”按照片保留连笔和字腔，收细转折并减弱字面碎光。牌匾与校徽另见 westgate-insignia。",
       "status": "pending",
       "review": "复核西门建筑建模源、校名九字的许可、示例牌文及具体年份。"
     },

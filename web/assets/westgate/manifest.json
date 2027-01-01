@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "westgate",
   "name": "西门",
-  "bytes": 55229488,
-  "sha256": "d275491c2527762f79acb481c942c473df577ad32a3f0959c833912710b920d5",
+  "bytes": 55192268,
+  "sha256": "9d0b24784ff9f88ebbfaea04138514342f6d2bd156c7067f75de455a00703a34",
   "scale": 1.14,
   "grade": 0.042,
   "booth": [
