@@ -1,22 +1,39 @@
 // 教室实例有南北两种朝向和多组开间比例，所有断言均使用当前分发清单。
+import {buildingPlan} from './support/teaching.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {readScript as read} from '../tools/modules.mjs';
 
-const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance}=runInNewContext(
+const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance,classroomView}=runInNewContext(
   read('indoor/walk.js')+'\n'+read('indoor/wing-map.js')+
-  '\n({BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance})'
+  '\n({BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,classroomClearance,classroomView})'
 );
 
 for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuanmeng','圆梦楼']]) {
-  const data=JSON.parse(read('assets/'+id+'/manifest.json'));
+  const data=buildingPlan(id);
   const nav=data.zones?new WingWalk(data):new BuildingWalk(data),plan=indoorPlan(data);
   const classrooms=data.parts.desks.at.map(([a,y,b,s,sx=1,,sz=1])=>{
     const point=(u,v)=>[a+s*sx*u,b+s*sz*v];
     const i=nav.floor(y),h=nav.floors[i];
     const type=[s,sx.toFixed(4),sz.toFixed(4)].join('/');
     return {point,i,h,type,room:indoorZoneAt(plan,i,...point(5,4))};
+  });
+
+  test(name+'窗边机位对准本间第三排课桌，起身落在相邻过道',()=>{
+    for(const {point,h,i,room} of classrooms){
+      const {x,z,yaw,seat}=classroomView(room,true);
+      const [u,v]=point(4.86,5.8185);
+      assert.ok(Math.hypot(x-u,z+seat.offset-v)<.001);
+      assert.ok(Math.abs(seat.width-Math.abs(point(0,1)[1]-point(0,0)[1]))<.001);
+      assert.ok((point(0,4)[0]-x)*Math.sin(yaw)>0);
+      assert.equal(nav.height(x,z,h,true),h);
+      assert.equal(nav.height(x,z+seat.offset,h,true),-1);
+      assert.equal(indoorZoneAt(plan,i,x,z+seat.offset),room);
+      const rear=classroomView(room);
+      assert.equal(nav.height(rear.x,rear.z,h,true),h);
+      assert.equal(indoorZoneAt(plan,i,rear.x,rear.z),room);
+    }
   });
 
   test(name+'教室门框、把手和讲台两侧的净空',()=>{

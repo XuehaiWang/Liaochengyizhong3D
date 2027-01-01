@@ -1,4 +1,5 @@
 // node --test tests/wings.mjs  直接读取网页分发的 GLB 和碰撞清单。
+import {buildingPlan,sectionModels} from './support/teaching.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
@@ -29,7 +30,7 @@ function checkModel(data, bytes) {
   assert.deepEqual([...g.scenes[g.scene].nodes].sort((a,b) => a-b), g.nodes.map((_,i) => i));
   for (const a of g.accessors) {
     const view = g.bufferViews[a.bufferView];
-    const lanes = {SCALAR:1, VEC3:3, VEC4:4}[a.type];
+    const lanes = {SCALAR:1, VEC2:2, VEC3:3, VEC4:4}[a.type];
     const width = {5121:1, 5123:2, 5125:4, 5126:4}[a.componentType];
     assert.ok(!a.sparse && !view.byteStride && view.buffer === 0 && a.count > 0);
     assert.ok((a.byteOffset ?? 0) + a.count * lanes * width <= view.byteLength);
@@ -62,6 +63,11 @@ function checkModel(data, bytes) {
     const count = g.accessors[a.POSITION].count;
     assert.ok(count > 0 && g.accessors[indices].count % 3 === 0, name);
     for (const attr of [a.NORMAL, a.COLOR_0]) assert.equal(g.accessors[attr].count, count, name);
+    if (a.TEXCOORD_0 != null) {
+      const uv = g.accessors[a.TEXCOORD_0];
+      assert.equal(uv.type, 'VEC2', name);
+      assert.equal(uv.count, count, name);
+    }
   }
   assert.deepEqual(seen, new Set(Object.keys(data.parts)));
 }
@@ -110,7 +116,7 @@ function walk(nav, path, h, outdoor = false) {
 }
 
 for (const [id, name] of [['zhuimeng','追梦楼'], ['yuanmeng','圆梦楼']]) {
-  const data = JSON.parse(read('assets/' + id + '/manifest.json'));
+  const data = buildingPlan(id);
   const nav = new WingWalk(data), right = id === 'yuanmeng';
   const [w,d] = data.size, s = right ? -1 : 1, edge = right ? w : 0;
   const u = edge + s * 3.69, start = [u, 3.69];
@@ -124,7 +130,7 @@ for (const [id, name] of [['zhuimeng','追梦楼'], ['yuanmeng','圆梦楼']]) {
     near(d, (right ? site.yuanS[3] : south) - north, '楼深');
     assert.equal(data.parts.room.at.length, right ? 24 : 20);
     assert.deepEqual(data.parts.desks.at, data.parts.room.at);
-    checkModel(data, read('assets/' + id + '/' + id + '.glb'));
+    for(const section of sectionModels(id))checkModel(section.data,section.glb);
   });
 
   test(name + '北门与临街门可双向通行，固定玻璃与楼上窗不可穿越', () => {

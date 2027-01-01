@@ -1,4 +1,5 @@
 // 室内地图的分区、点击、朝向和落点不依赖 GPU。
+import {buildingPlan} from './support/teaching.mjs';
 import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ const {BuildingWalk,WingWalk,indoorPlan,indoorZoneAt,indoorPosition,stairPositio
 );
 
 for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuanmeng','圆梦楼']]) {
-  const data = JSON.parse(read('assets/'+id+'/manifest.json'));
+  const data = buildingPlan(id);
   const plan = indoorPlan(data);
   const nav = data.zones ? new WingWalk(data) : new BuildingWalk(data);
   if(data.zones)test(name+'从平面图点选卫生间或电梯，门牌露在面板外，能走到门前',()=>{
@@ -173,7 +174,7 @@ for (const [id,name] of [['zhumeng','筑梦楼'],['zhuimeng','追梦楼'],['yuan
 test('从一座楼切换到另一座楼时使用新画布尺寸和换算比例',()=>{
   const screen=canvas();
   for(const id of ['zhuimeng','yuanmeng','zhumeng','zhuimeng']){
-    const plan=indoorPlan(JSON.parse(read('assets/'+id+'/manifest.json')));
+    const plan=indoorPlan(buildingPlan(id));
     const point=drawWingMap(screen,plan,0,8,8,0);
     assert.equal(screen.width,480);
     assert.equal(screen.height,makeWingMap(plan,0).base.height);
@@ -182,7 +183,7 @@ test('从一座楼切换到另一座楼时使用新画布尺寸和换算比例',
 });
 
 test('筑梦楼三四层同位教室保持视角，门厅、卫生间、待核分区换层返回走廊',()=>{
-  const data=JSON.parse(read('assets/zhumeng/manifest.json'));
+  const data=buildingPlan('zhumeng');
   const plan=indoorPlan(data),nav=new BuildingWalk(data);
   const move=(from,to,x,z)=>floorDestination(plan,nav,to,x,z,nav.floors[from],true);
   const p=move(2,3,34.47,16.32);
@@ -202,7 +203,7 @@ test('筑梦楼三四层同位教室保持视角，门厅、卫生间、待核�
 });
 
 test('筑梦楼两处楼梯逐段往返，六处半层平台均显示相邻两层和下层平面',()=>{
-  const data=JSON.parse(read('assets/zhumeng/manifest.json'));
+  const data=buildingPlan('zhumeng');
   const plan=indoorPlan(data),nav=new BuildingWalk(data);
   const {front,turn,flights}=data.stair,north=data.hall[0];
   const centers=flights.map(([a,b])=>(a+b)/2);
@@ -239,7 +240,7 @@ test('筑梦楼两处楼梯逐段往返，六处半层平台均显示相邻两�
 
 test('楼梯提示只出现在筑梦楼梯间，走廊、室外台阶、其他楼栋不显示',()=>{
   for(const id of ['zhumeng','zhuimeng','yuanmeng']){
-    const data=JSON.parse(read('assets/'+id+'/manifest.json')),plan=indoorPlan(data);
+    const data=buildingPlan(id),plan=indoorPlan(data);
     const nav=data.zones?new WingWalk(data):new BuildingWalk(data);
     for(const {floors,rect:[a,b,c,d],kind} of plan.zones)for(const i of floors){
       const s=stairPosition(plan,nav,(a+c)/2,(b+d)/2,nav.floors[i]+data.level/2);
@@ -250,7 +251,7 @@ test('楼梯提示只出现在筑梦楼梯间，走廊、室外台阶、其他�
 });
 
 test('圆梦楼东侧上层通道回首层时落在北翼南廊，避开室外通道',()=>{
-  const data=JSON.parse(read('assets/yuanmeng/manifest.json'));
+  const data=buildingPlan('yuanmeng');
   const nav=new WingWalk(data);
   assert.equal(nav.zone(47.68,15.61,0).kind,'court');
   const passage=mapDestination(data,0,47.68,15.61),yard=mapDestination(data,0,30,16);

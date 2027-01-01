@@ -9,12 +9,29 @@ function toggle(id){
 document.querySelectorAll('.x').forEach(el=>el.onclick=closeMenus);
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=e=>changeMode(el.dataset.mode,e));
 $('#places').onclick=()=>toggle('#directory');$('#help').onclick=()=>toggle('#about');
-const groupNames={0:'入口与北院',5:'园景与主路',8:'楼群与连廊',15:'运动区及东翼',20:'行知楼与追梦楼东侧',22:'南庭与场馆',24:'教学楼入口',26:'教室外走廊',29:'圆梦楼西侧与南庭',31:'停车棚与楼东步道',35:'运河西岸（推定）',37:'筑梦楼与球场（推定）',39:'小球场（推定）',41:'园路和跑道（推定）',44:'西门近景',49:'操场近景'};
-for(let i=-1;i<points.length;i++){
- const l=$('#placeList');
- if(groupNames[i])l.insertAdjacentHTML('beforeend','<div class="group">'+groupNames[i]+'</div>');
- let el=document.createElement('button');
- el.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b>'+(i===-1?'全校鸟瞰':points[i][0])+svg('go');el.onclick=()=>{jump(i);if([8,9,13,14,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49].includes(i)&&!$('#radar').classList.contains('mini'))$('#minimap').click()};l.append(el)
+{
+ const list=$('#placeList');
+ const appendPlace=({id,index,name,compact})=>{
+  const button=document.createElement('button');
+  button.dataset.place=id;
+  button.innerHTML='<b>'+String(index+1).padStart(2,'0')+'</b>'+name+svg('go');
+  button.onclick=()=>{
+   jump(id);
+   if(compact&&!$('#radar').classList.contains('mini'))$('#minimap').click()
+  };
+  list.append(button)
+ };
+ appendPlace({id:'overview',index:-1,name:'全校鸟瞰'});
+ for(const {title,places} of placeBook.groups){
+  list.insertAdjacentHTML('beforeend','<div class="group">'+title+'</div>');
+  places.forEach(appendPlace)
+ }
+}
+{
+ const el=document.createElement('button');
+ el.innerHTML='<b>↗</b>桥侧看石拱'+svg('go');
+ el.onclick=()=>{inspectionView('canal');history.replaceState(null,'','#canal')};
+ $('#placeList').append(el)
 }
 $('#pending').onclick=()=>{
  let on=$('#pending').getAttribute('aria-pressed')!=='true';$('#pending').setAttribute('aria-pressed',String(on));

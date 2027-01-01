@@ -1,53 +1,30 @@
-// 步行地点与取景方向。编号供直达链接和导览共用。
-const points=[
- ['西门 · 校名墙',-69.4,-.64,-44,4.31,.59],
- ['校门内回望',-29,1.2,-46,3.45,.4],
- ['中心路',-22,.3,12,2.2,0],
- ['办公楼',.3,-9.7,.3,5.9,-30.1],
- ['前庭大屏与逸夫教学楼',31.6,0,46.7,5.7,0],
- ['地理园',-8.3,26.73,-18.33,1.54,30.34],
- ['栋梁大道',.08,7.3,.55,5.35,64],
- ['行知楼',-2.9,25.4,16,6.9,25.3],
- ['圆梦楼',1.05,49.85,-8.59,4.26,57.35],
- ['追梦楼',-1.82,49,10.26,3.89,56.42],
- ['玻璃连廊',-.05,37,.75,6.8,64],
- ['廊下回望',-.47,101.55,.91,4.27,63.4],
- ['教学楼庭院',26.17,80.82,47.56,3.2,76.96],
- ['筑梦楼西侧',-2.9,105.8,9.65,4.58,107.25],
- ['筑梦楼南侧',45.15,134,45.15,5.9,116.9],
- ['精英大道',5,131,76,2.3,131],
- ['操场回望',-2,181,0,4.5,93],
- ['主席台',stageX,224.75,stageX,4.22,stadiumPlan.z+2],
- ['篮球场',77.8,170.5,95.4,3.7,153.55],
- ['体育馆北广场',155,100.4,155,10.65,133],
- ['东侧停车棚',eastBay.eyeX,eastBay.roadZ+.51,eastBay.eyeX-100,4.13,eastBay.roadZ+1.36],
- ['停车棚下',eastBay.x+17,eastBay.z+1.52,eastBay.x+4,1.82,eastBay.z+5.64],
- ['九龙池',-40.57,129.58,-40.62,2.16,113],
- ['体育馆西侧',97,155.65,128,10.56,151.36],
- ['筑梦楼东门',91.75,107.25,80.65,4.05,107.25],
- ['连廊北侧双门厅',.64,41.4,.88,4.9,58.1],
- ['追梦楼南廊',43,81.88,47,5.3,71],
- ['圆梦楼南廊',-40.68,100,-43.1,5.6,91.9],
- ['行知楼南廊',52.32,48.67,54,7.4,33.9],
- ['圆梦楼西侧长棚',westShelter.x,98.02,westShelter.x,2.75,86.57],
- ['南庭木架',westArbor.x,99.47,westArbor.x,2.13,119.2],
- ['行知楼东侧小路',79.99,36.71,79.99,1.05,22.54],
- ['停车棚西口',85.14,47.19,82.34,3.62,39.72],
- ['追梦楼东侧路口',83.74,49.64,84.3,1.52,66.63],
- ['树下步道',90.54,90.52,90.25,1.42,64.1],
- ['桥西回望校门',...bankWalk[2],-72.4,3.86,3.82],
- ['西岸步道南段',-183.01,165.79,-187.96,1.83,175.7],
- ['筑梦楼外林荫路',89.63,110.32,89.82,1.52,132.58],
- ['球场边步道',95.38,132.52,95.62,1.59,114.78],
- ['小球场北端',104.35,109.94,104,1.14,118.33],
- ['精英大道南侧横场',95.22,141.96,86.62,1.67,142],
- ['林荫道花带',-4.84,17.59,-6.49,.46,14.65],
- ['地理园东侧园路',-4.43,25.33,-12.9,.74,27.16],
- ['跑道东弯道',74.87,189.81,75.48,1.46,203.44],
- ['西门 · 保安亭',-56.4,-2.65,-44.4,3.54,-9.4],
- ['西墙 · 高校牌匾',-50.15,-10.71,-47.1,1.56,-10.71],
- ['值班室 · 西窗',-49.28,-7.62,-44.5,1.48,-8.36],
- ['值班室 · 南侧入口',-44.8,-1.9,-45.1,1.42,-6.1],
- ['西门 · 校名近景',-55.93,7.32,-46.5,1.98,9.7],
- ['主席台上 · 面向跑道',stageX,stadiumPlan.z+11.3,stageX,1.92,stadiumPlan.z-10]
-];
+// 各区域只登记一次地点。英文键用于链接与跳转，顺序只影响菜单编号和旧版 points 兼容接口。
+function createPlaceBook(reserved=[]){
+ const all=[],groups=[],points=[],byKey=new Map(),taken=new Set(reserved);
+ function group(title,rows,defaults={}){
+  const places=[],keys=new Map();
+  for(const [id,name,x,z,px,py,pz,options] of rows){
+   const place={...defaults,...options,id,name,index:all.length+places.length,pose:[x,z,px,py,pz]};
+   if(!name||!place.pose.every(Number.isFinite))throw new Error('地点名称或坐标无效 '+id);
+   for(const key of place.alias?[id,place.alias]:[id]){
+    if(typeof key!=='string'||!/^[a-z][a-z0-9-]*$/.test(key))throw new Error('地点键无效 '+key);
+    if(taken.has(key)||byKey.has(key)||keys.has(key))throw new Error('地点键重复 '+key);
+    keys.set(key,place)
+   }
+   places.push(place)
+  }
+  for(const [key,place] of keys)byKey.set(key,place);
+  for(const place of places)points.push([place.name,...place.pose]);
+  all.push(...places);groups.push({title,places})
+ }
+ function get(key){return typeof key==='number'?all[key]:byKey.get(key)}
+ return {group,groups,points,get}
+}
+const placeBook=createPlaceBook(['overview','canal','tsinghua',...Object.keys(filmViews),...Object.keys(indoorTourRoutes().routes)]);
+const points=placeBook.points;
+
+// adjust 仅覆盖需要随画幅变化的坐标，保留对照机位提供的自定义取景。
+function placePose(place,aspect,override){
+ const [x,z,px,py,pz]=override||place.pose,base={x,z,px,py,pz};
+ return {...base,...place.adjust?.(aspect,!!override,base)}
+}

@@ -19,7 +19,7 @@ async function loadNorthModel(source=loadModelData('north')){
 function updateNorth(eye){
  // 北院西到地理园、东到车棚。鸟瞰或从操场进入不抢占首屏带宽。
  const range=Math.hypot(Math.max(-28-eye.x,0,eye.x-143),eye.y-4,Math.max(-eye.z,0,eye.z-70));
- const primary=arrival.active&&arrival.north;
+ const primary=arrival.active&&arrival.id==='north';
  if(northRequested||(!primary&&range>99))return;
  northRequested=true;
  loadNorthModel(primary?arrival.take():undefined).then(async group=>{
@@ -40,3 +40,8 @@ function updateNorth(eye){
   else toast('北院保留简模，请刷新重试')
  })
 }
+
+campusRegions.register('north',{
+ load(eye,indoors){if(!indoors)updateNorth(eye)},
+ model:()=>northDetail
+});

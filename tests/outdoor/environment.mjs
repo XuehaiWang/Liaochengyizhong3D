@@ -1,10 +1,65 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 import {campusScene} from '../support/outdoor-scene.mjs';
 const {
   uncertainty, highlight, pos, sitePlan, inspectionView, scene, seasons, geo, trunks, grounds,
   styleUniforms, siteCenter, siteRadius, mapFrame, horizon, westBounds, T
 } = campusScene;
+
+test('护岸和桥石与路标、体育馆使用独立的材质编号和着色分支', () => {
+  const {finish,surfaceGLSL}=campusScene;
+  assert.equal(new Set(Object.values(finish)).size,Object.keys(finish).length);
+  const branches=Array.from(surfaceGLSL().matchAll(/\bid==([0-9]+)\b/g),m=>Number(m[1]));
+  for(const key of ['quay','granite','roadPaint','gymTile']){
+    assert.equal(branches.filter(id=>id===finish[key]).length,1,key);
+  }
+});
+
+test('材质注册顺序可以改变，重名和重复占色在建场前报错',()=>{
+  const source=readFileSync(new URL('../../web/finish/registry.js',import.meta.url),'utf8');
+  const create=runInNewContext(source+'\ncreateFinishRegistry');
+  for(const order of [['a','b'],['b','a']]){
+    const r=create();
+    r.register('paint',[]);
+    for(const key of order)r.register(key,[key==='a'?1:2],key+'();',{details:key==='b'});
+    assert.throws(()=>r.register('a',[3],'c();'),/重名/);
+    assert.throws(()=>r.register('c',[1],'c();'),/同时属于/);
+    assert.throws(()=>r.register('invalid',[4]),/缺少着色代码/);
+    r.seal();
+    assert.throws(()=>r.register('late',[]),/已装配/);
+    assert.equal(r.surfaceOf(1),r.ids.a);
+    assert.equal(r.surfaceOf(2),r.ids.b);
+    assert.equal(r.surfaceOf(3),r.ids.paint);
+    const [basic,details]=r.branches().replace(/\s/g,'').split('#ifdefCAMPUS_DETAILS');
+    assert.ok(basic.includes('if(id=='+r.ids.a+'){a();}'));
+    assert.ok(details.includes('if(id=='+r.ids.b+'){b();}'));
+  }
+});
+
+test('表面尺寸、细节开关与白模玻璃使用同一套材质编号',()=>{
+  const {finish,surfaceOf,surfaceGLSL,dressMaterial}=campusScene;
+  assert.ok(Object.isFrozen(finish));
+  for(const [c,w,h,d,key] of [
+    [0x6f898c,1,.3,1,'paint'],[0x6f898c,1,.31,1,'glass'],
+    [0xe0e2dc,2,.38,2,'paint'],[0xe0e2dc,2,.37,2,'paving'],
+    [0xf9f8f3,4,1,3,'paint'],[0xf9f8f3,4,1,4,'stucco'],
+    [0xd7dcd9,4,1,4,'roofDeck'],[0x538077,1,1,1,'gymPane']
+  ])assert.equal(surfaceOf(c,'box',w,h,d),finish[key],key);
+  const glsl=surfaceGLSL();
+  const study=glsl.split('diffuseColor.rgb=mix(diffuseColor.rgb*k,').at(-1);
+  for(const key of ['glass','gymPane'])assert.match(study,new RegExp('id=='+finish[key]+'\\b'));
+  const detail=glsl.split('#ifdef CAMPUS_DETAILS')[1].split('#endif')[0];
+  for(const [key,id] of Object.entries(finish)){
+    if(key==='paint'||key==='rim')continue;
+    const check=new RegExp('id=='+id+'\\b');
+    assert.match(glsl,check,key);
+    const material={};
+    dressMaterial(material,id);
+    assert.equal(Boolean(material.defines?.CAMPUS_DETAILS),check.test(detail),key);
+  }
+});
 
 test('树冠、落叶枝梢和灌木避开各栋建筑、西侧长棚与南庭木架', () => {
   const bounds=[...Object.entries(sitePlan),['圆梦楼西侧长棚',westBounds[0]],['南庭木架',westBounds[1]]],m=new T.Matrix4(),p=new T.Vector3();

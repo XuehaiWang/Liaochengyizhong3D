@@ -34,3 +34,7 @@ const shelterGlazing=`
  added=mix(mistColor,skyTint,.34);
  shine=(norm.y<0.?.16:.32)*(.59+.44*dust);
 `;
+
+registerFinish('courtStone',[0xbabab0],colonnadePaving,{details:true});
+registerFinish('courtPlaster',[0xd8d6c9],colonnadeDrip,{details:true});
+registerFinish('courtPanel',[0x8db7b7,0x93bfc1,0x87b5b8],shelterGlazing,{details:true});

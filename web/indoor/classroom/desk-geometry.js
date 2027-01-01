@@ -9,8 +9,9 @@ function sameColumn(a,b){
 }
 function shareDeskGeometry(geometry){
  for(const previous of deskGeometryCache){
-  if(sameColumn(geometry.index,previous.index)&&['position','normal','color'].every(k=>
-    sameColumn(geometry.attributes[k],previous.attributes[k])))return previous
+  const a=geometry.attributes,b=previous.attributes;
+  if(sameColumn(geometry.index,previous.index)&&Object.keys(a).length===Object.keys(b).length&&
+     Object.keys(a).every(k=>b[k]&&sameColumn(a[k],b[k])))return previous
  }
  deskGeometryCache.push(geometry);return geometry
 }

@@ -40,3 +40,5 @@ function reflectWater(){
  }
  shine.reflected.value=reflecting.texture;shine.nearby.value=1.-T.MathUtils.smoothstep(range,42,76)
 }
+
+campusRegions.register('water',{reflect:reflectWater});

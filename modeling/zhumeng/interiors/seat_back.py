@@ -1,29 +1,20 @@
-"""围绕椅背提手放样。椅背内凹，圆孔贯穿两面，边缘略向内收。"""
-from math import cos, sin, tau
+"""弧背椅的提手、通风槽和加强肋。"""
+from math import cos, pi, sin
 
 
-def seat_back(b, x, z, tint):
-    # 从上缘中点沿两侧走向下缘，避免把提手做成贴在靠背上的暗色块。
-    right = [(0, .831), (.08, .829), (.141, .827), (.168, .816),
-             (.178, .792), (.179, .745), (.177, .675), (.168, .591),
-             (.154, .557), (.099, .544), (0, .541)]
-    rim = right + [(-u, y) for u, y in right[-2:0:-1]]
-    count = len(rim)
-    hole = [(.041*sin(i*tau/count), .769+.031*cos(i*tau/count)) for i in range(count)]
-    vertices, faces = [], []
-    for side in (1, -1):
-        for band in (hole, rim):
-            for u, y in band:
-                bow = .171-.68*u*u-.032*(.81-y)
-                vertices.append((x+bow+side*.013, y, z+u))
-    for i in range(count):
-        j = (i+1) % count
-        a, c = i+count, j+count
-        back = 2*count
-        faces.extend([(i, a, c, j), (j+back, c+back, a+back, i+back),
-                      (a, a+back, c+back, c), (j, j+back, i+back, i)])
-    b.batches[b.kind].add(vertices, faces, tint)
-    # 椅背下半部的竖肋和卡扣。
-    for j in range(-4, 5):
-        u = j*.026
-        b.box('rib', x+.183-.68*u*u, .626, z+u, .012, .141-.007*abs(j), .009, '#797970')
+def seat_back(b, x, z, shell):
+    # 外轮廓圆角收肩，椭圆提手与六道细槽直接开孔，避免分段拼板的接缝。
+    contour = [(-.141, .494), (.141, .494), (.156, .507), (.18, .759),
+               (.178, .798), (.167, .818), (.144, .831), (0, .838),
+               (-.144, .831), (-.167, .818), (-.178, .798), (-.18, .759), (-.156, .507)]
+    handle = [(.072*cos(k*pi/7), .765-.027*sin(k*pi/7)) for k in range(14)]
+    holes = [[(u-.007, .546), (u-.007, .664), (u-.0035, .67), (u+.0035, .67),
+              (u+.007, .664), (u+.007, .546), (u+.0035, .54), (u-.0035, .54)]
+             for u in (-.115, -.069, -.023, .023, .069, .115)]
+    b.cut_panel([contour, handle, *holes], lambda u, h: (x+.15+(h-.49)*.093-.33*u*u, h, z-u),
+                (-.014, 0, 0), shell)
+    # 加强肋在相邻通风槽之间，随靠背向后倾斜，避免挡住开孔。
+    for j in range(-2, 3):
+        u = j*.046
+        b.rod('rib', (x+.157-.33*u*u, .55, z-u), (x+.169-.33*u*u, .682, z-u),
+              .005, '#797970', sides=6, smooth=True)

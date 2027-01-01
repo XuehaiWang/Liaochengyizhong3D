@@ -35,6 +35,7 @@ test('启动时优先预取西门一次，下载完成及贴图就绪均不会�
  const html=read('index.html');
  assert.ok(html.indexOf('indoor/model.js')<html.indexOf('arrival.js')&&html.indexOf('arrival.js')<html.indexOf('vendor/three.min.js'));
  const {arrival,calls,nodes,frames}=start('');
+ assert.equal(arrival.id,'westgate');
  assert.deepEqual(calls,['westgate']);
  assert.equal(await arrival.take(),'westgate');assert.equal(arrival.take(),null);
  const meter=nodes['#gateMeter'];
@@ -51,8 +52,9 @@ test('启动时优先预取西门一次，下载完成及贴图就绪均不会�
 });
 
 test('前庭、地理园、车棚和连廊直达先装配北院，首帧之前保持进度环',async()=>{
- for(const key of ['forecourt','globe','garden','parking','entries','link']){
+ for(const key of ['forecourt','globe','garden','parking','entries','link','underlink','eastbay']){
   const {arrival,calls,nodes,frames}=start('#'+key);
+  assert.equal(arrival.id,'north');
   assert.deepEqual(calls,['north']);
   assert.equal(await arrival.take(),'north');
   assert.equal(arrival.take(),null);

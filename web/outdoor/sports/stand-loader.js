@@ -47,3 +47,7 @@ function updateStadium(eye){
  for(const mesh of proxyMeshes.stadium)mesh.visible=!show;
  renderer.shadowMap.needsUpdate=true
 }
+
+campusRegions.register('stadium',{
+ update(eye,indoors){if(!indoors)updateStadium(eye)}
+});

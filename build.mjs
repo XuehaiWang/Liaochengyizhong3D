@@ -12,11 +12,20 @@ const bundle = src('index.html')
    let js=src(file);
    if(file==='indoor/model.js'){
      const pack={};
-     for(const id of ['zhumeng','zhuimeng','yuanmeng','westgate','cat','person','south','stadium','north']){
+     const ids=['zhumeng','zhuimeng','yuanmeng','westgate','cat','person','south','stadium','north'];
+     for(const id of ids){
        const localGate=localArt&&id==='westgate';
        const dir=new URL(localGate?'modeling/build/local/':'web/assets/'+id+'/',import.meta.url);
        const meta=JSON.parse(fs.readFileSync(new URL('manifest.json',dir),'utf8'));
-       const binary=fs.readFileSync(new URL(id+'.glb',dir));
+       if(meta.modules){
+         pack[id]={meta};
+         for(const key of meta.modules){
+           if(!/^[a-z]+$/.test(key)||id.includes('/'))throw Error('分组错误 '+key);
+           ids.push(id+'/'+key);
+         }
+         continue;
+       }
+       const binary=fs.readFileSync(new URL(id.split('/').at(-1)+'.glb',dir));
        if(!!meta.localArtwork!==localGate||localGate&&binary.length!==meta.bytes)throw Error('请核对本机与通用模型 '+id);
        // 本机审阅页单独保存在 output，解压缩推迟到首次请求模型时。
        const bin=(localArt?gzipSync(binary):binary).toString('base64');

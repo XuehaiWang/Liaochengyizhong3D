@@ -1,13 +1,13 @@
 // 教学楼材质分配。
 // 用实际着色片段区分程序。不同房间仍各自持有接触阴影和室内亮度等参数。
 const indoorPrograms=new Map();
-function indoorMaterialFactory(data,nav,materials,fade){
+function indoorMaterialFactory(data,nav,materials,fade,stationery){
  return function material(key,part){
   const hall=key==='terrazzo';
   const brushed=key==='metal'&&['lift','wc','drinking','ground','upper'].includes(part);
   const wet=(part==='men'||part==='women'||part==='basin')&&(key==='tile'||key==='metal');
   const stairs=key==='matte'&&/^stairs[013]$/.test(part);
-  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||hall||key==='floor')?part+'_'+key:key;
+  const id=stairs?'stairMatte':brushed?'wingSteel':(wet||part==='desks'||part==='room'||part==='clock'||hall||key==='floor')?part+'_'+key:key;
   if(materials.has(id))return materials.get(id);
   const pane=key==='glass',lit=key==='light';
   const m=lit?new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}):new T.MeshLambertMaterial({
@@ -16,8 +16,8 @@ function indoorMaterialFactory(data,nav,materials,fade){
   if(!lit){
    const contact=hall?hallContact(data.size,nav.blocks[part==='ground'?0:1]):null;
    const surface=(stairs?stairFinish:wet?washroomFinish(part,key):indoorSurfaceFinish(key,part))+
-    (stairs||wet?'':schoolAge(key,part))+((part==='room'||part==='desks')?indoorWindowLight:'');
-   const signature=JSON.stringify([brushed,hall,wet&&key==='metal',surface]);
+    (stairs||wet?'':schoolAge(key,part))+((part==='room'||part==='desks')?indoorWindowLight(part==='desks'):'');
+   const signature=JSON.stringify([brushed,hall,wet&&key==='metal',part==='desks'&&key!=='paper',surface]);
    if(!indoorPrograms.has(signature))indoorPrograms.set(signature,'building-'+indoorPrograms.size);
    const program=indoorPrograms.get(signature);
    m.customProgramCacheKey=()=>program;
@@ -72,6 +72,7 @@ function indoorMaterialFactory(data,nav,materials,fade){
      `).replace('#include <opaque_fragment>',`
        outgoingLight+=diffuseColor.rgb*indoor*(1.-.48*study)*mix(vec3(.292,.278,.248),vec3(.46,.38,.31),dusk);
        #include <opaque_fragment>`)
+    stationery.decorate(s,m,part,key)
    }
   }
   materials.set(id,m);return m

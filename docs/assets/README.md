@@ -27,7 +27,7 @@ node tools/readme-media.mjs
 node tools/check-assets.mjs
 ```
 
-脚本会覆盖 `docs/assets/preview/` 中的动图和十张静帧。更换镜头时，同步检查 [README](../../README.md) 和[相册](../gallery.md)里的地点名与链接。
+脚本默认更新 `docs/assets/preview/` 中的动图和十一张静帧。只重拍部分静帧时，在命令后加文件名去掉扩展名，例如 `node tools/readme-media.mjs classroom desk` 只更新教室全景和课桌近景。更换镜头时，同步检查 [README](../../README.md) 和[相册](../gallery.md)里的地点名与链接。
 
 ## 登记勘误附件
 

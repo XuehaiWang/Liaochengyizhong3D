@@ -19,8 +19,23 @@ await init({module_or_path:wasm});
 if(existsSync(asset('westgate')))publishWestGate(asset(''));
 let before=0,after=0;
 for(const id of readdirSync(asset('')).sort()){
- const dir=asset(id),path=join(dir,id+'.glb');
- if(!existsSync(path))continue;
+ const dir=asset(id),manifest=join(dir,'manifest.json');
+ if(!existsSync(manifest))continue;
+ const plan=JSON.parse(readFileSync(manifest,'utf8'));
+ if(!plan.modules){compress(dir,id);continue}
+ if(plan.schema!==2||plan.id!==id||!Array.isArray(plan.modules))throw Error('楼栋清单错误 '+id);
+ plan.sections={};
+ for(const key of plan.modules){
+  if(!/^[a-z]+$/.test(key)||key in plan.sections)throw Error('非法分组 '+key);
+  const meta=compress(join(dir,key),key);
+  if(meta.id!==id+'/'+key)throw Error('分组归属错误 '+key);
+  plan.sections[key]=meta
+ }
+ writeFileSync(manifest,JSON.stringify(plan)+'\n')
+}
+
+function compress(dir,id){
+ const path=join(dir,id+'.glb');
  const original=readFileSync(path),manifest=join(dir,'manifest.json');
  const data=JSON.parse(readFileSync(manifest,'utf8'));
  const hash=createHash('sha256').update(original).digest('hex');
@@ -29,7 +44,7 @@ for(const id of readdirSync(asset('')).sort()){
  // 仅为西门的两份大包增加构建时间，浏览器仍使用同一解码器。
  const quality=id==='westgate'||id==='westdetail'?10:5;
  const packed=brotliCompressSync(original,{params:{[constants.BROTLI_PARAM_QUALITY]:quality}});
- if(packed.length>=original.length)continue;
+ if(packed.length>=original.length)return data;
  const crc=crc32(original);
  const check=decodeGLB(packed,original.length,crc);
  if(!original.equals(new Uint8Array(check)))throw Error('Brotli 往返不一致 '+id);
@@ -39,7 +54,8 @@ for(const id of readdirSync(asset('')).sort()){
  data.brotli={file,bytes:packed.length,crc,wasm:wasmVersion};
  writeFileSync(manifest,JSON.stringify(data)+'\n');
  before+=original.length;after+=packed.length;
- console.log(id,original.length,'->',packed.length,'bytes')
+ console.log(data.id||id,original.length,'->',packed.length,'bytes');
+ return data
 }
 if(!after)throw Error('没有生成压缩模型');
 console.log('GLB total',before,'->',after,'bytes');

@@ -13,7 +13,7 @@ const meta={
  westdetail:{schema:1,id:'westdetail',bytes:detail.length,sha256:'back',base:'front'}
 };
 const calls=[];
-const api=runInNewContext(read('indoor/model.js')+'\n'+read('outdoor/west-gate.js')+
+const api=runInNewContext(read('indoor/model.js')+'\n'+read('scene/regions.js')+'\n'+read('outdoor/west-gate.js')+
  '\n;({loadWestGate,loadModelData,attachGateRelief,needsGateRelief,gateSurfaces})',{
  T,TextDecoder,Blob,URL,performance,scene:new T.Scene(),changed:false,
  renderer:{capabilities:{getMaxAnisotropy:()=>4},shadowMap:{}},

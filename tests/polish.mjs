@@ -36,6 +36,18 @@ test('实际清单与两个状态目录同步，表单包含导入所需字段',
   }
 });
 
+test('Windows 换行的清单可直接检查，仍能检测过期内容', async t => {
+  const {p, run} = fixture(t);
+  await run('sync');
+  const path = p('README.md');
+  const text = read(path).replaceAll('\n', '\r\n');
+  writeFileSync(path, text);
+  await run('check');
+  assert.equal(read(path), text);
+  writeFileSync(path, text.replace('暂无记录。', '旧记录'));
+  await assert.rejects(run('check'), /清单已过期/);
+});
+
 test('公开勘误按编号建档，附件引用保留为文字，重复导入不会覆盖', async t => {
   const {p, run} = fixture(t);
   await run('issue', '27');

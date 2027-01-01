@@ -11,7 +11,7 @@ function capture(){
  ctx.fillStyle=gradient;ctx.fillRect(0,0,output.width,output.height);
  ctx.drawImage(canvas,0,0);output.toBlob(blob=>{
   if(!blob)return toast('未能保存，请重试');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='聊城一中老校区-'+(Zhu.inView()?$('#roomName').textContent:study?study.name:selected>=0?points[selected][0]:'全校鸟瞰')+'-'+['晴日','夕照','白模'][seasonLight]+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3300)
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='聊城一中老校区-'+(Zhu.inView()?$('#roomName').textContent:study?study.name:placeBook.get(selected)?.name??'全校鸟瞰')+'-'+['晴日','夕照','白模'][seasonLight]+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3300)
  },'image/png')
 }
 $('#shot').onclick=capture;

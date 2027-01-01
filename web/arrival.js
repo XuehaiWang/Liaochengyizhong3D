@@ -7,8 +7,8 @@ const arrival=(()=>{
  const key=location.hash.slice(1);
  const west=['','walk','gate','westgate','guard','plaques','window','duty','schoolwall','tsinghua'];
  const [x,y,z]=key.startsWith('look=')?key.slice(5).split(',').map(Number):[];
- const north=['forecourt','globe','garden','parking','shelter','baywest','entries','link'].includes(key);
- const region=north?'北院':'西门';
+ const north=['forecourt','globe','garden','parking','shelter','baywest','entries','link','underlink','eastbay'].includes(key);
+ const id=north?'north':'westgate',region=north?'北院':'西门';
  if(north)meter.setAttribute('aria-label','北院加载进度');
  let active=north||west.includes(key)||Math.hypot(x+45,y-3,z)<136;
  let pending,finishing=false,failed=false,last=-1,entered;
@@ -66,12 +66,12 @@ const arrival=(()=>{
   window.addEventListener('error',e=>{
    if(e.target?.tagName==='SCRIPT'||e.message)fail('校园启动失败，请重试')
   },true);
-  pending=loadModelData(north?'north':'westgate',progress);
+  pending=loadModelData(id,progress);
   // 下载可能在场景代码执行前失败，错误由取走这份 Promise 的加载器处理。
   pending.catch(()=>{})
  }else reveal();
  return {
-  ready,north,skip:reveal,get active(){return active},
+  ready,north,id,skip:reveal,get active(){return active},
   take(){const data=pending;pending=null;return data},
   progress,fail,drawn
  }

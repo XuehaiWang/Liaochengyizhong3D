@@ -11,6 +11,21 @@ const plan=runInNewContext(read('plan.js')+'\nwestGatePlan');
 const glb=read('assets/westgate/westgate.glb');
 const meta=JSON.parse(read('assets/westgate/manifest.json'));
 
+test('从教室起步时不预取西门，回到室外接近西门时只请求一次',()=>{
+ const requests=[];
+ const update=runInNewContext(read('scene/regions.js')+'\n'+read('outdoor/west-gate.js')+'\nupdateWestGate',{
+  arrival:{active:false,take:()=>null},
+  loadModelData:id=>{requests.push(id);return new Promise(()=>{})}
+ });
+ const room={x:40,y:10,z:114};
+ update(room,true);
+ update({x:250,y:45,z:115},false);
+ assert.deepEqual(requests,[]);
+ update(room,false);
+ update({x:-60,y:1.7,z:0},false);
+ assert.deepEqual(requests,['westgate']);
+});
+
 test('西门导出、碰撞轮廓和校园总图使用同一组位置',()=>{
  assert.equal(createHash('sha256').update(glb).digest('hex'),meta.sha256);
  assert.equal(meta.bytes,glb.length);
@@ -31,7 +46,7 @@ test('网页实际加载的西门包含砖瓦、透明窗、浮雕、有效的�
   assert.equal(data.toString('ascii',8,12),'WEBP');
   return new T.Texture()
  };
- const load=runInNewContext(read('indoor/model.js')+'\n'+read('outdoor/west-gate.js')+'\nloadWestGate',{
+ const load=runInNewContext(read('indoor/model.js')+'\n'+read('scene/regions.js')+'\n'+read('outdoor/west-gate.js')+'\nloadWestGate',{
   T,scene,TextDecoder,URL,Blob,renderer:{capabilities:{getMaxAnisotropy:()=>4},shadowMap:{}},
   fetch:async path=>({ok:Object.hasOwn(files,path),json:()=>files[path],arrayBuffer:()=>files[path].buffer})
  });

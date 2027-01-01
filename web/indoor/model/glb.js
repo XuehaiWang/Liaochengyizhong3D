@@ -1,5 +1,6 @@
 // 解析模型网格和顶点属性。
-async function loadModelData(id,progress){
+async function loadModelData(id,progress,meta){
+ const leaf=id.split('/').at(-1);
  const path='assets/'+id+'/',pack=INDOOR_PACK?.[id];
  async function read(file,json=false,size,stage){
   const options=progress?{priority:'high',signal:globalThis.AbortSignal?.timeout?.(90000)}:undefined;
@@ -7,7 +8,7 @@ async function loadModelData(id,progress){
   if(!res.ok)throw Error(file+' '+res.status);
   return json?res.json():readModelBytes(res,size,stage,progress)
  }
- const data=pack?pack.meta:await read('manifest.json',true);
+ const data=pack?.meta??meta??await read('manifest.json',true);
  let buffer;
  if(pack){progress?.('offline');buffer=await unpackModel(pack)}
  else{
@@ -15,14 +16,14 @@ async function loadModelData(id,progress){
   const br=data.brotli;
   if(br&&typeof Worker==='function'&&typeof WebAssembly==='object'){
    try{
-    if(br.file!==id+'.'+data.sha256.slice(0,16)+'.br.bin')throw Error('压缩文件名与版本不符');
+    if(br.file!==leaf+'.'+data.sha256.slice(0,16)+'.br.bin')throw Error('压缩文件名与版本不符');
     buffer=await readPublishedModel(path,data,read,progress)
    }catch(error){
     console.warn(id+' 压缩资源不可用，改读原始 GLB',error);
     buffer=null
    }
   }
-  if(!buffer)buffer=await read(id+'.glb',false,data.bytes,'raw')
+  if(!buffer)buffer=await read(leaf+'.glb',false,data.bytes,'raw')
  }
  progress?.('model');
  const view=new DataView(buffer),word=i=>view.getUint32(i,true);

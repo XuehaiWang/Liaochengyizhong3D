@@ -82,7 +82,8 @@ function inspect(root, strict) {
 export async function polish(root, args, request = fetch) {
   const [command, value, extra] = args;
   const folder = join(root, 'polish'), index = join(folder, 'README.md');
-  const original = read(index);
+  // Windows 检出时可能使用 CRLF，生成的清单以 LF 分行。
+  const original = read(index).replaceAll('\r\n', '\n');
   const a = original.indexOf(start), b = original.indexOf(end);
   requireOk(a >= 0 && b > a, '清单缺少起止标记。');
   const current = inspect(root, command === 'check');

@@ -8,6 +8,7 @@ function cornerStepHeight(x,z){
  }
  const poolHeight=JiulongPool.heightAt(x,z);
  if(poolHeight!==null)return poolHeight;
+ if(x< -86&&Math.abs(z)<12)return canalBridge.height(x,z);
  if(x<=-avenueEdge&&x>=-43.52&&z>=10.56&&z<=49.44)return gardenWalkHeight(x,z);
  const a=eastCourt.stage;
  if(Math.abs(x-a.x)<=a.half&&z>=a.back&&z<=a.foot+a.tread/2){

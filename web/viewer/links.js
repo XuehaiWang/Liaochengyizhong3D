@@ -1,6 +1,11 @@
 // 直达链接与浏览器历史。
 // 对照页记录位置与目标（米），可附加光照编号及落叶开关。旧的六项链接沿用当前光照。
 function inspectionView(key){
+ if(key==='canal'){
+  const d=clamp(1.52*oh/ow,1,3);
+  const {cx,cz}=canalBridge;
+  key='look='+[mix(cx,-100,d),1.67+2.48*d,mix(cz,-20,d),-108,.3,0].join(',')
+ }
  if(key==='tsinghua'){
   const distance=Math.max(1.02,1.53*oh/ow);
   key='look='+(-47.2-distance)+',1.73,-9.91,-47.15,1.73,-9.91'
@@ -24,9 +29,8 @@ function openView(){
  const key=location.hash.slice(1);
  if(key==='overview'){home();return}
  if(inspectionView(key)||Zhu.go(key))return;
- const locations={walk:0,forecourt:4,elite:15,basketball:18,gymfront:19,gymwest:23,entries:25,chasehall:26,yuanhall:27,xingzhihall:28,rivershed:29,arbor:30,eastpath:31,baywest:32,chaselane:33,easttrees:34,westbridge:35,westbank:36,buildlane:37,courtpath:38,netnorth:39,netwest:40,flowerwalk:41,gardenway:42,trackrail:43,guard:44,plaques:45,window:46,duty:47,schoolwall:48,westgate:0,shelter:parkingShot+1,pool:22,globe:5,avenue:6,yuan:8,chase:9,zhumeng:14,west:13,stadium:16,grandstand:17,onstage:49,courtyard:12};
- if(Object.hasOwn(locations,key)){
-  treeCover(false);jump(locations[key],true);
+ if(placeBook.get(key)){
+  treeCover(false);jump(key,true);
   if(!$('#radar').classList.contains('mini'))$('#minimap').click()
  }
  else if(Object.hasOwn(filmViews,key)){showFilm(key);switchList(key!=='parking')}

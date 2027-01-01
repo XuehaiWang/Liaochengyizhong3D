@@ -1,9 +1,9 @@
 // 材质编译与缓存键。
 // 普通墙面和远处草地不需要内联运动场、雨水箅和车棚等批量实例的复杂纹理。
-function dressMaterial(m,id=0){
+function dressMaterial(m,id=finish.paint){
  if(m.customProgramCacheKey===finishCache)return;
  m.customProgramCacheKey=finishCache;
- if(id===4||id>=21&&id!==24){
+ if(finishRegistry.isDetail(id)){
   m.defines={...m.defines,CAMPUS_DETAILS:1}
  }
  m.onBeforeCompile=s=>{
@@ -31,4 +31,4 @@ function dressMaterial(m,id=0){
    #include <opaque_fragment>`)
  }
 }
-function finishCache(){return 'lcyz-wall-v8'}
+function finishCache(){return 'lcyz-wall-v9'}

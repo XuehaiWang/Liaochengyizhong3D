@@ -1,5 +1,5 @@
 // 校内道路。
-pad(-78,0,33,10,stone,-.008);pad(-53,0,15,21,stone,-.022);
+pad(-78,0,33,10,road,-.008);pad(-53,0,15,21,stone,-.022);
 areaRoad(-26,0,78,9.4);
 areaRoad(0,72,10.2,153.4);
 areaRoad(buildLane.east/2,131,buildLane.east,8.4);

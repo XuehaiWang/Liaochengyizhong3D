@@ -7,12 +7,26 @@ import {T} from './support/indoor-model.mjs';
 import {readBytes as read} from '../tools/modules.mjs';
 
 const southPool=runInNewContext(read('plan.js')+'\nsouthPool');
-const source=['indoor/model.js','outdoor/south-pool.js'].map(name=>read(name).toString()).join('\n');
+const source=['scene/regions.js','indoor/model.js','outdoor/south-pool.js'].map(name=>read(name).toString()).join('\n');
 const context={
  T,TextDecoder,southPool,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),uncertainty:[],highlight:()=>{},$:()=>({getAttribute:()=>null}),
  fetch:async name=>({ok:true,json:()=>JSON.parse(read(name)),arrayBuffer:()=>Uint8Array.from(read(name)).buffer})
 };
 const pool=runInNewContext(source+'\nJiulongPool',context);
+
+test('从筑梦楼教室直达时暂不下载九龙池，出楼后首次靠近才加载一次',()=>{
+ const requests=[];
+ const {update}=runInNewContext(read('scene/regions.js')+'\n'+read('outdoor/south-pool.js')+'\nJiulongPool',{
+  southPool,loadModelData:id=>{requests.push(id);return new Promise(()=>{})}
+ });
+ const desk={x:40.01,y:9.735,z:114.72};
+ update(desk,true);
+ update({x:110,y:1.74,z:123},false);
+ assert.deepEqual(requests,[]);
+ update(desk,false);
+ update({x:-33.78,y:2,z:116},false);
+ assert.deepEqual(requests,['south']);
+});
 
 test('九龙池独立提供廊基高度，区外不覆盖其他模块的踏面',()=>{
  assert.ok(Object.isFrozen(pool));

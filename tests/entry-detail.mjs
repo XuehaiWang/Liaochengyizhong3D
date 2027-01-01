@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {campusScene, roundTrip} from './support/outdoor-scene.mjs';
-const {sitePlan, scene, T, pos, setWalk, allowed} = campusScene;
+const {sitePlan, scene, finish, T, pos, setWalk, allowed} = campusScene;
 const office=(u,v)=>[.3+u,sitePlan.office[3]+v];
 const yifu=(u,v)=>[sitePlan.yifu[0]-v,-.4+u];
 
@@ -40,8 +40,8 @@ test('办公楼三组对开与逸夫楼两组对开均使用反光玻璃，台�
     const e=m.elements;
     const u=turned?e[14]-z:e[12]-x,v=turned?x-e[12]:e[14]-z;
     if(Math.abs(u)>5.4||v<.3||v>4.1)continue;
-    if(surface.getX(i)===3&&Math.abs(v-.55)<.002&&e[5]>2)leaves++;
-    if(surface.getX(i)===32&&e[13]<.52)slabs++;
+    if(surface.getX(i)===finish.glass&&Math.abs(v-.55)<.002&&e[5]>2)leaves++;
+    if(surface.getX(i)===finish.stepSlab&&e[13]<.52)slabs++;
    }
   });
   assert.equal(leaves,doors);

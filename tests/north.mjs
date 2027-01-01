@@ -11,7 +11,7 @@ test('北院清单、模型、总图同版，实例保留法线、顶点色和�
  const data=JSON.parse(read('assets/north/manifest.json'));
  assert.equal(data.sha256,createHash('sha256').update(bytes).digest('hex'));
  const plan=runInNewContext(read('plan.js')+'\nnorthPlan');
- const source=['indoor/model.js','finish/exterior.js','finish/north.js','outdoor/buildings/north-detail.js']
+ const source=['scene/regions.js','indoor/model.js','finish/exterior.js','finish/north.js','outdoor/buildings/north-detail.js']
    .map(path=>read(path).toString()).join('\n');
  const load=runInNewContext(source+'\nloadNorthModel',{
   T,TextDecoder,northPlan:plan,uncertainty:[],highlight(){},$:()=>({getAttribute:()=>null}),

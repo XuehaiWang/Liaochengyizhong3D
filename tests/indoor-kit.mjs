@@ -1,4 +1,5 @@
 // 同一教室的家具、板书和阴影成组显示。三种模型导入时仅复用完全相同的几何。
+import {buildingPlan} from './support/teaching.mjs';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
 import {test} from 'node:test';
@@ -12,23 +13,27 @@ const api = runInNewContext(read('indoor/classroom.js')+'\n'+read('indoor/wing-m
     T, styleUniforms, v:(...args)=>new T.Vector3(...args), pi:Math.PI, graphic:(width,height)=>{ textures++; return new T.Texture({width,height}); }
   });
 
-test('同种顶点列共享，颜色或索引发生改变的教室保留各自的网格',()=>{
+test('同种顶点列共享，颜色、书页 UV 或索引改变的教室保留各自的网格',()=>{
   const g=new T.BoxGeometry();
   g.setAttribute('color',g.attributes.position.clone());
   const shared=api.shareDeskGeometry(g);
   assert.equal(api.shareDeskGeometry(g.clone()),shared);
-  const recolored=g.clone(),modified=g.clone();
+  const recolored=g.clone(),modified=g.clone(),differentPage=g.clone(),plain=g.clone();
   recolored.attributes.color.setX(0,.23);
   modified.index.setX(0,1);
+  differentPage.attributes.uv.setY(0,.38);
+  plain.deleteAttribute('uv');
   assert.equal(api.shareDeskGeometry(recolored),recolored);
   assert.equal(api.shareDeskGeometry(modified),modified);
+  assert.equal(api.shareDeskGeometry(differentPage),differentPage);
+  assert.equal(api.shareDeskGeometry(plain),plain);
 });
 
 test('三座楼使用一套板书、课件和阴影，站在每间教室内能看到本间全部陈设',()=>{
   const ox=19,oz=-11;
   const view=new T.PerspectiveCamera(67,1.65,.05,800);
   for (const id of ['zhumeng','zhuimeng','yuanmeng']) {
-    const data=JSON.parse(read('assets/'+id+'/manifest.json'));
+    const data=buildingPlan(id);
     const plan=api.indoorPlan(data),parts=data.parts.desks.at,batches=[];
     api.studyDetails(parts,batches,new T.Group());
     const select=api.classroomVisibility(parts,batches,ox,oz,data.level);
@@ -85,7 +90,7 @@ test('三楼的前后板书、两块屏幕、地面和讲桌贴合旋转缩放�
     [[5,.007,4],[1.32,1.0015,4],[.112,2.815,4]]
   ];
   for(const id of ['zhumeng','zhuimeng','yuanmeng']){
-    const parts=JSON.parse(read('assets/'+id+'/manifest.json')).parts.desks.at;
+    const parts=buildingPlan(id).parts.desks.at;
     const batches=[];
     api.studyDetails(parts,batches,new T.Group());
     assert.equal(batches.length,3);
@@ -119,7 +124,7 @@ test('不同开间的板书与课件都能完整放下，横纵每像素对应�
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' ≠ '+b);
   let checked=0;
   for(const id of ['zhumeng','zhuimeng','yuanmeng']){
-    const parts=JSON.parse(read('assets/'+id+'/manifest.json')).parts.desks.at,batches=[];
+    const parts=buildingPlan(id).parts.desks.at,batches=[];
     api.studyDetails(parts,batches,new T.Group());
     for(const [mesh,slots] of batches){
       const {position,uv,panelFit}=mesh.geometry.attributes;

@@ -8,5 +8,6 @@
  plantAvenueBeds(spread,R,fill);
  plantGardenBeds(spread,R);
  plantGateBeds(spread);
+ plantBankGrass(blades);
  addGroundcoverPatches(blades,petals,groundcoverInstances(R))
 })();

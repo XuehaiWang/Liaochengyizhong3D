@@ -4,6 +4,9 @@ function drawMap(){
  ctx.setTransform(mapFrame.scale,0,0,mapFrame.scale,mapFrame.x,mapFrame.y);
  const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach(([x,z])=>ctx.lineTo(x,z));ctx.closePath();ctx.fill()};
  poly([...shore,...west.slice().reverse()],'#bcdbd9');poly(platform,'#e7ede6');poly(campus,'#d6e3d3');poly(westLanding,'#d6e3d3');poly(pathOnBridge,'#fafaf6');
+ ctx.beginPath();ctx.strokeStyle='#b9c6c5';ctx.lineWidth=5.34;
+ for(const [x,z] of westRoad)ctx.lineTo(x,z);
+ ctx.stroke();
  ctx.beginPath();ctx.strokeStyle='#fafaf6';ctx.lineWidth=3.12;
  for(const [x,z] of bankWalk)ctx.lineTo(x,z);
  ctx.stroke();

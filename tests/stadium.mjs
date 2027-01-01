@@ -7,7 +7,7 @@ import {T} from './support/indoor-model.mjs';
 import {readBytes as read} from '../tools/modules.mjs';
 
 const plan=runInNewContext(read('plan.js')+'\nstadiumPlan');
-const code=['indoor/model.js','finish/exterior.js','outdoor/sports/stand-weather.js','outdoor/sports/stand-loader.js']
+const code=['scene/regions.js','indoor/model.js','finish/exterior.js','outdoor/sports/stand-weather.js','outdoor/sports/stand-loader.js']
  .map(name=>read(name).toString()).join('\n');
 const load=runInNewContext(code+'\nloadStandModel',{
  T,TextDecoder,stadiumPlan:plan,uncertainty:[],highlight(){},addStandGraphics(){},$:()=>({getAttribute:()=>null}),

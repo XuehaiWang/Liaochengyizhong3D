@@ -1,6 +1,4 @@
 """Build a linked teaching block from the public plan and shared classroom library."""
-import hashlib
-import json
 from pathlib import Path
 import sys
 
@@ -10,6 +8,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from geometry import Builder
+from meshkit.sections import export_sections
 from wings import shapes, layout
 from zhumeng import shell, study
 
@@ -70,15 +69,8 @@ def build(key):
                 # 校方圆梦楼近照可见北墙窗下的室外机，数量和尺寸估算。
                 part('ac', shell.aircon).place(rooms, *pose)
 
-    model = dest / (key+'.glb')
-    bpy.ops.export_scene.gltf(filepath=str(model), export_format='GLB',
-        export_materials='NONE', export_vertex_color='ACTIVE',
-        export_active_vertex_color_when_no_material=True, export_normals=True,
-        export_yup=True, export_cameras=False, export_lights=False, check_existing=False)
-    plan.update(schema=1, sha256=hashlib.sha256(model.read_bytes()).hexdigest(),
-                parts={k: dict(at=b.placements, blocks=b.blocks) for k, b in prototypes.items()})
-    (dest / 'manifest.json').write_text(json.dumps(plan, ensure_ascii=False, separators=(',', ':'))+'\n',
-                                        encoding='utf-8')
+    if not export_sections(dest, plan, prototypes):
+        return
     w, d = plan['size']
     for screen in bpy.data.screens:
         for area in screen.areas:
@@ -91,7 +83,7 @@ def build(key):
                 view.region_3d.view_distance = 68
                 view.region_3d.view_rotation = Vector((-1, 1.74, -.92)).to_track_quat('-Z', 'Y')
     bpy.ops.wm.save_as_mainfile(filepath=str(HERE / 'build' / (key+'.blend')), compress=True)
-    print(f"{key} · {len(prototypes['room'].placements)} rooms · {model.stat().st_size:,} bytes.")
+    print(f"{key} · {len(prototypes['room'].placements)} rooms")
 
 
 if __name__ == '__main__':

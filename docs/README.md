@@ -10,8 +10,10 @@
 | 前庭、地理园、东侧车棚、栋梁大道连廊 | [北院四处近景](tour.md#北院四处近景) · [部件与建模依据](../modeling/README.md#前庭地理园停车棚和跨街连廊) |
 | 操场与主席台 | [球场与跑道](../web/outdoor/sports/) · [建模](../modeling/README.md#操场与主席台) · [登台路线](tour.md#操场与主席台) |
 | 圆梦楼南庭 · 九龙池 | [双廊、假山与石雕](../modeling/README.md#南庭九龙池) · [照片视角](tour.md#南庭九龙池) · [九龙池模块](../web/outdoor/south-pool.js) |
+| 西门外古运河 | [一中运河桥、驳岸与树木](evidence/canal.md) |
 | 栋梁大道 | [两座门厅、玻璃连廊和楼名朝向](evidence/avenue.md) |
 | 筑梦楼 | [三个入口](evidence/east-entry.md) · [楼梯与盥洗区](evidence/hall.md) · [教室排布](evidence/classroom.md) |
+| 教室陈设 | [课堂照片和公众号线索](evidence/classroom.md#课堂照片与座位) · [课桌近景](gallery.md#窗边第三排) · [核对日常座位](../polish/未修复/教室日常座位与桌面摆放/) |
 | 追梦楼、圆梦楼 | [追梦楼分区](evidence/zhuimeng.md) · [圆梦楼分区](evidence/yuanmeng.md) · [室内影像线索](evidence/indoor-media.md) |
 | 行知楼 | [折廊、屋顶与东侧小路](evidence/xingzhi.md) |
 
@@ -31,6 +33,7 @@
 | 内容 | 入口文件 |
 | --- | --- |
 | 校园总图、入口与外墙 | [平面](../web/plan.js) · [转角门厅](../web/outdoor/corner-entries.js) · [教学楼](../web/outdoor/buildings.js) · [南廊](../web/indoor/south-corridors.js) |
+| 运河与绿化 | [桥与岸线](../web/outdoor/campus/canal-bridge.js) · [水面与倒影](../web/outdoor/landscape/) · [树干与叶片](../web/outdoor/foliage/) · [树位及分枝](../web/outdoor/campus/trees.js) · [地被](../web/outdoor/planting.js) |
 | 筑梦楼 Blender 源码 | [建模说明](../modeling/README.md) · [整楼装配](../modeling/build.py) · [构件](../modeling/zhumeng/) |
 | 追梦楼与圆梦楼 | [装配](../modeling/wing_build.py) · [分区](../modeling/wings/layout.py) · [构件](../modeling/wings/components/) · [室内地图](../web/indoor/wing-map.js) · [导览牌](../web/indoor/wing-signs.js) |
 | 加载、碰撞、机位 | [模型导入](../web/indoor/model/) · [步行](../web/indoor/walk.js) · [分层漫游](../web/indoor/tour.js) · [校园导航](../web/viewer/) · [操作](../web/walk-view/) · [样式](../web/styles/) |

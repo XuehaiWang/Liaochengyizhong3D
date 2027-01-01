@@ -8,9 +8,9 @@ resize();if(!arrival.active)render()
 requestAnimationFrame(frame);
 
 // 从西门或北院进入时优先加载首屏精模。直达教室仍立即初始化。
-if(arrival.active)arrival.ready.then(()=>{changed=true;Zhu.init()});else Zhu.init();
+campusRegions.start();
 if(location.hash)openView();
 else{
- jump(0,true);
+ jump('westgate',true);
  if(!$('#radar').classList.contains('mini'))$('#minimap').click()
 }

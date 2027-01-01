@@ -8,7 +8,7 @@ function changeMode(next,event){
  closeMenus();stopInput();animated=null;
  if(next==='orbit'){home();return}
  if(next==='walk'){
-  if(mode==='orbit'&&atHome){jump(0);return}
+  if(mode==='orbit'&&atHome){jump('westgate');return}
   if(mode==='orbit')setWalk(focus.x,focus.z);
   else setWalk(pos.x,pos.z);
  }else if(next==='fly'){

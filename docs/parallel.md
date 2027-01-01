@@ -59,7 +59,15 @@ node tools/modules.mjs weather
 
 直接修改对应小文件。本机预览按源文件加载，刷新页面就会重新索引。测试可以只跑一个地点，例如 `node --test tests/outdoor/jiulong.mjs tests/south.mjs`。室外各地点的检查放在 [tests/outdoor/](../tests/outdoor/)，共用一套场景装配。
 
-**同一栋楼或区域仍导出一套模型**。两人分别修改天鹅和湖石时，各自调试源码，由集成者合并两份源码后用 `node tools/model.mjs south` 统一导出。不要用其中一人的 GLB 覆盖另一人的结果。只调整网页做旧效果时不需要导出模型。
+**三栋教学楼各有五份独立模型**。建筑主体 `structure`、走廊楼梯 `corridor`、教室 `classroom`、家具 `furniture` 和设施 `equipment` 各自管理网格、放置、碰撞和版本。楼栋总清单只保留布局和模块列表。单独调整筑梦楼桌椅用 `node tools/model.mjs zhumeng --section=furniture`，只提交相关源码与该子目录。调整楼层尺寸、共用构件或部件归属时重建所有受影响的楼栋。验收检查各零件只出现一次，装配后地图、教室开关、楼梯碰撞、压缩站点和离线版都可用。
+
+**其余室外区域各自导出一套模型**。两人分别修改天鹅和湖石时，各自调试源码，由集成者合并两份源码后用 `node tools/model.mjs south` 统一导出。不要用其中一人的 GLB 覆盖另一人的结果。只调整网页做旧效果时不需要导出模型。
+
+### 场景、材质和导航分工
+
+- **材质**在 [finish](../web/finish/) 的对应分组中用 `registerFinish(name,colors,fragment,options)` 声明，几何用 `finish.名称` 引用。编号由本次装配生成，不写进模型或缓存。配色不可重名或重叠。着色片段由[注册表](../web/finish/registry.js)合并，新增分组须在 `finish/shader.js` 之前载入。
+- **地点**在 [locations](../web/viewer/locations/) 里按区域登记，例如 `placeBook.group('分组名',[['example','地点名',x,z,px,py,pz]])`。x、z 是站位，px、py、pz 是视线目标。跳转用 `jump('example')`，直达用 `#example`。旧链接用 alias 保留，勿把菜单序号写进业务逻辑。
+- **渲染**在区域脚本中用 [campusRegions.register](../web/scene/regions.js) 登记唯一名称和需要的函数。首屏区域用 `load` 和 `model`，解除加载遮罩后运行一次 `init`，按需更新用 `update`。所有镜面先执行 `resetReflection`，再执行 `reflect`。同阶段按脚本顺序运行。除首屏预取策略外，新增区域无需改动渲染主循环。
 
 ### 增加部件
 
